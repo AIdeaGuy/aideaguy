@@ -41,6 +41,16 @@ li{margin-top:6px}
 .price{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:20px;margin-top:24px}
 .price strong{font-family:var(--f-head);font-size:2.2rem;line-height:1}
 .note{background:var(--note);border-radius:10px;padding:12px 14px;margin-top:16px}
+.can{display:block;margin-top:4px;color:var(--mut);font-size:.95rem}
+#notify{margin-top:20px;padding-top:16px;border-top:1px solid var(--line)}
+#notify[hidden]{display:none}
+#notify label{display:block;font-weight:500}
+#notify input[type=email]{display:block;width:100%;min-height:48px;margin-top:6px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);font:inherit;color:inherit}
+#notify fieldset{border:0;padding:0;margin:14px 0 0}
+#notify legend{font-weight:500;padding:0}
+#notify .pick{display:flex;align-items:center;gap:10px;min-height:44px;font-weight:400}
+#notify .pick input{width:20px;height:20px;margin:0}
+#notify button{margin-top:14px}
 </style></head>
 <body>
 <header class="top"><a href="/">AIdeaGuy.dev</a></header>
@@ -53,15 +63,28 @@ li{margin-top:6px}
     <p class="mut small">One seat is $399. <span id="start">The class starts in January 2027.</span> The first class is kept small, gift recipients included.</p>
     <p><a class="btn" id="checkout" aria-disabled="true" role="link">Checkout opens soon</a></p>
     <p><a class="btn alt" id="checkout1" hidden>Buy one seat for $399</a></p>
+    <form id="notify" hidden novalidate>
+      <label for="n-email">Tell me when checkout opens</label>
+      <input id="n-email" type="email" autocomplete="email" placeholder="you@example.com" required>
+      <fieldset>
+        <legend>Which night suits you best?</legend>
+        <label class="pick"><input type="radio" name="night" value="mon"> Monday</label>
+        <label class="pick"><input type="radio" name="night" value="thu"> Thursday</label>
+        <label class="pick"><input type="radio" name="night" value="fri"> Friday</label>
+        <label class="pick"><input type="radio" name="night" value="any" checked> Any of them</label>
+      </fieldset>
+      <button class="btn alt" type="submit" id="n-go">Email me when it opens</button>
+      <p class="mut small" id="n-msg" aria-live="polite">Only your email and the night you picked are sent. We email you when checkout opens, and you can unsubscribe.</p>
+    </form>
     <p class="mut small">You get a <a href="/certificate">gift invitation to print</a> straight away, with your own note and no price on it. Tell us your guest's name and email any time before the class starts.</p>
   </div>
 
   <h2>What you do in four weeks</h2>
   <ol>
-    <li><strong>Week 1: know your skill.</strong> Your personal AI interviews you, and you interview it. You leave with three ways your skills could be useful to someone, and one to test first.</li>
-    <li><strong>Week 2: show your work.</strong> Share small, useful things on the one platform that fits you: TikTok, YouTube, Instagram, Facebook, LinkedIn or X. Posting every day for 30 days is an optional challenge.</li>
-    <li><strong>Week 3: talk to people.</strong> Turn replies into conversations and make one small offer to a real person.</li>
-    <li><strong>Week 4: read the evidence.</strong> See what people said yes and no to, and plan your next month.</li>
+    <li><strong>Week 1: know your skill.</strong> Your personal AI interviews you, and you interview it. You leave with three ways your skills could be useful to someone, and one to test first.<span class="can">After this week you can: say what you are good at in one sentence, and brief an AI so its answers fit you.</span></li>
+    <li><strong>Week 2: show your work.</strong> Share small, useful things on the one platform that fits you: TikTok, YouTube, Instagram, Facebook, LinkedIn or X. Posting every day for 30 days is an optional challenge.<span class="can">After this week you can: turn one idea into a short post and publish it.</span></li>
+    <li><strong>Week 3: talk to people.</strong> Turn replies into conversations and make one small offer to a real person.<span class="can">After this week you can: start a conversation from a reply, and ask one person if they want what you offer.</span></li>
+    <li><strong>Week 4: read the evidence.</strong> See what people said yes and no to, and plan your next month.<span class="can">After this week you can: read your own results and decide what to keep, change or stop.</span></li>
   </ol>
   <p>One live group session a week, four in all, plus your assistant for prompts and feedback between sessions. You leave with a personal profile and two reusable workflows, as plain files you own.</p>
 
@@ -90,7 +113,8 @@ li{margin-top:6px}
   <p class="mut small" style="margin-top:24px">Not ready? <a href="/">Try the free 2-minute tool first.</a></p>
 </main>
 <script>
-/* Optional config from links.json: {"checkoutUrl":"https://... (two seats)","checkoutUrlOne":"https://... (one seat)","classStart":"12 January 2027"}. https only; empty keeps checkout off. */
+/* Optional config from links.json: {"checkoutUrl":"https://... (two seats)","checkoutUrlOne":"https://... (one seat)","classStart":"12 January 2027","notifyEndpoint":"https://..."}. https only; empty keeps checkout off.
+   The "tell me when it opens" box shows only while two-seat checkout is off and notifyEndpoint is set. It posts {email, source, ref_code}; a 409 means the address is already on the list, which is success to the person. */
 fetch("links.json",{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).then(function(j){
   if(!j)return;
   if(typeof j.classStart==="string"&&j.classStart.trim())document.getElementById("start").textContent="The class starts "+j.classStart.trim()+".";
@@ -98,6 +122,20 @@ fetch("links.json",{cache:"no-store"}).then(function(r){return r.ok?r.json():nul
   if(/^https:\/\//i.test(u)){var b=document.getElementById("checkout");b.href=u;b.removeAttribute("aria-disabled");b.textContent="Buy two seats for $649"}
   var u1=typeof j.checkoutUrlOne==="string"?j.checkoutUrlOne.trim():"";
   if(/^https:\/\//i.test(u1)){var c=document.getElementById("checkout1");c.href=u1;c.hidden=false}
+  var n=typeof j.notifyEndpoint==="string"?j.notifyEndpoint.trim():"";
+  if(/^https:\/\//i.test(n)&&!/^https:\/\//i.test(u))notifyBox(n);
 }).catch(function(){});
+function notifyBox(url){
+  var f=document.getElementById("notify"),inp=document.getElementById("n-email"),go=document.getElementById("n-go"),msg=document.getElementById("n-msg");
+  f.hidden=false;
+  f.addEventListener("submit",function(e){e.preventDefault();
+    if(!inp.value.trim()||!inp.validity.valid){msg.textContent="Enter an email like you@example.com.";inp.focus();return}
+    var night=(f.querySelector("input[name=night]:checked")||{}).value||"any";
+    go.disabled=true;go.textContent="Sending...";
+    fetch(url,{method:"POST",headers:{"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify({email:inp.value.trim(),source:"aideaguy",ref_code:"gift-notify night="+night})})
+      .then(function(r){if(!r.ok&&r.status!==409)throw 0;
+        while(f.firstChild)f.removeChild(f.firstChild);var p=document.createElement("p");p.id="n-done";p.textContent="Thanks. We will email you when checkout opens.";f.appendChild(p)})
+      .catch(function(){go.disabled=false;go.textContent="Email me when it opens";msg.textContent="That didn't go through. Nothing was saved. Check your connection and try again."})});
+}
 </script>
 </body></html>
