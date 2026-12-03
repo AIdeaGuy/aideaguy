@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Gift invitation | AIdeaGuy</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0b7a6b">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Nothing typed here leaves the device: the names are written into the page and printed. */
+:root{--bg:#f6f8fa;--surface:#fff;--fg:#13202b;--mut:#566573;--line:#d5dde5;--accent:#0b7a6b;--accent-fg:#fff;
+  --f-head:"Bricolage Grotesque","Inter","Segoe UI",system-ui,sans-serif;--f-body:"Inter","Segoe UI",system-ui,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:1rem/1.55 var(--f-body)}
+.wrap{max-width:640px;margin:0 auto;padding:24px 20px 64px}
+label{display:block;font-weight:500;margin-top:14px}
+input{display:block;width:100%;min-height:48px;margin-top:6px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.btn{width:100%;min-height:52px;margin-top:18px;border-radius:12px;border:1px solid var(--accent);background:var(--accent);color:var(--accent-fg);font:inherit;font-weight:600;cursor:pointer}
+.cert{margin-top:28px;background:#fff;color:#13202b;border:3px solid #0b7a6b;border-radius:16px;padding:36px 28px;text-align:center}
+.cert h1{font-family:var(--f-head);font-weight:800;font-size:clamp(1.6rem,7vw,2.4rem);line-height:1.15;margin:0;text-wrap:balance}
+.cert .who{font-family:var(--f-head);font-size:1.6rem;font-weight:700;margin:6px 0 0;overflow-wrap:anywhere}
+.cert p{margin:14px auto 0;max-width:46ch}
+.cert .mut{color:#566573;font-size:.9rem}
+.mut{color:var(--mut)}.small{font-size:.9rem}
+a{color:var(--accent)}
+@media print{
+  body{background:#fff}
+  .noprint{display:none}
+  .wrap{max-width:none;padding:0}
+  .cert{margin:0;border-radius:0;min-height:90vh;display:flex;flex-direction:column;justify-content:center}
+}
+</style></head>
+<body>
+<main class="wrap">
+  <div class="noprint">
+    <p><a href="/gift">Back to the class</a></p>
+    <h2 style="margin:8px 0 0">Make the gift invitation</h2>
+    <p class="mut small">Type the names and a note, then print it or save it as a PDF. Nothing you type leaves this device.</p>
+    <label for="to">To</label><input id="to" maxlength="60" autocomplete="off">
+    <label for="from">From</label><input id="from" maxlength="60" autocomplete="off">
+    <label for="note">I thought of you because you're good at</label><input id="note" maxlength="120" autocomplete="off">
+    <button class="btn" type="button" onclick="window.print()">Print or save as PDF</button>
+  </div>
+  <section class="cert" aria-label="Gift invitation">
+    <p class="mut" style="margin-top:0">AIdeaGuy.dev</p>
+    <h1>A seat in Build Your Own AI Assistant</h1>
+    <p>for</p>
+    <p class="who" id="o-to">Someone special</p>
+    <p id="o-note" hidden></p>
+    <p>Build your own AI assistant, find what you are good at, and put it to work on something you care about. Four weeks, live, with a group.</p>
+    <p>A gift from</p>
+    <p class="who" id="o-from">A friend</p>
+    <p class="mut">Starts January 2027. Your friend will send us your email so we can invite you. aideaguy.dev/gift</p>
+  </section>
+</main>
+<script>
+function bind(i,o,d){var a=document.getElementById(i),b=document.getElementById(o);a.addEventListener("input",function(){b.textContent=a.value.trim()||d})}
+var n=document.getElementById("note"),on=document.getElementById("o-note");n.addEventListener("input",function(){var v=n.value.trim();on.hidden=!v;on.textContent=v?"I thought of you because you’re good at "+v.replace(/\.$/,"")+".":""});
+bind("to","o-to","Someone special");bind("from","o-from","A friend");
+</script>
+</body></html>
