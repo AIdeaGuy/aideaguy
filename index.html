@@ -89,6 +89,7 @@ label{display:block;font-weight:600;margin-bottom:4px}
 .steps{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:12px}
 .steps b{display:block}
 .sect{margin-top:36px;padding-top:24px;border-top:1px solid var(--line)}
+.blank{display:inline-block;min-width:5.5em;border-bottom:2px solid currentColor;margin:0 2px}
 .note{background:var(--note);border-radius:10px;padding:12px 14px;margin:14px 0}
 .soft{background:var(--accent-soft);border-radius:10px;padding:12px 14px;margin:14px 0}
 .tips{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:14px}
@@ -242,8 +243,12 @@ details.f .body{padding:0 16px 16px}
       h("p",{class:"lede",text:"Answer 3 quick questions. Get tips that fit you, a prompt to paste into any AI, and a simple to-do card for your next step."}),
       h("button",{class:"btn",type:"button",text:"Start (30 seconds)",onclick:function(){run.mode="quiz";run.qi=0;route()}}),
       h("p",{class:"small mut",style:"margin-top:12px",text:"Free. No sign-up. Nothing leaves your device."})));
-    app.appendChild(h("section",{class:"sect"},h("h2",{text:"Not sure what you're good at?"}),
-      h("p",{style:"margin-top:8px",text:"Take the AI Interview. Five questions, then your AI interviews you to find your strongest skill and where it meets what people need."}),
+    app.appendChild(h("section",{class:"sect"},h("h2",{},"Want to find the best ways for AI to help you ",h("span",{class:"blank",role:"img","aria-label":"blank"}),"?"),
+      h("p",{style:"margin-top:12px"},h("b",{text:"AI needs you."})," It can research a topic, write code, make a video, and tell you ",h("span",{class:"blank",role:"img","aria-label":"blank"}),"."),
+      h("p",{style:"margin-top:8px",text:"But it has no taste and no gut instinct. Your life, the good and the bad, taught you things AI never lived."}),
+      h("p",{style:"margin-top:8px",text:"AI can fill in almost any blank. Only you know which blank matters."}),
+      h("p",{style:"margin-top:12px"},h("b",{text:"Better together."})," Teach your AI while it learns about you. What comes out is a discovery engine: a way to use AI to get further at whatever success means to you."),
+      h("p",{class:"small mut",style:"margin-top:8px",text:"Start with the AI Interview. Five questions, then your AI interviews you."}),
       h("div",{class:"stack"},h("button",{class:"ghost",type:"button",text:"Take the AI Interview (3 minutes)",onclick:function(){location.hash="#me"}}))));
     app.appendChild(h("section",{class:"sect"},h("h2",{text:"What is AIdeaGuy?"}),
       h("p",{style:"margin-top:8px",text:"Short, practical ways to use AI to get things done: from \"I should\" to \"I did.\" This page is the first tool."})));
