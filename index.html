@@ -186,7 +186,7 @@ details.f .body{padding:0 16px 16px}
   function followEl(){var tt=isHttps(CFG.tiktok),li=isHttps(CFG.linkedin);if(!tt&&!li)return null;
     var p=h("p",{class:"follow"},"Follow for more tips: ");
     if(tt)p.appendChild(h("a",{href:CFG.tiktok,target:"_blank",rel:"noopener",text:"TikTok"}));
-    if(li)p.appendChild(h("a",{href:CFG.linkedin,target:"_blank",rel:"noopener",text:"LinkedIn"}));return p}
+    if(li)p.appendChild(h("a",{href:CFG.linkedin,target:"_blank",rel:"noopener",text:"Join Dreamers Into Doers on LinkedIn"}));return p}
   var followSlots=[];
   function followSlot(){var d=h("div");var e=followEl();if(e)d.appendChild(e);else followSlots.push(d);return d}
   try{fetch("links.json",{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).then(function(j){
