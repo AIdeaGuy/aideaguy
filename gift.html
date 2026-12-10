@@ -143,7 +143,9 @@ function notifyBox(url){
     go.disabled=true;go.textContent="Sending...";
     fetch(url,{method:"POST",headers:{"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify({email:inp.value.trim(),source:"aideaguy",ref_code:"gift-notify night="+night})})
       .then(function(r){if(!r.ok&&r.status!==409)throw 0;
-        while(f.firstChild)f.removeChild(f.firstChild);var p=document.createElement("p");p.id="n-done";p.textContent="Thanks. We will email you when checkout opens.";f.appendChild(p)})
+        while(f.firstChild)f.removeChild(f.firstChild);var p=document.createElement("p");p.id="n-done";p.textContent="Thanks. We will email you when checkout opens.";f.appendChild(p);
+        var q=document.createElement("p");q.className="small";q.appendChild(document.createTextNode("Want to help build it? Ideas and pull requests are welcome at "));
+        var a=document.createElement("a");a.href="https://github.com/DealAppSeo/trust-commons";a.target="_blank";a.rel="noopener";a.textContent="trust-commons on GitHub";q.appendChild(a);q.appendChild(document.createTextNode("."));f.appendChild(q)})
       .catch(function(){go.disabled=false;go.textContent="Email me when it opens";msg.textContent="That didn't go through. Nothing was saved. Check your connection and try again."})});
 }
 </script>
