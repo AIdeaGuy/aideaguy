@@ -166,8 +166,8 @@ details.f .body{padding:0 16px 16px}
   /* Optional config, read from links.json beside this page: {"tiktok":"https://...","linkedin":"https://...","leadEndpoint":"https://..."}.
      Empty values show nothing. When a value is filled in, the matching footer link or email box appears with no code change. */
   var CFG={tiktok:"",linkedin:"",leadEndpoint:"",interviewUrl:""}, pending=[];
-  /* ?ref=evie-a on a video's link. Kept for this visit only, and sent only with an email the person chooses to leave. */
-  var REF=(new URLSearchParams(location.search).get("ref")||"").toLowerCase();if(!/^[a-z0-9][a-z0-9-]{1,31}$/.test(REF))REF="";
+  /* ?ref=evie-a on a video's link, or utm_campaign and utm_content on a post's. Kept for this visit only, and sent only with an email the person chooses to leave. */
+  var QS=new URLSearchParams(location.search),REF=(QS.get("ref")||[QS.get("utm_campaign"),QS.get("utm_content")].filter(Boolean).join("-")).toLowerCase();if(!/^[a-z0-9][a-z0-9-]{1,31}$/.test(REF))REF="";
   function load(){try{var s=JSON.parse(localStorage.getItem(KEY)||"null");if(s&&Array.isArray(s.cards)){s.tips=s.tips||{};return s}}catch(e){}return{cards:[],tips:{}}}
   var store=load();
   function save(){try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){blocked=true}}
