@@ -1,9 +1,9 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>AIdeaGuy</title>
-<meta name="description" content="Answer three quick questions and get a plan for getting more from AI, plus a task card you can download as your to-do list. Free, no sign-up.">
+<meta name="description" content="What are you good at, and how can AI help you earn from it? Five quick questions, then a first step. Free, no sign-up.">
 <meta name="theme-color" content="#0b7a6b">
-<meta property="og:title" content="AIdeaGuy: get more from AI"><meta property="og:description" content="Three quick questions, then a plan and a task card you can download. Free, no sign-up."><meta property="og:type" content="website">
+<meta property="og:title" content="AIdeaGuy: what are you good at?"><meta property="og:description" content="Five quick questions, then a first step. Free, no sign-up."><meta property="og:type" content="website">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%230b7a6b%27/%3E%3Cpath d=%27M9 17l5 5 9-11%27 stroke=%27white%27 stroke-width=%274%27 fill=%27none%27/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Inter:wght@400;500;600&display=swap">
@@ -24,7 +24,7 @@
   --bg:#0e161d; --surface:#16212b; --fg:#e8eef3; --mut:#9aabb9; --line:#2a3b4c; --field:#0e161d;
   --accent:#4fd1bd; --accent-fg:#06201b; --accent-soft:#12302c; --note:#33260f; color-scheme:dark}
 *{box-sizing:border-box}
-body{background:var(--bg);color:var(--fg);font:1rem/1.55 var(--f-body);-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:1rem/1.55 var(--f-body);-webkit-text-size-adjust:100%}
 ::selection{background:var(--accent);color:var(--accent-fg)}
 button,input,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
@@ -54,12 +54,21 @@ nav.tabs a[aria-current="page"]{color:var(--accent);font-weight:600}
   padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 @media (min-width:720px){
   nav.tabs{position:static;border:0;background:none;padding:0;gap:4px}
-  nav.tabs a{flex-direction:row;gap:6px;min-height:44px;padding:8px 14px;border-radius:10px;font-size:.95rem}
+  nav.tabs a{flex-direction:row;gap:6px;min-height:44px;padding:8px 14px;border-radius:10px;font-size:.95rem;white-space:nowrap}
   nav.tabs a[aria-current="page"]{background:var(--accent-soft)}
   .top{padding-left:max(24px,env(safe-area-inset-left,0px));padding-right:max(24px,env(safe-area-inset-right,0px))}
   .priv{display:none}
   .wrap{padding-bottom:64px;padding-top:40px}
 }
+
+/* Evie, the character from the videos */
+.evie{display:flex;align-items:center;gap:14px;margin:0 0 22px}
+.evie img{width:84px;height:84px;border-radius:50%;flex:none;border:3px solid var(--accent)}
+.evie p{margin:0;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 14px}
+.evie small{display:block;color:var(--mut);font-size:.8rem;margin-top:2px}
+.fill{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.fill input{flex:1 1 12rem;width:auto}
+.fill .btn{width:auto}
 
 /* controls */
 .btn,.ghost,.chip{min-height:48px;border-radius:12px;padding:12px 18px;border:1px solid var(--line);background:var(--surface);font-weight:500;transition:border-color .15s,background-color .15s}
@@ -156,7 +165,9 @@ details.f .body{padding:0 16px 16px}
   var KEY="aideaguy.v2", app=document.getElementById("app"), blocked=false;
   /* Optional config, read from links.json beside this page: {"tiktok":"https://...","linkedin":"https://...","leadEndpoint":"https://..."}.
      Empty values show nothing. When a value is filled in, the matching footer link or email box appears with no code change. */
-  var CFG={tiktok:"",linkedin:"",leadEndpoint:""}, pending=[];
+  var CFG={tiktok:"",linkedin:"",leadEndpoint:"",interviewUrl:""}, pending=[];
+  /* ?ref=evie-a on a video's link, or utm_campaign and utm_content on a post's. Kept for this visit only, and sent only with an email the person chooses to leave. */
+  var QS=new URLSearchParams(location.search),REF=(QS.get("ref")||[QS.get("utm_campaign"),QS.get("utm_content")].filter(Boolean).join("-")).toLowerCase();if(!/^[a-z0-9][a-z0-9-]{1,31}$/.test(REF))REF="";
   function load(){try{var s=JSON.parse(localStorage.getItem(KEY)||"null");if(s&&Array.isArray(s.cards)){s.tips=s.tips||{};return s}}catch(e){}return{cards:[],tips:{}}}
   var store=load();
   function save(){try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){blocked=true}}
@@ -177,7 +188,7 @@ details.f .body{padding:0 16px 16px}
     f.addEventListener("submit",function(e){e.preventDefault();
       if(!inp.validity.valid||!inp.value.trim()){msg.textContent="Enter an email like you@example.com.";inp.focus();return}
       go.disabled=true;go.textContent="Sending...";
-      fetch(CFG.leadEndpoint,{method:"POST",headers:{"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify({email:inp.value.trim(),source:"aideaguy",ref_code:"home-"+src})})
+      fetch(CFG.leadEndpoint,{method:"POST",headers:{"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify({email:inp.value.trim(),source:"aideaguy",ref_code:"home-"+src+(REF?":"+REF:"")})})
         .then(function(r){if(!r.ok&&r.status!==409)throw 0;f.innerHTML="";f.appendChild(h("p",{text:"Thanks. You're on the list."}));
           f.appendChild(h("p",{class:"small"},"Want to help build it? Ideas and pull requests are welcome at ",h("a",{href:"https://github.com/DealAppSeo/trust-commons",target:"_blank",rel:"noopener",text:"trust-commons on GitHub"}),"."))})
         .catch(function(){go.disabled=false;go.textContent="Email me new tips";msg.textContent="That didn't go through. Check your connection and try again."})});
@@ -190,7 +201,7 @@ details.f .body{padding:0 16px 16px}
   var followSlots=[];
   function followSlot(){var d=h("div");var e=followEl();if(e)d.appendChild(e);else followSlots.push(d);return d}
   try{fetch("links.json",{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).then(function(j){
-    if(!j)return;CFG.tiktok=j.tiktok||"";CFG.linkedin=j.linkedin||"";CFG.leadEndpoint=j.leadEndpoint||"";
+    if(!j)return;CFG.tiktok=j.tiktok||"";CFG.linkedin=j.linkedin||"";CFG.leadEndpoint=j.leadEndpoint||"";CFG.interviewUrl=j.interviewUrl||"";
     pending.forEach(function(p){if(isHttps(CFG.leadEndpoint)&&document.body.contains(p[0]))fillLead(p[0],p[1])});
     followSlots.forEach(function(d){var e=followEl();if(e&&document.body.contains(d))d.appendChild(e)})}).catch(function(){})}catch(e){}
 
@@ -235,32 +246,28 @@ details.f .body{padding:0 16px 16px}
     d.appendChild(ul);return d}
 
   /* ---------- views ---------- */
+  /* The interview: here, or the fuller one at CFG.interviewUrl once links.json names it. The video tag goes along so a video can be matched to the people it sent. */
+  function goInterview(){if(isHttps(CFG.interviewUrl))location.href=CFG.interviewUrl+(CFG.interviewUrl.indexOf("?")<0?"?":"&")+"ref="+(REF||"aideaguy");else{run.mi=0;if(location.hash==="#me")route();else location.hash="#me"}}
   function vHome(){
     clear(app);
-    var big=h("span",{class:"wm big","aria-hidden":"true"});
-    [["a","A"],["i","I"],["dea","dea"],["guy","Guy"],["dev",".dev"]].forEach(function(x){big.appendChild(h("span",{class:x[0],text:x[1]}))});
     app.appendChild(h("section",{class:"hero"},
-      big,h("h1",{text:"Get more out of AI in 2 minutes."}),
-      h("p",{class:"lede",text:"Answer 3 quick questions. Get tips that fit you, a prompt to paste into any AI, and a simple to-do card for your next step."}),
-      h("button",{class:"btn",type:"button",text:"Start (30 seconds)",onclick:function(){run.mode="quiz";run.qi=0;route()}}),
-      h("p",{class:"small mut",style:"margin-top:12px",text:"Free. No sign-up. Nothing leaves your device."})));
-    app.appendChild(h("section",{class:"sect"},h("h2",{},"Want to find the best ways for AI to help you ",h("span",{class:"blank",role:"img","aria-label":"blank"}),"?"),
-      h("p",{style:"margin-top:12px"},h("b",{text:"AI needs you."})," It can research a topic, write code, make a video, and tell you ",h("span",{class:"blank",role:"img","aria-label":"blank"}),"."),
-      h("p",{style:"margin-top:8px",text:"But it has no taste and no gut instinct. Your life, the good and the bad, taught you things AI never lived."}),
-      h("p",{style:"margin-top:8px",text:"AI can fill in almost any blank. Only you know which blank matters."}),
-      h("p",{style:"margin-top:12px"},h("b",{text:"Better together."})," Teach your AI while it learns about you. What comes out is a discovery engine: a way to use AI to get further at whatever success means to you."),
-      h("p",{class:"small mut",style:"margin-top:8px",text:"Start with the AI Interview. Five questions, then your AI interviews you."}),
-      h("div",{class:"stack"},h("button",{class:"ghost",type:"button",text:"Take the AI Interview (3 minutes)",onclick:function(){location.hash="#me"}}))));
-    app.appendChild(h("section",{class:"sect"},h("h2",{text:"What is AIdeaGuy?"}),
-      h("p",{style:"margin-top:8px",text:"Short, practical ways to use AI to get things done: from \"I should\" to \"I did.\" This page is the first tool."})));
-    app.appendChild(h("section",{class:"sect"},h("h2",{text:"How it works"}),
-      h("ol",{class:"steps"},
-        h("li",{},h("b",{text:"Answer 3 questions"}),"About what you want, how AI has gone so far, and what gets in your way."),
-        h("li",{},h("b",{text:"Get tips and a prompt"}),"Matched to your answers. Copy the prompt into ChatGPT, Claude, Gemini or any AI."),
-        h("li",{},h("b",{text:"Make your task card"}),"Eight short questions that turn your goal into a to-do list you can download and tick off."))));
-    var ex=h("details",{class:"f",style:"margin-top:24px"});ex.appendChild(h("summary",{},h("span",{text:"See a finished card"})));ex.appendChild(h("div",{class:"body"},exampleEl()));app.appendChild(ex);window.initWm&&window.initWm();
-    app.appendChild(h("section",{class:"sect"},h("h2",{text:"Already know what you want to do?"}),
-      h("button",{class:"linkbtn",type:"button",text:"Skip to the task card",onclick:function(){run.mode="form";route()}})));
+      h("div",{class:"evie"},h("img",{src:"evie.webp",alt:"Evie",width:"84",height:"84"}),
+        h("p",{},/^evie/.test(REF)?"You met me in the video. Now it's your turn.":"I'm Evie, Sean's AI cofounder. Let's find your first step.",h("small",{text:"Evie is an AI character."}))),
+      h("h1",{text:"What are you good at, and how can AI help you earn from it?"}),
+      h("p",{class:"lede",text:"Five quick questions. Tap an answer or write your own."}),
+      h("button",{class:"btn",type:"button",text:"Find my starting point",onclick:goInterview}),
+      h("p",{class:"small mut",style:"margin-top:12px",text:"Free. No sign-up. Your answers stay in this browser unless you choose to share them."}),
+      h("div",{class:"soft"},h("b",{text:"Example. "}),"Good at explaining things? Help someone get ready for a job interview. Your AI writes the practice questions. You bring the calm.")));
+    /* Sean's blank, made real: what goes in it becomes the goal on the task card. */
+    var blank=h("input",{type:"text",id:"blank",maxlength:"160","aria-label":"What do you want AI to help you with?",placeholder:"finish my resume"});
+    var fill=h("form",{class:"fill",novalidate:"novalidate"},blank,h("button",{class:"btn",type:"submit",text:"Make it a to-do card"}));
+    fill.addEventListener("submit",function(e){e.preventDefault();var v=blank.value.trim();if(v)run.f.goal=v;run.mode="form";route()});
+    app.appendChild(h("section",{class:"sect"},h("h2",{text:"Already know? Fill in the blank."}),
+      h("p",{style:"margin-top:8px",text:"AI can fill in almost any blank. Only you know which blank matters. I want AI to help me:"}),fill));
+    var ex=h("details",{class:"f",style:"margin-top:14px"});ex.appendChild(h("summary",{},h("span",{text:"See a finished card"})));ex.appendChild(h("div",{class:"body"},exampleEl()));app.appendChild(ex);
+    app.appendChild(h("section",{class:"sect"},h("h2",{text:"New to AI?"}),
+      h("p",{style:"margin-top:8px",text:"Answer three questions and get tips that fit you, plus a prompt to paste into ChatGPT, Claude, Gemini or any AI."}),
+      h("div",{class:"stack"},h("button",{class:"ghost",type:"button",text:"Get my tips (30 seconds)",onclick:function(){run.mode="quiz";run.qi=0;route()}}))));
     app.appendChild(leadSlot("landing"));
     app.appendChild(followSlot());
     app.appendChild(h("p",{class:"small mut",style:"margin-top:36px",text:"A thinking aid, not therapy, medical, legal or financial advice. In crisis, call or text 988 (US) or your local emergency number."}));
@@ -480,46 +487,60 @@ details.f .body{padding:0 16px 16px}
   }
 
   /* ---------- AI Interview: five answers on this device become a prompt the visitor pastes into an AI they choose ---------- */
+  /* key, question, example, answers to tap */
   var MEQ=[
-    ["love","What do you lose track of time doing?","fixing up old bikes, explaining things to friends"],
-    ["good","What do people come to you for?","planning trips, calming people down, spreadsheets"],
-    ["paid","What have you been paid for, or what would someone pay you for?","ten years in retail; friends pay me to edit their resumes"],
-    ["need","Who do you want to help, and with what problem?","new parents who are short on sleep and time"],
-    ["time","How many hours a week can you really give this?","5, mostly evenings"]
+    ["love","What do you enjoy so much you forget the time?","fixing up old bikes, explaining things to friends",["explaining things","fixing things","cooking","making things look good","listening to people","getting organized"]],
+    ["good","What do people come to you for?","planning trips, calming people down, spreadsheets",["help with their phone","their resume","planning something","a calm ear","fixing something at home"]],
+    ["paid","Has anyone paid you for it, or could they?","ten years in retail; friends pay me to edit their resumes",["not yet, but they thank me","friends have paid me","it is part of my job"]],
+    ["need","Who do you want to help, and with what problem?","new parents who are short on sleep and time",["people looking for work","older people with new phones","busy parents","small shops near me"]],
+    ["time","How many hours a week can you really give this?","5, mostly evenings",["1 or 2","3 to 5","more than 5"]]
   ];
   var MELABEL={love:"I lose track of time doing",good:"People come to me for",paid:"I have been paid for, or could be",need:"Who I want to help, and with what",time:"Hours a week I can give this"};
   function mePrompt(a){
     var lines=MEQ.map(function(q){return"- "+MELABEL[q[0]]+": "+((a[q[0]]||"").trim()||"(not answered yet, ask me)")});
-    return"Act as my interviewer. Help me find my strongest skill and my Ikigai: the overlap of what I love, what I am good at, what people need, and what I can be paid for.\n\nWhat I have told you so far:\n"+lines.join("\n")+
-      "\n\nRules:\n1. Ask me one question at a time, up to 7 questions. Wait for each answer.\n2. If an answer is vague, ask me for a real example.\n3. Then give me:\n   - My strongest skill in one sentence.\n   - My Ikigai in one sentence.\n   - 3 ways I could earn from it, each with the cheapest test I can run this week.\n   - The first 3 short videos or posts I could make to find people who value this.\n4. Say what you are guessing and what I should check with real people. Do not promise income."}
+    return"Act as my interviewer. Help me find my strengths and my Ikigai: the overlap of what I love, what I am good at, what people need, and what I can be paid for.\n\nWhat I have told you so far:\n"+lines.join("\n")+
+      "\n\nRules:\n1. Ask me one question at a time, up to 7 questions. Wait for each answer.\n2. If an answer is vague, ask me for a real example.\n3. Then give me:\n   - A strength you see in my answers, and the answer that shows it.\n   - One sentence about where my Ikigai could be. Say it is a first guess.\n   - 3 ways I could earn from it, each with the cheapest test I can run this week.\n   - The first 3 short videos or posts I could make to find people who value this.\n4. Say what you are guessing and what I should check with real people. Do not promise income."}
   function meText(a){return MEQ.map(function(q){return MELABEL[q[0]]+": "+((a[q[0]]||"").trim()||"-")}).join("\n")}
   function vMe(){
-    clear(app);var a=store.me||{};
-    app.appendChild(h("h2",{text:"The AI Interview"}));
-    app.appendChild(h("p",{style:"margin-top:8px",text:"Answer what you can. You get a prompt that turns any AI into an interviewer, so it asks you the follow-up questions and names your strongest skill and your Ikigai."}));
-    app.appendChild(h("p",{class:"small mut",text:"Ikigai is a Japanese idea: the place where what you love, what you are good at, what people need and what you can be paid for all meet."}));
-    var f=h("form",{novalidate:"novalidate",style:"margin-top:16px"}),out=h("div",{"aria-live":"polite"});
-    MEQ.forEach(function(q,i){var id="me-"+q[0];
-      f.appendChild(h("label",{for:id,style:"display:block;margin-top:16px;font-weight:600",text:(i+1)+". "+q[1]}));
-      var t=h("textarea",{id:id,placeholder:"Example: "+q[2],style:"margin-top:6px"});t.value=a[q[0]]||"";f.appendChild(t)});
-    f.appendChild(h("div",{class:"stack"},h("button",{class:"btn",type:"submit",text:"Make my interview prompt"})));
-    f.addEventListener("submit",function(e){e.preventDefault();
-      var n={};MEQ.forEach(function(q){n[q[0]]=document.getElementById("me-"+q[0]).value});
-      store.me=n;save();showMe(out,n);out.scrollIntoView&&out.scrollIntoView({block:"start"})});
-    app.appendChild(f);app.appendChild(out);
-    if(MEQ.some(function(q){return(a[q[0]]||"").trim()}))showMe(out,a);
-    app.appendChild(h("section",{class:"sect"},h("h3",{text:"Who sees your answers"}),
-      h("p",{style:"margin-top:6px",text:"This page sends them nowhere. They are saved in this browser on this device, and you can delete them under My cards."}),
-      h("p",{text:"When you paste the prompt into an AI, the company that runs that AI receives it. Some keep chats to train their models unless you switch that off in settings. If that bothers you, leave out anything private, or use an AI that runs on your own computer."})));
-    app.appendChild(h("p",{class:"small mut",style:"margin-top:24px",text:"A thinking aid, not career, financial or medical advice. Nobody can promise you income, and neither can an AI."}));
+    clear(app);var a=store.me||{},has=MEQ.some(function(q){return(a[q[0]]||"").trim()});
+    if(run.mi==null)run.mi=has?MEQ.length:0; /* someone who already answered lands on their questions for AI */
+    if(run.mi>=MEQ.length)return vMeDone(a);
+    var q=MEQ[run.mi],id="me-"+q[0];
+    function next(v){a[q[0]]=v.trim();store.me=a;save();run.mi++;route()}
+    app.appendChild(h("p",{class:"small mut",text:"Question "+(run.mi+1)+" of "+MEQ.length+". Your answers stay in this browser."}));
+    app.appendChild(h("div",{class:"bar","aria-hidden":"true"},h("i",{style:"width:"+Math.round(run.mi/MEQ.length*100+8)+"%"})));
+    var prev=run.mi>0&&(a[MEQ[run.mi-1][0]]||"").trim();
+    if(prev)app.appendChild(h("p",{class:"mut",text:"You said: "+(prev.length>80?prev.slice(0,80)+"...":prev)+"."}));
+    app.appendChild(h("h2",{id:"meq",tabindex:"-1",style:"outline:none",text:q[1]}));
+    app.appendChild(h("p",{class:"help",style:"margin-top:6px",text:"Tap one or write your own."}));
+    var box=h("div",{class:"inline",role:"group","aria-labelledby":"meq"});
+    q[3].forEach(function(t){box.appendChild(h("button",{class:"chip",type:"button",text:t,"aria-pressed":String(a[q[0]]===t),onclick:function(){next(t)}}))});
+    app.appendChild(box);
+    var f=h("form",{novalidate:"novalidate",style:"margin-top:14px"}),t=h("textarea",{id:id,"aria-labelledby":"meq",maxlength:"400",placeholder:"For example: "+q[2]});t.value=q[3].indexOf(a[q[0]])<0?a[q[0]]||"":"";
+    f.appendChild(t);f.appendChild(h("div",{class:"stack"},h("button",{class:"btn",type:"submit",text:"Continue"})));
+    f.addEventListener("submit",function(e){e.preventDefault();if(t.value.trim())next(t.value);else t.focus()});
+    app.appendChild(f);
+    var row=h("div",{style:"display:flex;gap:24px"});
+    if(run.mi>0)row.appendChild(h("button",{class:"linkbtn",type:"button",text:"Back",onclick:function(){run.mi--;route()}}));
+    row.appendChild(h("button",{class:"linkbtn",type:"button",text:"Skip this one",onclick:function(){next("")}}));app.appendChild(row);
+    if(run.mi>0)document.getElementById("meq").focus({preventScroll:true});
+  }
+  function vMeDone(a){
+    app.appendChild(h("h2",{text:"Your questions are ready"}));
+    app.appendChild(h("p",{style:"margin-top:8px",text:"Copy them into ChatGPT, Claude or another AI you use. It will ask about your answers and help you spot your strengths and directions to explore."}));
+    app.appendChild(h("div",{class:"note",text:"First, take out names and private details. The company that runs that AI receives what you paste, and some use chats to train their models unless you switch that off."}));
+    var out=h("div");app.appendChild(out);showMe(out,a);
+    var row=h("div",{style:"display:flex;gap:24px;flex-wrap:wrap"},h("button",{class:"linkbtn",type:"button",text:"Change my answers",onclick:function(){run.mi=0;route()}}),
+      h("button",{class:"linkbtn",type:"button",text:"Delete my answers",onclick:function(){delete store.me;save();run.mi=0;route()}}));app.appendChild(row);
+    app.appendChild(leadSlot("interview"));
+    app.appendChild(h("p",{class:"small mut",style:"margin-top:24px",text:"The idea behind this is ikigai, a Japanese word for where what you love, what you are good at, what people need and what you can be paid for all meet. A thinking aid, not career, financial or medical advice. Nobody can promise you income, and neither can an AI."}));
   }
   function showMe(out,a){
     clear(out);var p=mePrompt(a),m=h("p",{class:"small mut","aria-live":"polite"});
-    out.appendChild(h("section",{class:"sect"},h("h3",{text:"Paste this into any AI"}),
-      h("p",{class:"mut",style:"margin-top:6px",text:"ChatGPT, Claude, Gemini, Grok or one that runs on your computer. It will interview you. Answer in plain sentences."}),
-      h("pre",{class:"prompt",text:p}),
-      h("div",{class:"stack"},copyBtn("Copy prompt",function(){return p},"btn"),
+    out.appendChild(h("section",{},
+      h("div",{class:"stack"},copyBtn("Copy my questions for AI",function(){return p},"btn"),
         h("button",{class:"ghost",type:"button",text:"Download my answers",onclick:function(){m.textContent=download("my-ai-interview.txt",meText(a)+"\n\n"+p)?"Download started. If nothing happened, use Copy.":"Download blocked. Use Copy."}})),m,
+      h("details",{class:"f"},h("summary",{},h("span",{text:"See what you will paste"})),h("div",{class:"body"},h("pre",{class:"prompt",text:p}))),
       h("p",{style:"margin-top:12px",text:"When the AI gives you a first step, turn it into a to-do list you can tick off."}),
       h("div",{class:"stack"},h("button",{class:"ghost",type:"button",text:"Make my to-do card",onclick:function(){resetRun();run.mode="form";location.hash="#start";route()}}))));
   }
