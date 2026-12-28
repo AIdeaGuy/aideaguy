@@ -72,3 +72,29 @@ test('restart clears imported scan, both update selectors, stale result and rese
  vm.runInContext(body,context); get('restartBtn').fn();
  assert.equal(state.scan,null); assert.equal(context.lastResult,null); assert.equal(get('scanImport').value,''); assert.equal(get('updatesSel').value,'unknown'); assert.equal(get('scanUpdates').value,'unknown'); assert.equal(state.privacy,'nocloud'); assert.equal(state.budget,'zero'); assert.equal(get('includeHw').checked,false);
 });
+
+test('formProfiles keeps an unknown or unselected main device marked unsupported, but not an empty placeholder',()=>{
+ const app=fs.readFileSync('assets/app.js','utf8');
+ const start=app.indexOf('function formProfiles(){');
+ const end=app.indexOf('\n  function decide()',start);
+ assert.ok(start>=0&&end>start);
+ const body=app.slice(start,end);
+ const fakeScan={...device,source:'local-scan',supported:'yes'};
+ const fields={ramSel:'',diskSel:'',vramSel:'',updatesSel:'no',scanUpdates:'yes'};
+ const state={devices:[{type:'unknown'}],model:'',scan:null};
+ const context=vm.createContext({state,devInfo:type=>type==='unknown'?{kind:'unknown',name:"I don't know"}:null,document:{getElementById:id=>({value:fields[id]})},readNumber:id=>fields[id]===''?null:Number(fields[id])});
+ const formProfiles=vm.runInContext(body+'\nformProfiles',context);
+ for(const type of ['unknown',null]){
+   state.devices=[{type}];
+   fields.updatesSel='no';
+   const rows=formProfiles();
+   assert.equal(rows.length,1); assert.equal(rows[0].supported,'no');
+   const result=decision({...input,devices:rows});
+   assert.equal(result.options[0].id,'security');
+   assert.ok(!ids(result).includes('local')&&!ids(result).includes('conditional'));
+ }
+ fields.updatesSel='unknown'; state.devices=[{type:'unknown'}]; state.scan=fakeScan;
+ const rows=formProfiles(); assert.equal(rows.length,1); assert.equal(rows[0].source,'local-scan');
+ assert.ok(!ids(decision({...input,devices:rows})).includes('workers'));
+ state.scan=null; assert.equal(formProfiles().length,0);
+});

@@ -38,10 +38,10 @@
   function readNumber(id){var v=document.getElementById(id).value;return v===""?null:Number(v);}
   function formProfiles(){
     var rows=state.devices.map(function(d,i){
-      var info=devInfo(d.type);var main=i===0;
+      var main=i===0;var info=devInfo(d.type||(main?"unknown":null));
       if(!info)return null;
       // An unanswered category is not evidence of an additional device.
-      if(d.type==="unknown"&&(!main||!state.model&&!readNumber("ramSel")&&readNumber("diskSel")===null&&!readNumber("vramSel")))return null;
+      if((!d.type||d.type==="unknown")&&(!main||!state.model&&!readNumber("ramSel")&&readNumber("diskSel")===null&&!readNumber("vramSel")&&document.getElementById("updatesSel").value!=="no"))return null;
       return {schema:"trustshell.hardware.v0",source:"manual",os:info.kind==="mac"?"darwin":"other",arch:info.unified?"arm64":"unknown",cpu:main?state.model:"",logicalCores:null,ramGiB:main?readNumber("ramSel"):null,diskFreeGiB:main?readNumber("diskSel"):null,gpus:main&&readNumber("vramSel")?[{model:"",vramGiB:readNumber("vramSel")}]:[],supported:main?document.getElementById("updatesSel").value:"unknown",deviceType:info.kind==="phone"?"phone":"computer",label:info.name};
     }).filter(Boolean);
     if(state.scan)rows.push({...state.scan,supported:document.getElementById("scanUpdates").value,deviceType:"computer",label:"Imported local scan"});
