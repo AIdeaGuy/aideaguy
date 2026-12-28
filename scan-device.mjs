@@ -4,7 +4,7 @@ import os from 'node:os';
 import fs from 'node:fs';
 import path from 'node:path';
 import {execFileSync} from 'node:child_process';
-const gib = n => Math.round(Number(n)/2**30*10)/10;
+const gib = n => Math.floor(Number(n)/2**30*10)/10;
 const clean = s => typeof s === 'string' ? s.replace(/[\x00-\x1f\x7f]/g,'').trim().slice(0,100) : '';
 const cmd = (file,args) => execFileSync(file,args,{encoding:'utf8',timeout:8000,maxBuffer:256*1024,windowsHide:true,stdio:['ignore','pipe','ignore']});
 function graphics(){

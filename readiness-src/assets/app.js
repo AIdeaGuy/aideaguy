@@ -6,7 +6,7 @@
   function logEvent() {}
   /* ---------------- state ---------------- */
   var state = {
-    goal: null, budget: null, hands: null, privacy: null,
+    goal: null, budget: "zero", hands: "click", privacy: "nocloud",
     devices: [{ type: null }],
     model: "", ram: "", vram: "", browserEst: null, scan: null,
     hook: null, startedAt: null
@@ -37,10 +37,13 @@
   function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
   function readNumber(id){var v=document.getElementById(id).value;return v===""?null:Number(v);}
   function formProfiles(){
-    var rows=state.devices.filter(d=>d.type).map(function(d,i){
+    var rows=state.devices.map(function(d,i){
       var info=devInfo(d.type);var main=i===0;
+      if(!info)return null;
+      // An unanswered category is not evidence of an additional device.
+      if(d.type==="unknown"&&(!main||!state.model&&!readNumber("ramSel")&&readNumber("diskSel")===null&&!readNumber("vramSel")))return null;
       return {schema:"trustshell.hardware.v0",source:"manual",os:info.kind==="mac"?"darwin":"other",arch:info.unified?"arm64":"unknown",cpu:main?state.model:"",logicalCores:null,ramGiB:main?readNumber("ramSel"):null,diskFreeGiB:main?readNumber("diskSel"):null,gpus:main&&readNumber("vramSel")?[{model:"",vramGiB:readNumber("vramSel")}]:[],supported:main?document.getElementById("updatesSel").value:"unknown",deviceType:info.kind==="phone"?"phone":"computer",label:info.name};
-    });
+    }).filter(Boolean);
     if(state.scan)rows.push({...state.scan,supported:document.getElementById("scanUpdates").value,deviceType:"computer",label:"Imported local scan"});
     return rows;
   }
@@ -86,9 +89,13 @@
   });
 
   /* ---------------- step 1 inputs ---------------- */
+  function updatePreferenceSummary(){
+    document.getElementById("prefSummary").textContent=[BUDGETS[state.budget],HANDS[state.hands],PRIV[state.privacy]].join(" · ");
+  }
   document.getElementById("step1").addEventListener("change", function (e) {
     if (["goal", "budget", "hands", "privacy"].indexOf(e.target.name) >= 0) {
       state[e.target.name] = e.target.value;
+      updatePreferenceSummary();
       document.getElementById("s1hint").textContent = "";
       if (!state.startedAt) { state.startedAt = Date.now(); logEvent("start"); }
     }
@@ -246,9 +253,10 @@
     }
   });
   document.getElementById("restartBtn").addEventListener("click", function () {
-    state.goal = state.budget = state.hands = state.privacy = null;
+    lastResult=null; state.goal = null; state.budget="zero"; state.hands="click"; state.privacy="nocloud";
     state.devices = [{ type: null }]; state.model = ""; state.ram = ""; state.vram = ""; state.browserEst = null; state.scan=null; state.startedAt = null;
-    document.querySelectorAll("input[type=radio]").forEach(function (i) { i.checked = false; });
+    document.querySelectorAll("input[type=radio]").forEach(function (i) { i.checked = i.name!=="goal"&&i.value===state[i.name]; });
+    document.getElementById("prefs").open=false; updatePreferenceSummary();
     ["modelName","ramSel","vramSel","diskSel","scanImport"].forEach(id=>document.getElementById(id).value="");["updatesSel","scanUpdates"].forEach(id=>document.getElementById(id).value="unknown");document.getElementById("diySel").value="no";document.getElementById("scanOut").textContent="";document.getElementById("includeHw").checked=false;document.getElementById("fbOut").textContent="";document.getElementById("paiMore").hidden=true;document.getElementById("paiBtn").setAttribute("aria-expanded","false");
     document.getElementById("browserEstOut").textContent = "";
     renderDevices(); showStep(1);
@@ -367,7 +375,7 @@
     if (reduce) draw(); else tick();
   })();
 
-  renderDevices();
+  renderDevices(); updatePreferenceSummary();
   showStep(1, false);
 
   // expose for testing

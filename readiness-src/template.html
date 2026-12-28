@@ -29,7 +29,7 @@
     </div>
   </div>
   <div class="top-right">
-    <span class="pill mono" title="Nothing you enter leaves this browser."><span class="dot-live"></span>LOCAL ONLY · NO TRACKING</span>
+    <span class="pill mono" title="Hardware answers stay in this browser. Optional email signup submits only email and source tag."><span class="dot-live"></span>CHECK RUNS LOCALLY · NO TRACKING</span>
     <button class="linkbtn mono" id="howBtn" type="button" aria-haspopup="dialog">How we know</button>
   </div>
 </header>
@@ -38,7 +38,7 @@
   <section class="hero" id="hero">
     <p class="eyebrow mono"><span>READINESS CHECK</span><span class="sep">/</span><span>3 STEPS</span><span class="sep">/</span><span>NO SIGNUP NEEDED</span></p>
     <h1>Want to run free AI on your computer, <em>but not sure what it can handle?</em></h1>
-    <p class="lede">Before buying a computer or a subscription, see what you can do with what you already own. Answer a few short questions. Get up to three practical options, including a safe no-spend path. Every fit estimate makes clear what is known or still needs checking.</p>
+    <p class="lede">Get up to three practical options for the equipment you own. Start with a no-spend, private plan before buying anything. No signup needed.</p>
   </section>
 
   <nav class="steps" aria-label="Progress">
@@ -69,11 +69,13 @@
       </div>
     </fieldset>
 
-    <div class="q-grid">
+    <details id="prefs" class="preferences">
+      <summary>Change your preferences <span id="prefSummary" class="small dim" aria-live="polite">Spend nothing · Just tell me what to click · No cloud</span></summary>
+      <div class="q-grid">
       <fieldset class="q">
         <legend><span class="q-n mono">B</span> Spending</legend>
         <div class="opts opts-rows">
-          <label class="opt"><input type="radio" name="budget" value="zero"><span class="opt-box"><b>Spend nothing</b></span></label>
+          <label class="opt"><input type="radio" name="budget" value="zero" checked><span class="opt-box"><b>Spend nothing</b></span></label>
           <label class="opt"><input type="radio" name="budget" value="small"><span class="opt-box"><b>A small upgrade is OK</b></span></label>
           <label class="opt"><input type="radio" name="budget" value="open"><span class="opt-box"><b>Open to buying new</b></span></label>
         </div>
@@ -82,7 +84,7 @@
       <fieldset class="q">
         <legend><span class="q-n mono">C</span> Hands-on level</legend>
         <div class="opts opts-rows">
-          <label class="opt"><input type="radio" name="hands" value="click"><span class="opt-box"><b>Just tell me what to click</b></span></label>
+          <label class="opt"><input type="radio" name="hands" value="click" checked><span class="opt-box"><b>Just tell me what to click</b></span></label>
           <label class="opt"><input type="radio" name="hands" value="install"><span class="opt-box"><b>I'll install an app</b></span></label>
           <label class="opt"><input type="radio" name="hands" value="tinker"><span class="opt-box"><b>I code or manage technical setups</b></span></label>
         </div>
@@ -94,14 +96,15 @@
         <div class="opts opts-rows">
           <label class="opt"><input type="radio" name="privacy" value="cloud_ok"><span class="opt-box"><b>Cloud is fine</b></span></label>
           <label class="opt"><input type="radio" name="privacy" value="nosub"><span class="opt-box"><b>Cloud is OK, but no monthly subscription</b></span></label>
-          <label class="opt"><input type="radio" name="privacy" value="nocloud"><span class="opt-box"><b>Keep my data on my own device (no cloud)</b></span></label>
+          <label class="opt"><input type="radio" name="privacy" value="nocloud" checked><span class="opt-box"><b>Keep my data on my own device (no cloud)</b></span></label>
         </div>
       </fieldset>
     </div>
+    </details>
 
     <div class="actions">
       <p class="hint mono" id="s1hint" aria-live="polite"></p>
-      <button class="btn btn-primary" type="button" data-next="2">Continue <span aria-hidden="true">→</span></button>
+      <button class="btn btn-primary" type="button" data-next="2">Next: what you have <span aria-hidden="true">→</span></button>
     </div>
   </section>
 

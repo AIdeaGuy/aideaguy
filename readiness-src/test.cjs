@@ -40,3 +40,35 @@ test('no browser GPU/RAM inference, no localStorage, no external scripts',()=>{c
 
 test('unsupported computer leads with security and names no model',()=>{const d=decision({...input,priority:'easy',cloud:'open',devices:[{...device,supported:'no'}]});assert.equal(d.options[0].id,'security');assert.match(d.options[0].next,/October 12, 2027/);assert.ok(!/Qwen|Gemma|small local model/.test(d.options[0].why+d.options[0].next));assert.ok(!ids(d).includes('check')&&!ids(d).includes('api'))});
 test('page makes no TrustShell claim and offers a place to follow',()=>{const html=fs.readFileSync('../my-computer.html','utf8');assert.ok(!/powered by TrustShell/i.test(html));assert.match(html,/linkedin\.com\/groups\/41401385/)});
+
+test('a phone plus one computer is not two computer workers',()=>assert.ok(!ids(decision({...input,comfort:'guided',devices:[device,{...device,deviceType:'phone'}]})).includes('workers')));
+test('browser clues do not count as a second computer',()=>assert.ok(!ids(decision({...input,comfort:'guided',devices:[device,{...device,source:'browser-estimate'}]})).includes('workers')));
+
+test('unsupported computer leads with security even if imported and cloud or spend is allowed',()=>{
+ const d=decision({...input,comfort:'builder',priority:'speed',cloud:'open',budget:'flex',devices:[{...device,source:'local-scan',supported:'no'}]});
+ assert.equal(d.options[0].id,'security'); assert.ok(!ids(d).includes('local')&&!ids(d).includes('conditional')&&!ids(d).includes('api'));
+});
+test('low RAM stays below 4 GiB and does not qualify for local inference',()=>{
+ const scanner=fs.readFileSync('../scan-device.mjs','utf8');
+ const gibLine=scanner.match(/^const gib = (.*);$/m)[1];
+ const gib=vm.runInNewContext(gibLine);
+ assert.equal(gib(3.99*2**30),3.9);
+ assert.equal(gib(2.5*2**30),2.5);
+ assert.equal(gib(4*2**30),4);
+ const r=decision({...input,devices:[{...device,source:'local-scan',ramGiB:3.9}]});
+ assert.equal(r.devices[0].ramGiB,3.9);
+ assert.ok(!ids(r).includes('local')&&!ids(r).includes('conditional'));
+});
+test('restart clears imported scan, both update selectors, stale result and resets safe defaults',()=>{
+ const app=fs.readFileSync('assets/app.js','utf8');
+ const start=app.indexOf('document.getElementById("restartBtn").addEventListener("click", function () {');
+ assert.ok(start>=0);
+ const end=app.indexOf('\n  });',start);
+ const body=app.slice(start,end+6);
+ const els=new Map();
+ function get(id){if(!els.has(id))els.set(id,{value:'yes',checked:true,open:true,textContent:'old',setAttribute(){},addEventListener(n,fn){this.fn=fn}});return els.get(id)}
+ const state={goal:'private',budget:'open',hands:'tinker',privacy:'cloud_ok',scan:{ramGiB:3.9},devices:[{type:'laptop_basic'}],browserEst:{mem:4}};
+ const context=vm.createContext({state,lastResult:{profiles:[{}]},document:{getElementById:get,querySelectorAll:()=>[]},updatePreferenceSummary(){},renderDevices(){},showStep(){}});
+ vm.runInContext(body,context); get('restartBtn').fn();
+ assert.equal(state.scan,null); assert.equal(context.lastResult,null); assert.equal(get('scanImport').value,''); assert.equal(get('updatesSel').value,'unknown'); assert.equal(get('scanUpdates').value,'unknown'); assert.equal(state.privacy,'nocloud'); assert.equal(state.budget,'zero'); assert.equal(get('includeHw').checked,false);
+});

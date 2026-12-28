@@ -77,7 +77,7 @@ function decision({goal,comfort,priority,cloud,budget,diy,devices}){
    add('upgrade','Check one targeted upgrade','Part price unknown until model is identified',diy==='no'?'Ask a technician':'Medium','Local','RAM or disk might be limiting a small-model trial. More disk capacity alone does not increase GPU memory or model speed.',
        'Check motherboard/laptop model, RAM generation and slots, SSD interface, availability, installed OS and power; only then fetch exact compatible offers.',null,priority==='cheap'||priority==='private'?95:60);
  }
- if(actual.length>1&&comfort!=='simple'){
+ if(computers.filter(d=>d.source!=='browser-estimate').length>1&&comfort!=='simple'){
    add('workers','Give each old machine a specialist job','$0 new equipment if suitable; energy varies','Medium–high','Local if all nodes trusted',
        'Use verified, supported machines for separate jobs such as retrieval, tests, transcription or receipts. Do not add RAM across machines as if it were one computer.',
        'Benchmark a single machine first, then parallel independent jobs. Only test model sharding over a private network if needed.',SOURCES.localai,priority==='cheap'||priority==='private'?88:65);

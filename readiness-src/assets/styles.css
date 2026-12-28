@@ -246,6 +246,11 @@ dialog::backdrop{background:rgba(0,0,0,.65)}
 pre{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:.8rem;overflow:auto;font-size:.78rem;max-height:300px}
 .print-only{display:none}
 
+/* Preferences stay editable, while safer choices do not demand extra taps. */
+.preferences{border:1px solid var(--line2);border-radius:10px;padding:.7rem .9rem}
+.preferences summary{cursor:pointer;font-weight:560;min-height:44px;padding:.3rem 0}
+.preferences summary span{display:block;font-weight:400;margin:.15rem 0 0;line-height:1.4;color:var(--muted)}
+.preferences[open] .q-grid{margin-top:1rem}
 /* responsive */
 @media (max-width:900px){
   .q-grid,.cards{grid-template-columns:1fr}
@@ -256,7 +261,28 @@ pre{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:
 @media (max-width:560px){
   .top{flex-wrap:wrap}
   .pill{display:none}
-  .opts-goals,.device-grid,.more-grid{grid-template-columns:1fr}
+  .device-grid,.more-grid{grid-template-columns:1fr}
+  main{padding:1rem .8rem 3rem}
+  .hero{margin-bottom:.8rem}
+  .eyebrow{font-size:.65rem;margin-bottom:.5rem;gap:.35rem}
+  h1{font-size:clamp(1.65rem,6.5vw,2rem);margin-bottom:.55rem}
+  .lede{font-size:.95rem;line-height:1.4}
+  .top{padding:.55rem .8rem;gap:.35rem;position:static}
+  .brand-name{font-size:.88rem}
+  .steps{margin-bottom:.65rem}
+  #step1{padding:.75rem}
+  #step1 .panel-head{margin-bottom:.6rem}
+  #step1 h2{font-size:1.3rem;line-height:1.25}
+  #step1 .q{margin-bottom:.7rem}
+  #step1 .q legend{font-size:.9rem;margin-bottom:.4rem}
+  #step1 .opts-goals{grid-template-columns:repeat(2,minmax(0,1fr));gap:.45rem}
+  #step1 .opts-goals .opt-box{padding:.55rem;min-height:64px;font-size:.88rem;line-height:1.28}
+  #step1 .opts-goals svg{display:none}
+  #step1 .opts-goals small{font-size:.74rem;line-height:1.24}
+  #step1 .actions{margin-top:.6rem}
+  #step1 .actions .btn{min-height:44px}
+  .preferences{padding:.45rem .65rem}
+  .preferences summary{font-size:.9rem}
   .steps li .steps-t{font-size:.8rem}
   .steps ol{gap:.9rem}
   .labels{grid-template-columns:1fr}

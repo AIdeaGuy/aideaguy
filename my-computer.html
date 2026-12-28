@@ -256,6 +256,11 @@ dialog::backdrop{background:rgba(0,0,0,.65)}
 pre{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:.8rem;overflow:auto;font-size:.78rem;max-height:300px}
 .print-only{display:none}
 
+/* Preferences stay editable, while safer choices do not demand extra taps. */
+.preferences{border:1px solid var(--line2);border-radius:10px;padding:.7rem .9rem}
+.preferences summary{cursor:pointer;font-weight:560;min-height:44px;padding:.3rem 0}
+.preferences summary span{display:block;font-weight:400;margin:.15rem 0 0;line-height:1.4;color:var(--muted)}
+.preferences[open] .q-grid{margin-top:1rem}
 /* responsive */
 @media (max-width:900px){
   .q-grid,.cards{grid-template-columns:1fr}
@@ -266,7 +271,28 @@ pre{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:
 @media (max-width:560px){
   .top{flex-wrap:wrap}
   .pill{display:none}
-  .opts-goals,.device-grid,.more-grid{grid-template-columns:1fr}
+  .device-grid,.more-grid{grid-template-columns:1fr}
+  main{padding:1rem .8rem 3rem}
+  .hero{margin-bottom:.8rem}
+  .eyebrow{font-size:.65rem;margin-bottom:.5rem;gap:.35rem}
+  h1{font-size:clamp(1.65rem,6.5vw,2rem);margin-bottom:.55rem}
+  .lede{font-size:.95rem;line-height:1.4}
+  .top{padding:.55rem .8rem;gap:.35rem;position:static}
+  .brand-name{font-size:.88rem}
+  .steps{margin-bottom:.65rem}
+  #step1{padding:.75rem}
+  #step1 .panel-head{margin-bottom:.6rem}
+  #step1 h2{font-size:1.3rem;line-height:1.25}
+  #step1 .q{margin-bottom:.7rem}
+  #step1 .q legend{font-size:.9rem;margin-bottom:.4rem}
+  #step1 .opts-goals{grid-template-columns:repeat(2,minmax(0,1fr));gap:.45rem}
+  #step1 .opts-goals .opt-box{padding:.55rem;min-height:64px;font-size:.88rem;line-height:1.28}
+  #step1 .opts-goals svg{display:none}
+  #step1 .opts-goals small{font-size:.74rem;line-height:1.24}
+  #step1 .actions{margin-top:.6rem}
+  #step1 .actions .btn{min-height:44px}
+  .preferences{padding:.45rem .65rem}
+  .preferences summary{font-size:.9rem}
   .steps li .steps-t{font-size:.8rem}
   .steps ol{gap:.9rem}
   .labels{grid-template-columns:1fr}
@@ -351,7 +377,7 @@ pre{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:
     </div>
   </div>
   <div class="top-right">
-    <span class="pill mono" title="Nothing you enter leaves this browser."><span class="dot-live"></span>LOCAL ONLY · NO TRACKING</span>
+    <span class="pill mono" title="Hardware answers stay in this browser. Optional email signup submits only email and source tag."><span class="dot-live"></span>CHECK RUNS LOCALLY · NO TRACKING</span>
     <button class="linkbtn mono" id="howBtn" type="button" aria-haspopup="dialog">How we know</button>
   </div>
 </header>
@@ -360,7 +386,7 @@ pre{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:
   <section class="hero" id="hero">
     <p class="eyebrow mono"><span>READINESS CHECK</span><span class="sep">/</span><span>3 STEPS</span><span class="sep">/</span><span>NO SIGNUP NEEDED</span></p>
     <h1>Want to run free AI on your computer, <em>but not sure what it can handle?</em></h1>
-    <p class="lede">Before buying a computer or a subscription, see what you can do with what you already own. Answer a few short questions. Get up to three practical options, including a safe no-spend path. Every fit estimate makes clear what is known or still needs checking.</p>
+    <p class="lede">Get up to three practical options for the equipment you own. Start with a no-spend, private plan before buying anything. No signup needed.</p>
   </section>
 
   <nav class="steps" aria-label="Progress">
@@ -391,11 +417,13 @@ pre{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:
       </div>
     </fieldset>
 
-    <div class="q-grid">
+    <details id="prefs" class="preferences">
+      <summary>Change your preferences <span id="prefSummary" class="small dim" aria-live="polite">Spend nothing · Just tell me what to click · No cloud</span></summary>
+      <div class="q-grid">
       <fieldset class="q">
         <legend><span class="q-n mono">B</span> Spending</legend>
         <div class="opts opts-rows">
-          <label class="opt"><input type="radio" name="budget" value="zero"><span class="opt-box"><b>Spend nothing</b></span></label>
+          <label class="opt"><input type="radio" name="budget" value="zero" checked><span class="opt-box"><b>Spend nothing</b></span></label>
           <label class="opt"><input type="radio" name="budget" value="small"><span class="opt-box"><b>A small upgrade is OK</b></span></label>
           <label class="opt"><input type="radio" name="budget" value="open"><span class="opt-box"><b>Open to buying new</b></span></label>
         </div>
@@ -404,7 +432,7 @@ pre{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:
       <fieldset class="q">
         <legend><span class="q-n mono">C</span> Hands-on level</legend>
         <div class="opts opts-rows">
-          <label class="opt"><input type="radio" name="hands" value="click"><span class="opt-box"><b>Just tell me what to click</b></span></label>
+          <label class="opt"><input type="radio" name="hands" value="click" checked><span class="opt-box"><b>Just tell me what to click</b></span></label>
           <label class="opt"><input type="radio" name="hands" value="install"><span class="opt-box"><b>I'll install an app</b></span></label>
           <label class="opt"><input type="radio" name="hands" value="tinker"><span class="opt-box"><b>I code or manage technical setups</b></span></label>
         </div>
@@ -416,14 +444,15 @@ pre{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:
         <div class="opts opts-rows">
           <label class="opt"><input type="radio" name="privacy" value="cloud_ok"><span class="opt-box"><b>Cloud is fine</b></span></label>
           <label class="opt"><input type="radio" name="privacy" value="nosub"><span class="opt-box"><b>Cloud is OK, but no monthly subscription</b></span></label>
-          <label class="opt"><input type="radio" name="privacy" value="nocloud"><span class="opt-box"><b>Keep my data on my own device (no cloud)</b></span></label>
+          <label class="opt"><input type="radio" name="privacy" value="nocloud" checked><span class="opt-box"><b>Keep my data on my own device (no cloud)</b></span></label>
         </div>
       </fieldset>
     </div>
+    </details>
 
     <div class="actions">
       <p class="hint mono" id="s1hint" aria-live="polite"></p>
-      <button class="btn btn-primary" type="button" data-next="2">Continue <span aria-hidden="true">→</span></button>
+      <button class="btn btn-primary" type="button" data-next="2">Next: what you have <span aria-hidden="true">→</span></button>
     </div>
   </section>
 
@@ -733,7 +762,7 @@ function decision({goal,comfort,priority,cloud,budget,diy,devices}){
    add('upgrade','Check one targeted upgrade','Part price unknown until model is identified',diy==='no'?'Ask a technician':'Medium','Local','RAM or disk might be limiting a small-model trial. More disk capacity alone does not increase GPU memory or model speed.',
        'Check motherboard/laptop model, RAM generation and slots, SSD interface, availability, installed OS and power; only then fetch exact compatible offers.',null,priority==='cheap'||priority==='private'?95:60);
  }
- if(actual.length>1&&comfort!=='simple'){
+ if(computers.filter(d=>d.source!=='browser-estimate').length>1&&comfort!=='simple'){
    add('workers','Give each old machine a specialist job','$0 new equipment if suitable; energy varies','Medium–high','Local if all nodes trusted',
        'Use verified, supported machines for separate jobs such as retrieval, tests, transcription or receipts. Do not add RAM across machines as if it were one computer.',
        'Benchmark a single machine first, then parallel independent jobs. Only test model sharding over a private network if needed.',SOURCES.localai,priority==='cheap'||priority==='private'?88:65);
@@ -785,7 +814,7 @@ if(typeof module!=='undefined'&&module.exports)module.exports={decision,monthlyE
   function logEvent() {}
   /* ---------------- state ---------------- */
   var state = {
-    goal: null, budget: null, hands: null, privacy: null,
+    goal: null, budget: "zero", hands: "click", privacy: "nocloud",
     devices: [{ type: null }],
     model: "", ram: "", vram: "", browserEst: null, scan: null,
     hook: null, startedAt: null
@@ -816,10 +845,13 @@ if(typeof module!=='undefined'&&module.exports)module.exports={decision,monthlyE
   function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
   function readNumber(id){var v=document.getElementById(id).value;return v===""?null:Number(v);}
   function formProfiles(){
-    var rows=state.devices.filter(d=>d.type).map(function(d,i){
+    var rows=state.devices.map(function(d,i){
       var info=devInfo(d.type);var main=i===0;
+      if(!info)return null;
+      // An unanswered category is not evidence of an additional device.
+      if(d.type==="unknown"&&(!main||!state.model&&!readNumber("ramSel")&&readNumber("diskSel")===null&&!readNumber("vramSel")))return null;
       return {schema:"trustshell.hardware.v0",source:"manual",os:info.kind==="mac"?"darwin":"other",arch:info.unified?"arm64":"unknown",cpu:main?state.model:"",logicalCores:null,ramGiB:main?readNumber("ramSel"):null,diskFreeGiB:main?readNumber("diskSel"):null,gpus:main&&readNumber("vramSel")?[{model:"",vramGiB:readNumber("vramSel")}]:[],supported:main?document.getElementById("updatesSel").value:"unknown",deviceType:info.kind==="phone"?"phone":"computer",label:info.name};
-    });
+    }).filter(Boolean);
     if(state.scan)rows.push({...state.scan,supported:document.getElementById("scanUpdates").value,deviceType:"computer",label:"Imported local scan"});
     return rows;
   }
@@ -865,9 +897,13 @@ if(typeof module!=='undefined'&&module.exports)module.exports={decision,monthlyE
   });
 
   /* ---------------- step 1 inputs ---------------- */
+  function updatePreferenceSummary(){
+    document.getElementById("prefSummary").textContent=[BUDGETS[state.budget],HANDS[state.hands],PRIV[state.privacy]].join(" · ");
+  }
   document.getElementById("step1").addEventListener("change", function (e) {
     if (["goal", "budget", "hands", "privacy"].indexOf(e.target.name) >= 0) {
       state[e.target.name] = e.target.value;
+      updatePreferenceSummary();
       document.getElementById("s1hint").textContent = "";
       if (!state.startedAt) { state.startedAt = Date.now(); logEvent("start"); }
     }
@@ -1025,9 +1061,10 @@ if(typeof module!=='undefined'&&module.exports)module.exports={decision,monthlyE
     }
   });
   document.getElementById("restartBtn").addEventListener("click", function () {
-    state.goal = state.budget = state.hands = state.privacy = null;
+    lastResult=null; state.goal = null; state.budget="zero"; state.hands="click"; state.privacy="nocloud";
     state.devices = [{ type: null }]; state.model = ""; state.ram = ""; state.vram = ""; state.browserEst = null; state.scan=null; state.startedAt = null;
-    document.querySelectorAll("input[type=radio]").forEach(function (i) { i.checked = false; });
+    document.querySelectorAll("input[type=radio]").forEach(function (i) { i.checked = i.name!=="goal"&&i.value===state[i.name]; });
+    document.getElementById("prefs").open=false; updatePreferenceSummary();
     ["modelName","ramSel","vramSel","diskSel","scanImport"].forEach(id=>document.getElementById(id).value="");["updatesSel","scanUpdates"].forEach(id=>document.getElementById(id).value="unknown");document.getElementById("diySel").value="no";document.getElementById("scanOut").textContent="";document.getElementById("includeHw").checked=false;document.getElementById("fbOut").textContent="";document.getElementById("paiMore").hidden=true;document.getElementById("paiBtn").setAttribute("aria-expanded","false");
     document.getElementById("browserEstOut").textContent = "";
     renderDevices(); showStep(1);
@@ -1146,7 +1183,7 @@ if(typeof module!=='undefined'&&module.exports)module.exports={decision,monthlyE
     if (reduce) draw(); else tick();
   })();
 
-  renderDevices();
+  renderDevices(); updatePreferenceSummary();
   showStep(1, false);
 
   // expose for testing
