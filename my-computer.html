@@ -1,0 +1,1135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'self'; style-src 'unsafe-inline' 'self'; img-src data: blob:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="color-scheme" content="dark">
+<meta name="description" content="AIdeaGuy's Free AI Readiness Check. Before buying another computer or AI subscription, see what you can do with what you already own. No signup, works offline.">
+<title>Free AI Readiness Check · AIdeaGuy</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230b0d0c'/%3E%3Cpath d='M6 22 L13 10 L18 18 L21 14 L26 22' fill='none' stroke='%23c8f04a' stroke-width='2.4'/%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#0b0d0c; --bg2:#101311; --panel:#121513; --panel2:#171b18;
+  --line:#242a26; --line2:#333b35;
+  --text:#e8ebe6; --muted:#9aa39c; --dim:#6f7872;
+  --accent:#c8f04a; --accent-ink:#0b0d0c;
+  --amber:#e8b44a; --red:#ef7b6a; --blue:#8fb8d8;
+  --r:14px;
+  --sans:"Geist",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --mono:"Plex Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased;min-height:100vh}
+.mono{font-family:var(--mono);letter-spacing:.02em}
+.dim{color:var(--dim)} .small{font-size:.86rem}
+em{font-style:normal;color:var(--accent)}
+a{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:4px}
+.skip{position:absolute;left:-999px;top:8px;background:var(--accent);color:#000;padding:.5rem .8rem;z-index:100}
+.skip:focus{left:8px}
+
+/* background */
+.bg{position:fixed;inset:0;z-index:-1;pointer-events:none}
+.bg-grid{position:absolute;inset:0;background-image:linear-gradient(to right,rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(to bottom,rgba(255,255,255,.035) 1px,transparent 1px);background-size:48px 48px;mask-image:radial-gradient(ellipse at 50% 0%,#000 30%,transparent 80%)}
+#field{position:absolute;inset:0;width:100%;height:100%}
+.bg-vignette{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 120%,rgba(200,240,74,.05),transparent 60%)}
+
+/* cursor */
+.cursor{position:fixed;left:0;top:0;pointer-events:none;z-index:90;display:none}
+.has-cursor .cursor{display:block}
+/* Native cursor remains visible for accessibility. */
+.cursor-dot{position:absolute;width:5px;height:5px;margin:-2.5px 0 0 -2.5px;border-radius:50%;background:var(--accent)}
+.cursor-ring{position:absolute;width:30px;height:30px;margin:-15px 0 0 -15px;border:1px solid rgba(200,240,74,.55);border-radius:50%;transition:width .18s,height .18s,margin .18s,border-radius .18s,border-color .18s,background .18s}
+.cursor-ring::before,.cursor-ring::after{content:"";position:absolute;background:rgba(200,240,74,.55)}
+.cursor-ring::before{left:50%;top:-6px;width:1px;height:5px;box-shadow:0 36px 0 rgba(200,240,74,.55)}
+.cursor-ring::after{top:50%;left:-6px;height:1px;width:5px;box-shadow:36px 0 0 rgba(200,240,74,.55)}
+.cursor.is-hover .cursor-ring{width:46px;height:46px;margin:-23px 0 0 -23px;border-color:var(--accent);background:rgba(200,240,74,.06)}
+.cursor.is-hover .cursor-ring::before,.cursor.is-hover .cursor-ring::after{opacity:0}
+.cursor.is-down .cursor-ring{width:22px;height:22px;margin:-11px 0 0 -11px}
+.cursor-label{position:absolute;left:22px;top:14px;font-family:var(--mono);font-size:10px;color:var(--accent);white-space:nowrap;opacity:0;transition:opacity .15s}
+.cursor.is-hover .cursor-label{opacity:.9}
+
+/* header */
+.top{display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:1rem clamp(1rem,4vw,3rem);border-bottom:1px solid var(--line);background:rgba(11,13,12,.75);backdrop-filter:blur(8px);position:sticky;top:0;z-index:20}
+.brand{display:flex;gap:.75rem;align-items:center}
+.mark{width:34px;height:34px;color:var(--line2)}
+.brand-name{font-weight:600;letter-spacing:-.01em}
+.brand-sub{font-size:.72rem;color:var(--muted)}
+.top-right{display:flex;gap:.8rem;align-items:center}
+.pill{font-size:.68rem;border:1px solid var(--line2);padding:.3rem .55rem;border-radius:999px;color:var(--muted);display:inline-flex;gap:.4rem;align-items:center}
+.dot-live{width:6px;height:6px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 0 rgba(200,240,74,.5);animation:pulse 2.4s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 7px rgba(200,240,74,0)}100%{box-shadow:0 0 0 0 rgba(200,240,74,0)}}
+.linkbtn{background:none;border:0;color:var(--muted);font:inherit;font-family:var(--mono);font-size:.78rem;text-decoration:underline;text-underline-offset:3px;padding:.2rem}
+.linkbtn:hover{color:var(--text)}
+
+main{max-width:1120px;margin:0 auto;padding:clamp(1.5rem,4vw,3.5rem) clamp(1rem,4vw,3rem) 4rem}
+
+/* hero */
+.hero{max-width:860px;margin-bottom:2.2rem}
+.eyebrow{font-size:.72rem;color:var(--muted);display:flex;gap:.6rem;margin:0 0 1rem;letter-spacing:.12em}
+.eyebrow .sep{color:var(--line2)}
+h1{font-size:clamp(2rem,4.6vw,3.6rem);line-height:1.05;letter-spacing:-.035em;font-weight:560;margin:0 0 1rem}
+.lede{color:var(--muted);font-size:1.08rem;max-width:680px;margin:0}
+.hero h1,.hero .lede,.hero .eyebrow{animation:rise .7s cubic-bezier(.2,.7,.2,1) both}
+.hero .lede{animation-delay:.12s}.hero h1{animation-delay:.05s}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+/* steps */
+.steps{margin:0 0 1.2rem}
+.steps ol{list-style:none;display:flex;gap:1.5rem;padding:0;margin:0 0 .6rem}
+.steps li{display:flex;gap:.5rem;align-items:baseline;color:var(--dim);font-size:.92rem;transition:color .3s}
+.steps-n{font-size:.72rem}
+.steps li.is-current{color:var(--text)}
+.steps li.is-current .steps-n{color:var(--accent)}
+.steps li.is-done{color:var(--muted)}
+.steps-bar{height:2px;background:var(--line);position:relative;overflow:hidden}
+.steps-bar span{position:absolute;left:0;top:0;bottom:0;width:33%;background:var(--accent);transition:width .5s cubic-bezier(.2,.7,.2,1)}
+
+/* panels */
+.panel{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:var(--r);padding:clamp(1.1rem,3vw,2rem);position:relative}
+.panel::before,.panel::after{content:"";position:absolute;width:10px;height:10px;border-color:var(--line2);border-style:solid;pointer-events:none}
+.panel::before{left:-1px;top:-1px;border-width:1px 0 0 1px;border-top-left-radius:var(--r)}
+.panel::after{right:-1px;bottom:-1px;border-width:0 1px 1px 0;border-bottom-right-radius:var(--r)}
+.step{animation:stepin .45s cubic-bezier(.2,.7,.2,1) both}
+@keyframes stepin{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.panel-head{margin-bottom:1.4rem}
+.panel-idx{font-size:.72rem;color:var(--accent);letter-spacing:.14em}
+h2{font-size:clamp(1.5rem,2.6vw,2.1rem);letter-spacing:-.025em;margin:.25rem 0 0;font-weight:560}
+h2:focus{outline:none}
+h3{font-size:1.15rem;margin:0 0 .6rem;letter-spacing:-.01em;font-weight:560}
+.panel-sub{color:var(--muted);margin:.4rem 0 0}
+
+/* questions */
+.q{border:0;padding:0;margin:0 0 1.6rem;min-width:0}
+.q legend{font-weight:560;font-size:1.02rem;margin-bottom:.7rem;padding:0;display:flex;gap:.55rem;align-items:center}
+.q-n{font-size:.7rem;color:var(--accent);border:1px solid var(--line2);width:20px;height:20px;display:inline-grid;place-items:center;border-radius:4px}
+.q-help{color:var(--muted);font-size:.86rem;margin:-.3rem 0 .7rem}
+.q-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.2rem}
+.opts{display:grid;gap:.6rem}
+.opts-goals{grid-template-columns:repeat(3,1fr)}
+.opt{position:relative;display:block}
+.opt input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.opt-box{display:flex;flex-direction:column;gap:.15rem;height:100%;border:1px solid var(--line2);border-radius:10px;padding:.85rem .95rem;background:rgba(255,255,255,.012);transition:border-color .18s,background .18s,transform .18s;position:relative;overflow:hidden}
+.opt-box svg{width:22px;height:22px;fill:none;stroke:var(--muted);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;margin-bottom:.35rem;transition:stroke .18s}
+.opt-box b{font-weight:540}
+.opt-box small{color:var(--muted);font-size:.82rem}
+.opt:hover .opt-box{border-color:#4a554d;transform:translateY(-1px)}
+.opt input:focus-visible + .opt-box{outline:2px solid var(--accent);outline-offset:3px}
+.opt input:checked + .opt-box{border-color:var(--accent);background:rgba(200,240,74,.06)}
+.opt input:checked + .opt-box svg{stroke:var(--accent)}
+.opt input:checked + .opt-box::after{content:"";position:absolute;right:10px;top:10px;width:8px;height:8px;border-radius:50%;background:var(--accent);animation:pop .25s cubic-bezier(.2,1.4,.4,1)}
+@keyframes pop{from{transform:scale(0)}to{transform:scale(1)}}
+.opts-rows .opt-box{padding:.7rem .9rem}
+.opt-box::before{content:"";position:absolute;inset:0;background:radial-gradient(180px circle at var(--mx,50%) var(--my,50%),rgba(200,240,74,.09),transparent 60%);opacity:0;transition:opacity .25s;pointer-events:none}
+.opt:hover .opt-box::before{opacity:1}
+
+/* buttons */
+.actions{display:flex;align-items:center;gap:1rem;justify-content:flex-end;margin-top:1.2rem;flex-wrap:wrap}
+.actions .hint{margin:0 auto 0 0;color:var(--amber);font-size:.8rem}
+.btn{font:inherit;font-weight:540;border-radius:9px;padding:.72rem 1.15rem;border:1px solid var(--line2);background:transparent;color:var(--text);transition:transform .15s,background .15s,border-color .15s;display:inline-flex;gap:.5rem;align-items:center}
+.btn:hover{border-color:#56625a}
+.btn:active{transform:translateY(1px)}
+.btn-primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btn-primary:hover{background:#d6fa66;border-color:#d6fa66}
+.btn-sm{padding:.45rem .8rem;font-size:.88rem}
+.btn-row{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:.8rem}
+
+/* devices */
+.device{border:1px solid var(--line);border-radius:12px;padding:1rem;margin-bottom:1rem;background:rgba(0,0,0,.15)}
+.device-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:.7rem}
+.device-title{font-family:var(--mono);font-size:.75rem;letter-spacing:.12em;color:var(--muted)}
+.device-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:.55rem}
+.dev{position:relative}
+.dev input{position:absolute;opacity:0;inset:0;margin:0}
+.dev span{display:block;border:1px solid var(--line2);border-radius:9px;padding:.65rem .8rem;transition:border-color .18s,background .18s;height:100%}
+.dev span b{display:block;font-weight:540;font-size:.95rem}
+.dev span small{color:var(--muted);font-size:.78rem}
+.dev:hover span{border-color:#4a554d}
+.dev input:focus-visible + span{outline:2px solid var(--accent);outline-offset:3px}
+.dev input:checked + span{border-color:var(--accent);background:rgba(200,240,74,.06)}
+.iconbtn{background:none;border:1px solid var(--line2);color:var(--muted);border-radius:6px;width:30px;height:30px;font-size:.9rem}
+.iconbtn:hover{color:var(--text)}
+
+.more{border:1px solid var(--line);border-radius:12px;margin-top:1rem;background:rgba(0,0,0,.12)}
+.more summary{cursor:pointer;padding:.9rem 1rem;font-weight:540;list-style:none;display:flex;gap:.7rem;align-items:center}
+.more summary::-webkit-details-marker{display:none}
+.more summary::after{content:"+";margin-left:auto;font-family:var(--mono);color:var(--accent)}
+.more[open] summary::after{content:"–"}
+.more summary .mono{font-size:.68rem;color:var(--muted);letter-spacing:.12em}
+.more-body{padding:0 1rem 1rem;color:var(--muted)}
+.more-body p{margin:.3rem 0 .6rem}
+.howto{margin:.2rem 0 .9rem;padding-left:1.1rem;font-size:.9rem}
+.howto b{color:var(--text);font-weight:540}
+.more-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:.8rem}
+.field{display:flex;flex-direction:column;gap:.3rem;font-size:.84rem}
+.field input,.field select{font:inherit;color:var(--text);background:var(--bg);border:1px solid var(--line2);border-radius:8px;padding:.6rem .7rem}
+.estimate{margin-top:1rem;border-top:1px dashed var(--line2);padding-top:.9rem}
+#browserEstOut:not(:empty){color:var(--text);margin:.5rem 0 .2rem}
+
+/* results */
+.result-head{margin-bottom:1.2rem}
+.readout{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-top:.4rem}
+.ro{background:var(--bg2);padding:.6rem .8rem}
+.ro dt,.ro .k{font-family:var(--mono);font-size:.66rem;letter-spacing:.12em;color:var(--dim);text-transform:uppercase}
+.ro .v{font-size:.95rem;margin-top:.1rem}
+.verdict{margin-top:1rem;padding:.9rem 1rem;border-left:3px solid var(--accent);background:rgba(200,240,74,.05);border-radius:0 8px 8px 0;font-size:1.05rem}
+.verdict.warn{border-left-color:var(--amber);background:rgba(232,180,74,.06)}
+.verdict b{font-weight:600}
+
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-bottom:1.2rem}
+.card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:var(--r);padding:1.2rem;display:flex;flex-direction:column;gap:.7rem;position:relative;animation:stepin .5s cubic-bezier(.2,.7,.2,1) both;transition:border-color .2s,transform .2s}
+.card:nth-child(2){animation-delay:.08s}.card:nth-child(3){animation-delay:.16s}
+.card:hover{transform:translateY(-2px);border-color:#46504a}
+.card.is-best{border-color:rgba(200,240,74,.7)}
+.card.is-best::before{content:"";position:absolute;left:1.2rem;right:1.2rem;top:-1px;height:2px;background:var(--accent)}
+.card-top{display:flex;justify-content:space-between;align-items:center;gap:.5rem}
+.card-k{font-family:var(--mono);font-size:.7rem;letter-spacing:.14em;color:var(--muted)}
+.card h3{font-size:1.25rem;margin:0;line-height:1.2}
+.tag{font-family:var(--mono);font-size:.64rem;letter-spacing:.1em;padding:.2rem .45rem;border-radius:4px;border:1px solid var(--line2);white-space:nowrap}
+.tag-best{background:var(--accent);color:#000;border-color:var(--accent)}
+.tag-no{color:var(--red);border-color:rgba(239,123,106,.5)}
+.tag-slow{color:var(--amber);border-color:rgba(232,180,74,.5)}
+.tag-ok{color:var(--accent);border-color:rgba(200,240,74,.45)}
+.status{display:flex;align-items:center;gap:.5rem;font-size:.9rem}
+.meter{display:inline-flex;gap:3px}
+.meter i{width:14px;height:5px;background:var(--line2);border-radius:1px;display:block}
+.meter i.on{background:var(--accent)}
+.meter.slow i.on{background:var(--amber)}
+.meter.no i.on{background:var(--red)}
+.card p{margin:0}
+.next{border-top:1px dashed var(--line2);padding-top:.7rem}
+.next .k,.specs .k{font-family:var(--mono);font-size:.66rem;letter-spacing:.12em;color:var(--dim);text-transform:uppercase;display:block;margin-bottom:.25rem}
+.specs{display:grid;grid-template-columns:1fr 1fr;gap:.55rem .8rem;margin:0}
+.specs div{min-width:0}
+.specs dd{margin:0;font-size:.9rem}
+.kv{font-size:.84rem;color:var(--muted);border-top:1px solid var(--line);padding-top:.6rem;margin-top:auto}
+.kv b{color:var(--text);font-weight:540}
+
+.badge{display:inline-block;font-family:var(--mono);font-size:.64rem;letter-spacing:.06em;padding:.12rem .4rem;border-radius:4px;border:1px solid;vertical-align:baseline;white-space:nowrap}
+.b-estimated{color:var(--blue);border-color:rgba(143,184,216,.45)}
+.b-tested{color:var(--accent);border-color:rgba(200,240,74,.5)}
+.b-unchecked{color:var(--amber);border-color:rgba(232,180,74,.5)}
+.b-reported{color:var(--text);border-color:var(--line2)}
+.b-rough{color:#d7a6e8;border-color:rgba(215,166,232,.45)}
+
+.matrix-wrap,.evidence,.proof,.report-actions,.pai,.community{margin-bottom:1.2rem}
+.table-scroll{overflow-x:auto}
+.matrix{width:100%;border-collapse:collapse;font-size:.9rem}
+.matrix th,.matrix td{text-align:left;padding:.6rem .6rem;border-bottom:1px solid var(--line);vertical-align:top}
+.matrix thead th{font-family:var(--mono);font-size:.68rem;letter-spacing:.1em;color:var(--dim);text-transform:uppercase;font-weight:400}
+.matrix tbody th{font-weight:540}
+
+.evidence-head{display:flex;justify-content:space-between;align-items:baseline}
+.evidence-list{list-style:none;padding:0;margin:0 0 .6rem;display:grid;gap:.45rem}
+.evidence-list li{display:flex;gap:.6rem;align-items:baseline;font-size:.92rem}
+.evidence-list .badge{flex:none}
+
+.proof-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:.8rem}
+.proof-item{border:1px solid var(--line);border-radius:10px;padding:.9rem;background:rgba(0,0,0,.15)}
+.proof-item h4{margin:.45rem 0 .35rem;font-size:1rem;font-weight:560}
+.proof-item p{margin:.2rem 0;font-size:.88rem;color:var(--muted)}
+.proof-item .src{font-family:var(--mono);font-size:.72rem}
+.proof-item .num{font-family:var(--mono);color:var(--text)}
+
+.check{display:inline-flex;gap:.5rem;align-items:center;font-size:.92rem}
+.check input{accent-color:var(--accent);width:16px;height:16px}
+.chip{display:inline-flex;gap:.35rem;align-items:center;border:1px solid var(--line2);border-radius:999px;padding:.3rem .75rem;margin:.2rem .3rem .2rem 0;font-size:.9rem}
+.chip input{accent-color:var(--accent)}
+.q-inline{margin:.6rem 0}
+.q-inline legend{font-weight:500;margin-bottom:.2rem}
+#shareOut:not(:empty),#fbOut:not(:empty){margin-top:.6rem;color:var(--muted)}
+
+.pai{border-style:dashed}
+.community{border-color:var(--line2)}
+
+.foot{display:flex;gap:.7rem;flex-wrap:wrap;align-items:center;justify-content:center;padding:1.2rem;border-top:1px solid var(--line);color:var(--muted);font-size:.74rem}
+
+/* dialogs */
+dialog{background:var(--panel2);color:var(--text);border:1px solid var(--line2);border-radius:14px;max-width:640px;width:calc(100% - 2rem);padding:1.4rem}
+dialog::backdrop{background:rgba(0,0,0,.65)}
+.dlg-head{display:flex;justify-content:space-between;align-items:center}
+.labels{display:grid;grid-template-columns:max-content 1fr;gap:.6rem 1rem;align-items:baseline}
+.labels dt,.labels dd{margin:0}
+.labels dd{color:var(--muted);font-size:.92rem}
+pre{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:.8rem;overflow:auto;font-size:.78rem;max-height:300px}
+.print-only{display:none}
+
+/* responsive */
+@media (max-width:900px){
+  .q-grid,.cards{grid-template-columns:1fr}
+  .opts-goals{grid-template-columns:repeat(2,1fr)}
+  .device-grid,.more-grid{grid-template-columns:repeat(2,1fr)}
+  .proof-grid{grid-template-columns:1fr}
+}
+@media (max-width:560px){
+  .top{flex-wrap:wrap}
+  .pill{display:none}
+  .opts-goals,.device-grid,.more-grid{grid-template-columns:1fr}
+  .steps li .steps-t{font-size:.8rem}
+  .steps ol{gap:.9rem}
+  .labels{grid-template-columns:1fr}
+  .actions{justify-content:stretch}
+  .actions .btn{flex:1;justify-content:center}
+}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
+  .card:hover,.opt:hover .opt-box{transform:none}
+}
+
+/* print */
+@media print{
+  @page{margin:14mm}
+  body{background:#fff;color:#111;font-size:11pt}
+  .bg,.cursor,.top,.hero,.steps,.foot,.noprint,dialog,.skip{display:none!important}
+  main{padding:0;max-width:none}
+  .panel,.card{background:#fff;border:1px solid #bbb;color:#111;break-inside:avoid}
+  .panel::before,.panel::after{display:none}
+  .cards{grid-template-columns:repeat(3,1fr);gap:.5rem}
+  .card{padding:.7rem;animation:none}
+  .card.is-best{border:2px solid #111}
+  .muted,.small,.kv,.proof-item p,.lede{color:#333}
+  .dim,.card-k,.specs .k,.next .k,.ro .k{color:#444}
+  .verdict{background:#f3f3f3;color:#111}
+  .readout{background:#ccc}
+  .ro{background:#fff}
+  em{color:#111}
+  a{color:#111;text-decoration:none}
+  .badge,.tag{color:#111!important;border-color:#666}
+  .tag-best{background:#111;color:#fff}
+  .meter i{background:#ddd}.meter i.on{background:#333}
+  .print-only{display:block;margin-top:.6rem;font-size:10pt}
+  .proof-item .num,.brand-sub,.eyebrow,.panel-idx{color:#111}
+  .hide-hw-print #readout .ro.hw{display:none}
+  .evidence-head .linkbtn{display:none}
+  h2{font-size:18pt}
+  #step3::before{content:"AIdeaGuy · Free AI Readiness Check · aideaguy.dev · early preview";display:block;font-family:var(--mono);font-size:9pt;margin-bottom:.5rem;color:#444}
+}
+
+/* hardware hidden on screen when excluded */
+.ro.screen-hide{display:none}
+@media print{.ro.screen-hide{display:none}}
+@media print{
+  body{font-size:9.5pt;line-height:1.4}
+  .panel{padding:.6rem .8rem;margin-bottom:.5rem}
+  .panel-head{margin-bottom:.5rem}
+  .result-head{margin-bottom:.5rem}
+  .cards{gap:.5rem;margin-bottom:.5rem}
+  .card{gap:.35rem;padding:.55rem .65rem}
+  .card h3{font-size:11.5pt}
+  .matrix-wrap,.evidence,.proof,.community{margin-bottom:.5rem}
+  .matrix th,.matrix td{padding:.3rem .4rem}
+  .proof-grid{gap:.4rem}
+  .proof-item{padding:.45rem .6rem}
+  h2{font-size:15pt}
+  h3{font-size:11pt;margin-bottom:.3rem}
+  .verdict{margin-top:.5rem;padding:.45rem .7rem;font-size:10pt}
+  .ro{padding:.35rem .6rem}
+}
+@media print{.hide-hw-print .hw{display:none!important}.proof,.community{display:none!important}}
+.readiness-task{margin-top:.8rem;color:var(--muted)}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the check</a>
+
+<div class="bg" aria-hidden="true">
+  <div class="bg-grid"></div>
+  <canvas id="field"></canvas>
+  <div class="bg-vignette"></div>
+</div>
+<div class="cursor" id="cursor" aria-hidden="true"><span class="cursor-ring"></span><span class="cursor-dot"></span><span class="cursor-label" id="cursorLabel"></span></div>
+
+<header class="top">
+  <div class="brand">
+    <svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><rect x="1" y="1" width="30" height="30" rx="6" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6 22 L13 10 L18 18 L21 14 L26 22" fill="none" stroke="var(--accent)" stroke-width="2"/></svg>
+    <div>
+      <div class="brand-name">AIdeaGuy <span class="dim">/</span> Free AI Readiness Check</div>
+      <div class="brand-sub mono"><a href="/">← AIdeaGuy.dev</a> <span class="dim">·</span> early preview</div>
+    </div>
+  </div>
+  <div class="top-right">
+    <span class="pill mono" title="Nothing you enter leaves this browser."><span class="dot-live"></span>LOCAL ONLY · NO TRACKING</span>
+    <button class="linkbtn mono" id="howBtn" type="button" aria-haspopup="dialog">How we know</button>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero" id="hero">
+    <p class="eyebrow mono"><span>READINESS CHECK</span><span class="sep">/</span><span>3 STEPS</span><span class="sep">/</span><span>NO SIGNUP</span></p>
+    <h1>Want to run free AI on your computer, <em>but not sure what it can handle?</em></h1>
+    <p class="lede">Before buying a computer or a subscription, see what you can do with what you already own. Answer a few short questions. Get up to three practical options, including a safe no-spend path. Every fit estimate makes clear what is known or still needs checking.</p>
+  </section>
+
+  <nav class="steps" aria-label="Progress">
+    <ol>
+      <li data-step="1" class="is-current"><span class="steps-n mono">01</span><span class="steps-t">Your goal</span></li>
+      <li data-step="2"><span class="steps-n mono">02</span><span class="steps-t">What you have</span></li>
+      <li data-step="3"><span class="steps-n mono">03</span><span class="steps-t">Your options</span></li>
+    </ol>
+    <div class="steps-bar" aria-hidden="true"><span id="stepsFill"></span></div>
+  </nav>
+
+  <!-- STEP 1 -->
+  <section class="panel step" id="step1" aria-labelledby="s1h">
+    <div class="panel-head">
+      <span class="panel-idx mono">01 / 03</span>
+      <h2 id="s1h" tabindex="-1">What do you want AI to help you with?</h2>
+    </div>
+
+    <fieldset class="q">
+      <legend><span class="q-n mono">A</span> Your main goal</legend>
+      <div class="opts opts-goals" role="radiogroup">
+        <label class="opt"><input type="radio" name="goal" value="everyday"><span class="opt-box"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h10M4 18h13"/></svg><b>Everyday tasks</b><small>Email, writing, planning, questions</small></span></label>
+        <label class="opt"><input type="radio" name="goal" value="private"><span class="opt-box"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg><b>Private documents</b><small>Contracts, health, finances, notes</small></span></label>
+        <label class="opt"><input type="radio" name="goal" value="social"><span class="opt-box"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 15l5-5 4 4 3-3 6 6"/></svg><b>Social content</b><small>Posts, captions, images</small></span></label>
+        <label class="opt"><input type="radio" name="goal" value="coding"><span class="opt-box"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/></svg><b>Coding</b><small>Writing, explaining, fixing code</small></span></label>
+        <label class="opt"><input type="radio" name="goal" value="learning"><span class="opt-box"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8l9-4 9 4-9 4z"/><path d="M7 10v5c0 1.5 2.5 3 5 3s5-1.5 5-3v-5"/></svg><b>Learning or training AI</b><small>Experiment, fine-tune or learn</small></span></label>
+        <label class="opt"><input type="radio" name="goal" value="always"><span class="opt-box"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17h.01"/></svg><b>My personal AI assistant</b><small>Help with tasks, memory and routines</small></span></label>
+      </div>
+    </fieldset>
+
+    <div class="q-grid">
+      <fieldset class="q">
+        <legend><span class="q-n mono">B</span> Spending</legend>
+        <div class="opts opts-rows">
+          <label class="opt"><input type="radio" name="budget" value="zero"><span class="opt-box"><b>Spend nothing</b></span></label>
+          <label class="opt"><input type="radio" name="budget" value="small"><span class="opt-box"><b>A small upgrade is OK</b></span></label>
+          <label class="opt"><input type="radio" name="budget" value="open"><span class="opt-box"><b>Open to buying new</b></span></label>
+        </div>
+      </fieldset>
+
+      <fieldset class="q">
+        <legend><span class="q-n mono">C</span> Hands-on level</legend>
+        <div class="opts opts-rows">
+          <label class="opt"><input type="radio" name="hands" value="click"><span class="opt-box"><b>Just tell me what to click</b></span></label>
+          <label class="opt"><input type="radio" name="hands" value="install"><span class="opt-box"><b>I'll install an app</b></span></label>
+          <label class="opt"><input type="radio" name="hands" value="tinker"><span class="opt-box"><b>I code or manage technical setups</b></span></label>
+        </div>
+      </fieldset>
+
+      <fieldset class="q">
+        <legend><span class="q-n mono">D</span> Where your data may go</legend>
+        <p class="q-help">This is separate from cost. A free cloud service can still send your text to a company's servers.</p>
+        <div class="opts opts-rows">
+          <label class="opt"><input type="radio" name="privacy" value="cloud_ok"><span class="opt-box"><b>Cloud is fine</b></span></label>
+          <label class="opt"><input type="radio" name="privacy" value="nosub"><span class="opt-box"><b>Cloud is OK, but no monthly subscription</b></span></label>
+          <label class="opt"><input type="radio" name="privacy" value="nocloud"><span class="opt-box"><b>Keep my data on my own device (no cloud)</b></span></label>
+        </div>
+      </fieldset>
+    </div>
+
+    <div class="actions">
+      <p class="hint mono" id="s1hint" aria-live="polite"></p>
+      <button class="btn btn-primary" type="button" data-next="2">Continue <span aria-hidden="true">→</span></button>
+    </div>
+  </section>
+
+  <!-- STEP 2 -->
+  <section class="panel step" id="step2" aria-labelledby="s2h" hidden>
+    <div class="panel-head">
+      <span class="panel-idx mono">02 / 03</span>
+      <h2 id="s2h" tabindex="-1">What do you have?</h2>
+      <p class="panel-sub">Pick the closest match. You don't need exact specs, and "I don't know" still gets you a useful answer.</p>
+    </div>
+
+    <div id="devices"></div><p class="small dim">These choices describe device categories only; they do not assume exact RAM, GPU or performance.</p>
+
+    <button class="btn btn-ghost" type="button" id="addDevice">+ Add another device</button>
+
+    <details class="more" id="moreAccurate">
+      <summary><span class="mono">OPTIONAL</span> Get a more accurate answer</summary>
+      <div class="more-body">
+        <p>Find your memory (RAM) and, if you have one, your graphics card:</p>
+        <ul class="howto">
+          <li><b>Windows:</b> Settings → System → About shows "Installed RAM". For graphics: right-click the Start button → Task Manager → Performance → GPU.</li>
+          <li><b>Mac:</b> Apple menu → About This Mac shows the chip and memory.</li>
+          <li><b>Windows 10?</b> Security updates can continue to October 12, 2027 if you enroll (Settings → Update &amp; Security → Windows Update).</li>
+          <li><b>Or</b> type the model name printed on the bottom of the laptop.</li>
+        </ul>
+        <div class="more-grid">
+          <label class="field">Model name (optional)
+            <input type="text" id="modelName" maxlength="60" autocomplete="off" placeholder="e.g. Dell Inspiron 3583">
+          </label>
+          <label class="field">RAM of your main device
+            <select id="ramSel">
+              <option value="">Not sure</option>
+              <option value="4">4 GB or less (upper bound)</option>
+              <option value="8">8 GB</option>
+              <option value="16">16 GB</option>
+              <option value="32">32 GB</option>
+              <option value="64">64 GB or more (lower bound)</option>
+            </select>
+          </label>
+          <label class="field">Free storage on the intended model drive (GiB)
+<input type="number" id="diskSel" min="0" max="1048576" step="any" placeholder="Not sure"></label>
+<label class="field">Does your system receive security updates?
+<select id="updatesSel"><option value="unknown">Not sure (we will help you check)</option><option value="yes">Yes, I checked</option><option value="no">No, unsupported</option></select></label>
+<label class="field">Would you build or upgrade yourself?
+<select id="diySel"><option value="no">No, I want a ready-to-use solution</option><option value="guided">With guidance</option><option value="yes">Yes, I want to do it</option></select></label>
+<label class="field">Graphics memory (VRAM), if it has a separate graphics card
+            <select id="vramSel">
+              <option value="">Not sure / none</option>
+              <option value="4">4 GB or less</option>
+              <option value="6">6 GB</option>
+              <option value="8">8 GB</option>
+              <option value="12">12 GB</option>
+              <option value="16">16 GB</option>
+              <option value="24">24 GB</option>
+            </select>
+          </label>
+        </div>
+        <div class="estimate">
+          <button class="btn btn-ghost btn-sm" type="button" id="browserEst">Use this browser's rough estimate</button>
+          <p class="mono small" id="browserEstOut" aria-live="polite"></p>
+          <p class="small dim">A web page can't scan your computer. Browsers only share coarse hints, and some hide them. Treat this as a rough estimate and confirm it yourself.</p>
+        </div>
+        <p class="small dim">Optional detailed local scan: if you already have Node.js 22+, download <a href="/scan-device.mjs" download>scan-device.mjs</a>, read it, then run <code>node scan-device.mjs | Set-Content -Encoding UTF8 hardware-profile.json</code> in Windows PowerShell, or <code>node scan-device.mjs &gt; hardware-profile.json</code> on Mac/Linux. Choose the profile(s) below. This is read-only; no install, account or network. Import does not verify security support.<label class="field">Import a local scan profile (JSON, optional)<input type="file" id="scanImport" accept=".json,application/json"></label><label class="field">Imported device security updates<select id="scanUpdates"><option value="unknown">Not sure</option><option value="yes">Yes, I checked</option><option value="no">No, unsupported</option></select></label><p id="scanOut" class="small" role="status"></p><button type="button" class="btn btn-ghost btn-sm" id="clearScan">Clear imported profile</button></p>
+      </div>
+    </details>
+
+    <div class="actions">
+      <button class="btn btn-ghost" type="button" data-back="1"><span aria-hidden="true">←</span> Back</button>
+      <p class="hint mono" id="s2hint" aria-live="polite"></p>
+      <button class="btn btn-primary" type="button" data-next="3">Get my free AI plan <span aria-hidden="true">→</span></button>
+    </div>
+  </section>
+
+  <!-- STEP 3 -->
+  <section class="step" id="step3" aria-labelledby="s3h" hidden>
+    <div class="panel result-head">
+      <div class="panel-head">
+        <span class="panel-idx mono">03 / 03 · YOUR REPORT</span>
+        <h2 id="s3h" tabindex="-1">Your best options</h2>
+      </div>
+      <div class="readout" id="readout" aria-label="What this report is based on"></div>
+      <div class="verdict" id="verdict" role="status"></div>
+    </div>
+
+    <div class="cards" id="cards"></div>
+
+    <section class="matrix-wrap panel" aria-labelledby="mxh">
+      <h3 id="mxh">Side by side</h3>
+      <div class="table-scroll"><table class="matrix" id="matrix"></table></div>
+    </section>
+
+    <section class="evidence panel" aria-labelledby="evh">
+      <div class="evidence-head">
+        <h3 id="evh">Evidence behind this report</h3>
+        <button class="linkbtn mono" type="button" data-open-how>How we know</button>
+      </div>
+      <ul class="evidence-list" id="evidenceList"></ul>
+      <p class="small dim">We have not benchmarked your machine. Local scans and user-reported specs are not independent attestation.</p>
+    </section>
+
+    <section class="proof panel" aria-labelledby="pfh">
+      <h3 id="pfh">Evidence and official starting points</h3>
+      <p class="small dim">These are official source references, checked Dec 27, 2026. Model fit and speed have not been tested on your device.</p>
+      <div class="proof-grid" id="proofGrid"></div>
+    </section>
+
+    <section class="report-actions panel noprint" aria-labelledby="rah">
+      <h3 id="rah">Keep or share your report</h3>
+      <label class="check"><input type="checkbox" id="includeHw"> Include my hardware details <span class="dim">(off by default)</span></label>
+      <div class="btn-row">
+        <button class="btn btn-primary" type="button" id="printBtn">Print or save as PDF</button>
+        <button class="btn btn-ghost" type="button" id="shareBtn">Share report</button>
+        <button class="btn btn-ghost" type="button" id="copyBtn">Copy report</button>
+        <button class="btn btn-ghost" type="button" data-back="2">Change my answers</button>
+        <button class="btn btn-ghost" type="button" id="restartBtn">Start over</button>
+      </div>
+      <p class="small mono" id="shareOut" aria-live="polite"></p>
+      <div class="print-hw" id="printHw" hidden></div>
+    </section>
+    <div class="print-only" id="printHwVisible"></div>
+
+    <section class="pai panel noprint" aria-labelledby="paih">
+      <p class="eyebrow mono">OPTIONAL · AFTER YOUR RESULT</p>
+      <h3 id="paih">Want a free AI helper to walk you through this?</h3>
+      <p>The idea: a personal AI helper that learns your preferences, remembers your equipment, organizes a plan and checks its work before suggesting a next step.</p>
+      <p class="small"><span class="badge b-unchecked">Not available yet</span> This is a planned helper, not a live autonomous assistant. Nothing to buy, and no account is needed for your result.</p>
+      <button class="btn btn-ghost btn-sm" type="button" id="paiBtn" aria-expanded="false" aria-controls="paiMore">Tell me more</button>
+      <div id="paiMore" hidden>
+        <p class="small">When it exists, it would only act within permissions you set. None of that is part of this check.</p>
+      </div>
+    </section>
+
+    <section class="community panel" aria-labelledby="coh">
+      <h3 id="coh">Help the next person</h3>
+      <p>Tell us what worked, what didn't, or share your verified setup so the next person doesn't have to figure it out from scratch.</p>
+      <div class="feedback noprint" id="feedback">
+        <p class="small"><b>Optional.</b> Your answers stay in this browser. Nothing is sent.</p>
+        <fieldset class="q q-inline"><legend class="small">Did you reach a clear next step without help?</legend>
+          <label class="chip"><input type="radio" name="fb_clear" value="yes"> Yes</label>
+          <label class="chip"><input type="radio" name="fb_clear" value="no"> No</label></fieldset>
+        <fieldset class="q q-inline"><legend class="small">Was this more useful than asking a generic chatbot?</legend>
+          <label class="chip"><input type="radio" name="fb_better" value="yes"> Yes</label>
+          <label class="chip"><input type="radio" name="fb_better" value="no"> No</label>
+          <label class="chip"><input type="radio" name="fb_better" value="always"> Not sure</label></fieldset>
+        <div class="btn-row">
+          <button class="btn btn-ghost btn-sm" type="button" id="fbSave">Keep answers in this tab</button>
+          <button class="btn btn-ghost btn-sm" type="button" id="fbCopy">Copy my feedback</button>
+        </div>
+        <p class="small">Paste it into <a href="https://www.linkedin.com/groups/41401385/" target="_blank" rel="noopener noreferrer">Dreamers Into Doers on LinkedIn</a>, and join there to see what we test next.</p>
+        <p class="small mono" id="fbOut" aria-live="polite"></p>
+      </div>
+    </section>
+  </section>
+</main>
+
+<footer class="foot mono">
+  <span id="hookOut">No tracking</span>
+  <span class="dim">·</span>
+  <span>Early preview · sources checked Dec 27, 2026 · runs offline · no analytics</span>
+  <button class="linkbtn" type="button" id="motionBtn">Toggle background motion</button>
+</footer>
+
+<dialog id="howDlg" aria-labelledby="howh">
+  <div class="dlg-head"><h2 id="howh">How we know</h2><button class="iconbtn" type="button" data-close aria-label="Close">✕</button></div>
+  <p>Every statement about performance or fit carries one of these labels:</p>
+  <dl class="labels">
+    <dt><span class="badge b-estimated">Estimated fit</span></dt><dd>Our rule of thumb from memory size and published guidance. It is a prediction, not a measurement of your device.</dd>
+    <dt><span class="badge b-unchecked">Not checked</span></dt><dd>We don't know yet: for example your exact graphics memory, whether your laptop's RAM can be upgraded, or current prices of cloud plans.</dd>
+    <dt><span class="badge b-reported">Reported by you</span></dt><dd>Something you picked or typed. We use it as given.</dd>
+    <dt><span class="badge b-rough">Rough browser estimate</span></dt><dd>A coarse hint from your browser, which can be capped or hidden. Confirm it yourself.</dd>
+  </dl>
+  <h3>How the options are chosen</h3>
+  <p>Prepared decision tables, not an AI model. Your goal, spending, hands-on level, data preference and devices pick the wording. A $0 path is always shown, and it says plainly what cannot yet be done. There are no affiliate links, and nothing is ranked by commission.</p>
+  <h3>Privacy</h3>
+  <p>The check runs entirely in your browser. It makes no network requests, sets no cookies and uses no analytics. No persistent session log, telemetry or tracking. An optional source tag is shown only in this tab and may be included in feedback you choose to copy.</p>
+</dialog>
+
+
+
+<noscript><p style="padding:2rem">This check needs JavaScript. It still runs offline; nothing is sent anywhere.</p></noscript>
+<script>'use strict';
+// Deterministic estimates. Never asserts a driver, model, or cluster is compatible.
+const number = (v,max) => typeof v === 'number' && Number.isFinite(v) && v>0 && v<=max ? v : null;
+const label = (v) => typeof v==='string' ? v.replace(/[\x00-\x1f\x7f]/g,'').trim().slice(0,100) : '';
+function normalize(p) {
+  if(!p||typeof p!=='object'||Array.isArray(p)||p.schema!=='trustshell.hardware.v0') throw Error('Not a hardware profile from scan-device.mjs.');
+  return {schema:'trustshell.hardware.v0',source:['local-scan','manual','browser-estimate','example'].includes(p.source)?p.source:'manual',
+    os:['win32','linux','darwin','other'].includes(p.os)?p.os:'other',
+    arch:['x64','arm64','arm','ia32'].includes(p.arch)?p.arch:'unknown',cpu:label(p.cpu),
+    logicalCores:number(p.logicalCores,4096),ramGiB:number(p.ramGiB,16384),
+    diskFreeGiB:p.diskFreeGiB===0?0:number(p.diskFreeGiB,1048576),gpus:Array.isArray(p.gpus)?p.gpus.slice(0,8).filter(x=>x&&typeof x==='object').map(x=>({model:label(x.model),vramGiB:number(x.vramGiB,1024)})):[]};
+}
+function recommend(raw){
+  const p=normalize(raw), ram=p.ramGiB, disk=p.diskFreeGiB;
+  const notes=['Check OS security updates, health, driver support and model license before installing.'];
+  const gpu=p.gpus.reduce((m,g)=>Math.max(m,g.vramGiB||0),0); // do not add memory across cards
+  let title='Inventory first', role='Controller, backup or lightweight worker candidate', model='No local-model size recommendation yet';
+  if(ram!==null&&disk!==null&&disk>=5){
+    if(ram>=16){title='Local AI candidate';role='Private retrieval, summaries and verification';model='Start with a small 3B–7B 4-bit model; verify actual fit and speed.';}
+    else if(ram>=8){title='Small-model candidate';role='Redaction, classification, lightweight extraction';model='Try a 1B–3B 4-bit model with short context after checking available RAM.';}
+    else {title='Support node candidate';role='Queues, deterministic checks or backup';model='Prefer non-LLM jobs, or a tiny model only after a fit test.';}
+  } else if(disk!==null&&disk<5){title='Free-space check first';notes.push('Less than 5 GiB free on the reported location. Do not download models here.');}
+  if(disk===null)notes.push('Disk space unknown; check the intended model drive.');
+  if(!ram)notes.push('RAM unknown. No model-fit claim.');
+  if(p.source==='browser-estimate'){title='Browser estimate only';model='Confirm actual RAM and disk before considering model downloads.';notes.push('Browser clues may be capped or rounded; not a full scan.');}
+  if(gpu>=4)notes.push('A reported GPU has at least 4 GiB VRAM: investigate compatible acceleration. VRAM alone does not prove driver support or fit.');
+  else if(p.gpus.length)notes.push('GPU acceleration not verified; check exact models and supported drivers.');
+  if(p.source==='example')notes.push('Synthetic example, not measured hardware.');
+  notes.push('Use wired Ethernet for shared-model experiments; slow nodes can reduce throughput. Compare against one machine.');
+  notes.push('Keep private context local; cloud fallback is opt-in and receives only approved fragments.');
+  return {profile:p,title,role,model,notes};
+}
+function group(profiles){
+  if(!Array.isArray(profiles)||!profiles.length)throw Error('Add a device first.');
+  const devices=profiles.slice(0,20).map(recommend);
+  return {devices,plan:devices.length>1?'Run independent specialist jobs first. Test model sharding only when a suitable model cannot fit one device; measure network and power overhead.':'Measure one machine first. Add a worker only when it improves verified useful work per dollar or watt-hour.',status:'ESTIMATE_ONLY'};
+}
+if(typeof module!=='undefined')module.exports={normalize,recommend,group};
+</script>
+<script>'use strict';
+const normalizeProfile=typeof require==='function'?require('./profile.cjs').normalize:normalize;
+const SOURCES={
+ qwen:'https://huggingface.co/Qwen/Qwen3.5-2B',
+ qwen4b:'https://huggingface.co/Qwen/Qwen3.5-4B',
+ gemma:'https://huggingface.co/google/gemma-4-E2B-it',
+ ollama:'https://docs.ollama.com/quickstart',
+ llamaCpp:'https://github.com/ggml-org/llama.cpp',
+ cloud:'https://developers.cloudflare.com/workers-ai/platform/pricing/',
+ gpu:'https://www.runpod.io/pricing',
+ mac:'https://www.apple.com/shop/buy-mac/mac-mini',
+ refurb:'https://www.apple.com/shop/refurbished/mac',
+ whisper:'https://github.com/ggml-org/whisper.cpp',
+ localai:'https://localai.io/docs/administration/worker-pool/',
+ prima:'https://arxiv.org/abs/2504.08791',
+ memory:'https://developer.mozilla.org/en-US/docs/Web/API/Navigator/deviceMemory',
+ cores:'https://developer.mozilla.org/en-US/docs/Web/API/Navigator/hardwareConcurrency'
+};
+const GOALS={
+ admin:{label:'Email, calendar & everyday tasks',first:'Use a fictional inbox and ask AI to label and draft three messages. Check every label and draft.',limit:'A text model cannot read or send email, book meetings, or access accounts by itself. Connectors, narrow permissions and human approval are separate.'},
+ study:{label:'Private documents & learning',first:'Summarize one non-sensitive document and verify the summary against the source.',limit:'Private document search requires local indexing and retrieval. A local model can still invent claims.'},
+ code:{label:'Coding & building agents',first:'Use a tiny public project; ask the model for a test and run it.',limit:'A small model can explain snippets or draft tests; complex repos and autonomous edits need stronger models, sandboxing and real tests.'},
+ media:{label:'Social media, images & video',first:'Draft a short caption and storyboard; check the claims and tone.',limit:'Text models draft scripts, captions and storyboards. Image/video rendering and transcription are separate workloads, with different hardware/software needs.'},
+ train:{label:'Learn to train or fine-tune AI',first:'Try a small public dataset and compare held-out accuracy before and after a change.',limit:'Inference is not training. Full training takes much more compute; small fine-tunes depend on model, method, GPU/VRAM, OS and driver.'},
+ always:{label:'Always-on personal AI assistant',first:'Run a synthetic scheduled reminder and verify it survives restart without duplicate actions.',limit:'A local model does not make an always-on assistant. A durable scheduler, private remote access, storage, backups, permission gates and verified tool actions are separate.'}
+};
+const enumValue=(v,vals,d)=>vals.includes(v)?v:d;
+function decision({goal,comfort,priority,cloud,budget,diy,devices}){
+ goal=enumValue(goal,Object.keys(GOALS),'admin');
+ comfort=enumValue(comfort,['simple','guided','builder'],'simple');
+ priority=enumValue(priority,['cheap','private','speed','easy'],'cheap');
+ cloud=enumValue(cloud,['none','paygo','open'],'none');
+ budget=enumValue(budget,['zero','small','flex'],'zero');
+ diy=enumValue(diy,['no','guided','yes'],'no');
+ if(priority==='private')cloud='none';
+ const rows=Array.isArray(devices)?devices.slice(0,20).map(d=>({...normalizeProfile(d),supported:d.supported==='yes'?'yes':d.supported==='no'?'no':'unknown',deviceType:d.deviceType==='phone'?'phone':'computer'})):[];
+ const actual=rows.some(d=>d.source!=='example')?rows.filter(d=>d.source!=='example'):rows;
+ const offline=actual.filter(d=>d.source!=='browser-estimate'&&d.deviceType!=='phone'&&d.supported==='yes'&&d.ramGiB>=8&&d.diskFreeGiB>=12&&['x64','arm64','unknown'].includes(d.arch));
+ const pending=actual.filter(d=>d.source!=='browser-estimate'&&d.deviceType!=='phone'&&d.supported!=='no'&&d.ramGiB>=8&&(d.diskFreeGiB===null||d.diskFreeGiB>=12));
+ const best=offline.sort((a,b)=>b.ramGiB-a.ramGiB)[0];
+ const knownLimited=actual.some(d=>d.deviceType!=='phone'&&d.source!=='browser-estimate'&&((d.ramGiB!==null&&d.ramGiB<8)||(d.diskFreeGiB!==null&&d.diskFreeGiB<12)));
+ const unknown=actual.some(d=>d.source==='browser-estimate'||d.ramGiB===null||d.diskFreeGiB===null||d.supported==='unknown');
+ const unpatched=actual.some(d=>d.supported==='no');
+ const model=best&&best.ramGiB>=16?'Qwen3.5 4B (about 3.3 GB download) or Gemma 4 E2B, 4-bit variants': 'Qwen3.5 2B (about 2.7 GB download)';
+ const phoneOnly=actual.length&&actual.every(d=>d.deviceType==='phone');
+ const first=GOALS[goal].first,limit=GOALS[goal].limit;
+ const computers=actual.filter(d=>d.deviceType!=='phone');
+ const allUnsupported=!phoneOnly&&computers.length>0&&computers.every(d=>d.supported==='no');
+ const candidates=[];
+ const add=(id,title,cost,effort,privacy,why,next,link,score)=>candidates.push({id,title,cost,effort,privacy,why,next,link,score});
+ if(allUnsupported){
+   add('security','First, check whether it can still get security updates','$0 in many cases','Low','Local',
+     'You told us this computer no longer gets security updates, so we do not suggest installing a model on it yet.',
+     'On a Mac or other system, check for system updates first. On Windows 10 (version 22H2), look for “Enroll now” under Settings → Update & Security → Windows Update. Extended Security Updates run to October 12, 2027, at no extra cost if you sync your PC settings. Once enrolled, change your answer to “Yes” and run this check again. Otherwise keep private files off it.',
+     'https://www.microsoft.com/en-us/windows/extended-security-updates',120);
+ } else if(best){
+   add('local','Use the computer you already own','$0 additional hardware; electricity','Low–medium','Local if the runtime and tools stay offline',
+      (best.source==='example'?'The fictional example clears our conservative trial screen. In a real device, try ':'Your reported specs clear our conservative trial screen. Start with ')+model+'. This is not a compatibility test. '+limit,first+' Check available RAM, disk, CPU/driver support and speed before using real data.',comfort==='builder'?SOURCES.llamaCpp:SOURCES.ollama,priority==='cheap'||priority==='private'?100:80);
+ } else if(pending.length){
+   add('conditional','Try local AI after two quick checks','$0 additional hardware; electricity','Low–medium','Local if the runtime stays offline',
+       'Your reported memory is promising for a small local-model trial. Security updates or free space are not confirmed. This does not mean your device is unsuitable. '+limit,
+       'Check that your OS still receives security updates and there is sufficient free storage (our initial screen uses 12 GiB). Then check runtime compatibility and try Qwen3.5 2B in a compatible format using a fictional task. Do not install until the checks pass.',SOURCES.ollama,priority==='private'||priority==='cheap'?100:80);
+ }else{
+   add('check',phoneOnly?'Start with your phone, without buying a PC':'Find your best $0 starting point','$0','Low','Local','You do not need to know your specs yet. A small local model may be possible; a weak or unsupported device may instead support simpler tasks. '+limit,
+       phoneOnly?'For offline AI, check whether your exact phone and OS support a reputable local app before installing. Desktop-model fit rules do not apply to phones. Use the practice task below or an eligible cloud route only if you allowed cloud.':'On Windows open Settings → System → About and Storage; on a Mac use About This Mac and Storage. If a supported computer has at least 8 GiB RAM and 12 GiB free, consider a small 2B model trial after checking runtime compatibility. Otherwise skip installation and use the practice task below.',null,99);
+ }
+ if(cloud!=='none'&&!allUnsupported){
+   add('api',budget==='zero'?'Try an eligible free cloud option':cloud==='paygo'?'Try usage-based cloud AI':'Try a hosted AI service',budget==='zero'?'$0 only within eligible free allowance; never enable paid billing':cloud==='paygo'?'Usage-based; verify quotas and billing':'Free tiers or subscriptions; terms vary','Low','Provider processes the prompts',
+       'Works without buying a GPU. A normal virtual machine can run lightweight CPU tasks; hosted inference provides GPU/model access. '+limit,
+       budget==='zero'?'Use an eligible free allowance without payment or billing upgrades; otherwise skip. Do not send private material.':'Try the same synthetic task on an eligible free tier or capped pay-as-you-go account; do not send private material. Confirm current pricing and retention.',SOURCES.cloud,priority==='easy'||priority==='speed'?110:85);
+   if(['media','train','code'].includes(goal)&&comfort!=='simple'&&budget!=='zero'){
+     add('rent','Rent a GPU for short experiments','Hourly/second billing + storage/egress','High','Remote host; avoid private inputs','A short GPU rental may beat a hardware purchase for occasional rendering or fine-tuning. It requires compatible software, not just a VM.',
+       'Price a short experiment with a hard budget; terminate compute and check persistent storage charges. Compare measured job cost with local alternatives.',SOURCES.gpu,priority==='speed'?102:65);
+   }
+ }
+ if(knownLimited&&budget!=='zero'){
+   add('upgrade','Check one targeted upgrade','Part price unknown until model is identified',diy==='no'?'Ask a technician':'Medium','Local','RAM or disk might be limiting a small-model trial. More disk capacity alone does not increase GPU memory or model speed.',
+       'Check motherboard/laptop model, RAM generation and slots, SSD interface, availability, installed OS and power; only then fetch exact compatible offers.',null,priority==='cheap'||priority==='private'?95:60);
+ }
+ if(actual.length>1&&comfort!=='simple'){
+   add('workers','Give each old machine a specialist job','$0 new equipment if suitable; energy varies','Medium–high','Local if all nodes trusted',
+       'Use verified, supported machines for separate jobs such as retrieval, tests, transcription or receipts. Do not add RAM across machines as if it were one computer.',
+       'Benchmark a single machine first, then parallel independent jobs. Only test model sharding over a private network if needed.',SOURCES.localai,priority==='cheap'||priority==='private'?88:65);
+ }
+ if(budget==='flex'){
+   add('new','Compare a refurbished or newer machine','Get a live quote; no recommendation to buy yet','Low–medium','Local if configured locally','Apple Silicon unified memory may suit privacy and ease; a supported used GPU PC may suit DIY and upgradeability. Match the tested workload, not model marketing.',
+       'Compare verified capacity, memory bandwidth, actual model throughput, energy, warranty and supported software against upgrading or renting.',comfort==='simple'?SOURCES.mac:SOURCES.refurb,priority==='speed'&&cloud==='none'?90:52);
+ }
+ if(comfort==='builder'&&diy==='yes'&&budget!=='zero'){
+   add('build','Build with compatible parts first','Only buy verified missing parts','High','Local','Reuse case, drives and GPU only if compatible. A CPU/RAM/GPU/PSU combination needs physical and software checks.',
+       'Inventory exact board, socket, RAM type, PSU connectors/capacity, case clearance, graphics driver and cooling. Never mix modular PSU cables.',null,priority==='private'?87:58);
+ }
+ if(unpatched) {
+   add('reuse','Repurpose or retire equipment','$0 additional equipment; possible resale value','Low–medium','Do not put secrets on unsupported systems',
+       'An unsupported or inefficient device may be more useful as isolated encrypted backup, offline lab, resale, donation or responsible recycling.',
+       'Check health, operating-system support and energy use; preserve and securely wipe data before transfer or recycling.',null,unpatched?94:75);
+ }
+ // A useful no-spend route exists even with no confirmed hardware. Distinct from model fit.
+ add('practice','Try a useful task before buying anything','$0 new hardware','Low','Local: use synthetic or non-sensitive material',
+     'Test the work itself first. Start manually or use an already-working, authorized local tool; no model installation or cloud service required. '+limit,
+     first+' Write down whether the result is correct and how long it takes.',null,best?73:86);
+ if(best||pending.length){
+   add('tune','Get more from the device you already own','$0 new hardware; electricity','Low–medium','Local',
+     'Use shorter inputs, close unused apps, choose a smaller compatible model and compare results against the same task. This is a test plan, not a speed claim.', 'After OS, storage and runtime checks pass, compare a short task in two configurations. Keep the one with better verified accuracy and acceptable latency.',null,78);
+ }else{
+   add('borrow','Check a second device or borrow a supported computer','$0 if already available','Low','Local only on a trusted, owner-approved device',
+     'An old laptop, desktop, or another device may have more suitable memory or software. We cannot assume its capabilities without the details.', 'Add another device or check a borrowed computer with permission. Keep sensitive data off untrusted machines; do the first trial on fictional input.',null,75);
+ }
+ candidates.sort((a,b)=>b.score-a.score);
+ const options=candidates.slice(0,3);
+ if(!options.some(x=>['local','conditional','check','practice','tune','borrow'].includes(x.id))){
+   const free=candidates.find(x=>['local','conditional','check','practice','tune','borrow'].includes(x.id));
+   if(free)options[options.length-1]=free;
+ }
+ return {goal:GOALS[goal].label,first,limit,priority,cloud,budget,comfort,diy,devices:rows,best:best||null,unknown,unpatched,options,alternatives:candidates.filter(c=>!options.includes(c)),evidence:'RULE-BASED PLAN • NOT BENCHMARKED',
+  sources:[SOURCES.qwen,SOURCES.qwen4b,SOURCES.gemma,SOURCES.ollama,SOURCES.cloud,SOURCES.gpu,SOURCES.mac,SOURCES.memory]};
+}
+function monthlyEnergy(watts,hoursPerDay,rate){
+ if([watts,hoursPerDay,rate].some(x=>typeof x!=='number'||!Number.isFinite(x)||x<0)||hoursPerDay>24)throw Error('Enter valid watts, hours (0–24), and electricity rate.');
+ return Math.round(watts/1000*hoursPerDay*30*rate*100)/100;
+}
+if(typeof module!=='undefined'&&module.exports)module.exports={decision,monthlyEnergy,GOALS,SOURCES};
+</script>
+<script>/* AIdeaGuy Free AI Readiness Check — draft. All logic runs locally. No network calls. */
+(function () {
+  "use strict";
+
+  // No automatic telemetry or session logging. Feedback is copied only on request.
+  function logEvent() {}
+  /* ---------------- state ---------------- */
+  var state = {
+    goal: null, budget: null, hands: null, privacy: null,
+    devices: [{ type: null }],
+    model: "", ram: "", vram: "", browserEst: null, scan: null,
+    hook: null, startedAt: null
+  };
+
+  var GOALS = { everyday: "Everyday tasks", private: "Private documents", social: "Social content", coding: "Coding", learning: "Learning", always: "My personal AI assistant" };
+  var BUDGETS = { zero: "Spend nothing", small: "Small upgrade OK", open: "Open to buying new" };
+  var HANDS = { click: "Just tell me what to click", install: "I'll install an app", tinker: "Fine with settings or hardware" };
+  var PRIV = { cloud_ok: "Cloud is fine", nosub: "Cloud OK, no subscription", nocloud: "No cloud, keep data on device" };
+
+  var DEVICES = [
+    { id: "laptop_basic", name: "Basic or older laptop", note: "Everyday laptop, no gaming graphics", kind: "laptop" },
+    { id: "laptop_modern", name: "Newer everyday laptop", note: "Bought in the last few years", kind: "laptop" },
+    { id: "laptop_gaming", name: "Gaming laptop", note: "Has a separate graphics card", kind: "laptop" },
+    { id: "desktop", name: "Desktop PC", note: "Tower, no gaming graphics card", kind: "desktop" },
+    { id: "desktop_gpu", name: "Desktop with a graphics card", note: "Gaming or creator desktop", kind: "desktop" },
+    { id: "mac_intel", name: "Older Mac (Intel)", note: "Mac from before Apple's own chips", kind: "mac" },
+    { id: "mac_silicon", name: "Mac with Apple silicon", note: "M1 or newer", kind: "mac", unified: true },
+    { id: "phone", name: "Phone or tablet only", note: "No computer available", kind: "phone" },
+    { id: "unknown", name: "I don't know", note: "That's fine. No specs assumed", kind: "unknown" }
+  ];
+  function devInfo(id) { for (var i = 0; i < DEVICES.length; i++) if (DEVICES[i].id === id) return DEVICES[i]; return null; }
+
+  function badge(kind) {
+    var map={estimated:["b-estimated","Estimated fit"],unchecked:["b-unchecked","Not checked"],reported:["b-reported","Reported by you"],rough:["b-rough","Rough browser estimate"],scan:["b-reported","Local scan (not attested)"]};
+    var m=map[kind]||map.unchecked;return '<span class="badge '+m[0]+'">'+m[1]+"</span>";
+  }
+  function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+  function readNumber(id){var v=document.getElementById(id).value;return v===""?null:Number(v);}
+  function formProfiles(){
+    var rows=state.devices.filter(d=>d.type).map(function(d,i){
+      var info=devInfo(d.type);var main=i===0;
+      return {schema:"trustshell.hardware.v0",source:"manual",os:info.kind==="mac"?"darwin":"other",arch:info.unified?"arm64":"unknown",cpu:main?state.model:"",logicalCores:null,ramGiB:main?readNumber("ramSel"):null,diskFreeGiB:main?readNumber("diskSel"):null,gpus:main&&readNumber("vramSel")?[{model:"",vramGiB:readNumber("vramSel")}]:[],supported:main?document.getElementById("updatesSel").value:"unknown",deviceType:info.kind==="phone"?"phone":"computer",label:info.name};
+    });
+    if(state.scan)rows.push({...state.scan,supported:document.getElementById("scanUpdates").value,deviceType:"computer",label:"Imported local scan"});
+    return rows;
+  }
+  function decide(){
+    var map={everyday:"admin",private:"study",social:"media",coding:"code",learning:"train",always:"always"};
+    var input={goal:map[state.goal]||"admin",budget:({zero:"zero",small:"small",open:"flex"})[state.budget]||"zero",comfort:({click:"simple",install:"guided",tinker:"builder"})[state.hands]||"simple",priority:state.privacy==="nocloud"?"private":state.hands==="click"?"easy":"cheap",cloud:({nocloud:"none",nosub:"paygo",cloud_ok:"open"})[state.privacy]||"none",diy:document.getElementById("diySel").value,devices:formProfiles()};
+    var plan=decision(input);
+    var cards=plan.options.map(function(o,i){
+      var isConditional=["conditional","check","upgrade","new","build","rent","workers","borrow","tune","local"].includes(o.id);
+      return {id:o.id,key:i===0?"BEST FIRST MOVE":o.id==="practice"?"$0 START":"OPTION "+(i+1),title:o.title,cost:o.cost,effort:o.effort,privacy:o.privacy,status:isConditional?"slow":"ok",statusText:isConditional?"Conditional: verify first":o.id==="practice"?"Useful starting task (not full automation)":"Available to explore; limits apply",next:o.next,known:o.why,unverified:"Device compatibility, performance and actual task success have not been tested.",link:o.link};
+    });
+    return {plan:plan,cards:cards,best:0,profiles:input.devices,verdict:"Your first move: "+cards[0].title+". We have not benchmarked this device. "+(plan.unknown?"Some details are unknown; the plan explains how to check them.":"Try a fictional task before trusting a model with real data."),warn:!plan.best};
+  }
+
+  /* ---------------- rendering devices ---------------- */
+  var devicesEl = document.getElementById("devices");
+  function renderDevices() {
+    devicesEl.innerHTML = "";
+    state.devices.forEach(function (d, i) {
+      var wrap = document.createElement("fieldset");
+      wrap.className = "device q";
+      var head = '<div class="device-head"><legend class="device-title">' + (i === 0 ? "MAIN DEVICE" : "DEVICE " + (i + 1)) + '</legend>' + (i > 0 ? '<button type="button" class="iconbtn" data-remove="' + i + '" aria-label="Remove device ' + (i + 1) + '">✕</button>' : "") + "</div>";
+      var grid = '<div class="device-grid">' + DEVICES.map(function (x) {
+        return '<label class="dev"><input type="radio" name="dev' + i + '" value="' + x.id + '"' + (d.type === x.id ? " checked" : "") + '><span><b>' + esc(x.name) + "</b><small>" + esc(x.note) + "</small></span></label>";
+      }).join("") + "</div>";
+      wrap.innerHTML = head + grid;
+      devicesEl.appendChild(wrap);
+    });
+  }
+  devicesEl.addEventListener("change", function (e) {
+    var m = /^dev(\d+)$/.exec(e.target.name || "");
+    if (m) { state.devices[+m[1]].type = e.target.value; document.getElementById("s2hint").textContent = ""; }
+  });
+  devicesEl.addEventListener("click", function (e) {
+    var b = e.target.closest("[data-remove]");
+    if (b) { state.devices.splice(+b.getAttribute("data-remove"), 1); renderDevices(); }
+  });
+  document.getElementById("addDevice").addEventListener("click", function () {
+    if (state.devices.length >= 4) return;
+    state.devices.push({ type: null }); renderDevices();
+    var radios = devicesEl.querySelectorAll('input[name="dev' + (state.devices.length - 1) + '"]');
+    if (radios[0]) radios[0].focus();
+  });
+
+  /* ---------------- step 1 inputs ---------------- */
+  document.getElementById("step1").addEventListener("change", function (e) {
+    if (["goal", "budget", "hands", "privacy"].indexOf(e.target.name) >= 0) {
+      state[e.target.name] = e.target.value;
+      document.getElementById("s1hint").textContent = "";
+      if (!state.startedAt) { state.startedAt = Date.now(); logEvent("start"); }
+    }
+  });
+
+  ["modelName", "ramSel", "vramSel"].forEach(function (id) {
+    document.getElementById(id).addEventListener("change", function (e) {
+      if (id === "modelName") state.model = e.target.value.trim();
+      if (id === "ramSel") state.ram = e.target.value;
+      if (id === "vramSel") state.vram = e.target.value;
+    });
+  });
+  document.getElementById("modelName").addEventListener("input", function (e) { state.model = e.target.value.trim(); });
+
+  document.getElementById("browserEst").addEventListener("click", function () {
+    var mem = navigator.deviceMemory, cores = navigator.hardwareConcurrency;
+    var out = [];
+    if (mem) out.push("memory hint: about " + mem + " GiB (browsers may round or cap this)");
+    if (cores) out.push("processor threads reported: " + cores);
+    state.browserEst = { mem: mem || null, cores: cores || null };
+    var el = document.getElementById("browserEstOut");
+    el.innerHTML = (out.length ? esc(out.join(" · ")+" — Not a hardware scan. Not used to determine model fit.") : "This browser didn't share hardware hints.") + " " + badge("rough");
+    /* Browser clues are informational only and never passed to the decision engine. */
+    logEvent("browser_estimate");
+  });
+
+  /* ---------------- navigation ---------------- */
+  function showStep(n, focus) {
+    [1, 2, 3].forEach(function (i) { document.getElementById("step" + i).hidden = i !== n; });
+    document.querySelectorAll(".steps li").forEach(function (li) {
+      var s = +li.getAttribute("data-step");
+      li.classList.toggle("is-current", s === n);
+      li.classList.toggle("is-done", s < n);
+      if (s === n) li.setAttribute("aria-current", "step"); else li.removeAttribute("aria-current");
+    });
+    document.getElementById("stepsFill").style.width = (n * 33.33) + "%";
+    document.getElementById("hero").hidden = n === 3;
+    if (n === 3) renderResult();
+    if (focus !== false) {
+      var h = document.getElementById("s" + n + "h");
+      if (h) h.focus({ preventScroll: true });
+      window.scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    }
+  }
+
+  document.addEventListener("click", function (e) {
+    var nx = e.target.closest("[data-next]");
+    if (nx) {
+      var to = +nx.getAttribute("data-next");
+      if (to === 2) {
+        var missing = [];
+        if (!state.goal) missing.push("your goal");
+        if (!state.budget) missing.push("spending");
+        if (!state.hands) missing.push("hands-on level");
+        if (!state.privacy) missing.push("where your data may go");
+        if (missing.length) { document.getElementById("s1hint").textContent = "Please choose: " + missing.join(", ") + "."; return; }
+        logEvent("step1_done", { goal: state.goal, budget: state.budget, hands: state.hands, privacy: state.privacy });
+      }
+      if (to === 3) {
+        if (!state.devices[0].type) state.devices[0].type="unknown";
+        state.devices = state.devices.filter(function (d, i) { return i === 0 || d.type; });
+        logEvent("step2_done", { devices: state.devices.map(function (d) { return d.type; }), ram: state.ram || null });
+      }
+      showStep(to);
+    }
+    var bk = e.target.closest("[data-back]");
+    if (bk) showStep(+bk.getAttribute("data-back"));
+  });
+
+  /* ---------------- result rendering ---------------- */
+  var lastResult = null;
+  function meter(status) {
+    var n = status === "ok" ? 3 : status === "slow" ? 2 : 1;
+    var cls = status === "ok" ? "" : status === "slow" ? "slow" : "no";
+    return '<span class="meter ' + cls + '" aria-hidden="true">' + [1, 2, 3].map(function (i) { return '<i class="' + (i <= n ? "on" : "") + '"></i>'; }).join("") + "</span>";
+  }
+  function tag(card, isBest) {
+    if (isBest) return "";
+    if (card.status === "no") return '<span class="tag tag-no">WON\'T DO THE JOB</span>';
+        return "";
+  }
+  function cardHtml(c, isBest, idx) {
+    return '<article class="card' + (isBest ? " is-best" : "") + '" aria-labelledby="ct' + idx + '">' +
+      '<div class="card-top"><span class="card-k">' + esc(c.key) + "</span>" + tag(c, isBest) + "</div>" +
+      '<h3 id="ct' + idx + '">' + esc(c.title) + "</h3>" +
+      '<div class="status"><span>' + esc(c.statusText) + '</span></div>' +
+      '<div class="next"><span class="k">Next step</span><p>' + esc(c.next) + "</p></div>" +
+      '<dl class="specs"><div><span class="k">Approx. cost</span><dd>' + esc(c.cost) + '</dd></div><div><span class="k">Effort</span><dd>' + esc(c.effort) + '</dd></div><div style="grid-column:1/-1"><span class="k">Privacy</span><dd>' + esc(c.privacy) + "</dd></div></dl>" +
+      '<div class="kv">' + badge("estimated") + " " + esc(c.known) + "<br>" + badge("unchecked") + " " + esc(c.unverified) + "</div>" + (c.link ? '<p class="src"><a target="_blank" rel="noopener noreferrer" href="'+esc(c.link)+'">Official reference ↗</a></p>' : "") +
+      "</article>";
+  }
+
+  function renderResult(){
+    var r=decide();lastResult=r;
+    document.getElementById("readout").innerHTML=ro("Goal",GOALS[state.goal])+ro("Spending",BUDGETS[state.budget])+ro("Data",PRIV[state.privacy])+ro("Devices reported",r.profiles.length+" (details below)",true);
+    var v=document.getElementById("verdict");v.className="verdict"+(r.warn?" warn":"");v.innerHTML="<b>Bottom line:</b> "+esc(r.verdict);
+    document.getElementById("cards").innerHTML=r.cards.map((c,i)=>cardHtml(c,i===0,i)).join("");
+    var rows=r.cards.concat(r.plan.alternatives.map(o=>({title:o.title,statusText:"Alternative; verify first",cost:o.cost,effort:o.effort,privacy:o.privacy})));
+    document.getElementById("matrix").innerHTML="<thead><tr><th>Option</th><th>Status</th><th>Approx. cost</th><th>Effort</th><th>Privacy</th></tr></thead><tbody>"+rows.map(c=>'<tr><th scope="row">'+esc(c.title)+'</th><td>'+esc(c.statusText)+'</td><td>'+esc(c.cost)+'</td><td>'+esc(c.effort)+'</td><td>'+esc(c.privacy)+'</td></tr>').join("")+"</tbody>";
+    var evidence=r.profiles.map(p=>'<li class="hw">'+badge(p.source==="local-scan"?"scan":"reported")+'<span>'+esc(p.label+(p.cpu?" · "+p.cpu:"")+" · RAM: "+(p.ramGiB??"unknown")+" GiB · disk: "+(p.diskFreeGiB??"unknown")+" GiB · security updates: "+p.supported)+"</span></li>").join("");
+    document.getElementById("evidenceList").innerHTML=evidence+'<li>'+badge("unchecked")+'<span>Browser clues never decide hardware fit. Exact driver, OS support, speed and quality must be checked before installation or spending.</span></li><li>'+badge("estimated")+'<span>'+esc(r.plan.limit)+'</span></li><li><span class="badge b-reported">TRY FIRST</span><span>'+esc(r.plan.first)+'</span></li>';
+    renderProof(); updatePrintHw();
+  }
+  function ro(k,val,hw){return '<div class="ro'+(hw?" hw":"")+'"><div class="k">'+esc(k)+'</div><div class="v">'+esc(val)+'</div></div>';}
+  var PROOF=[
+    ["Qwen3.5 2B","Small model candidate, not a guarantee of reliable automation. Apache-2.0.",SOURCES.qwen],
+    ["Qwen3.5 4B","Next size up for chat, writing and code. Apache-2.0.",SOURCES.qwen4b],
+    ["Gemma 4 E2B","Small model from Google. Tools need separate permissions. Apache-2.0.",SOURCES.gemma],
+    ["Local inference setup","Check runtime compatibility, actual memory headroom, context and OS support.",SOURCES.ollama],
+    ["Cloud usage pricing","Free allowances and paid models vary. Cloud input is disclosed to a provider.",SOURCES.cloud],
+    ["GPU rental pricing","Compare short jobs plus storage and idle costs only if cloud is allowed.",SOURCES.gpu],
+    ["Browser limitations","Approximate, rounded or capped RAM; not a full device scan.",SOURCES.memory],
+    ["Independent worker approach","Several devices can serve separate jobs. No assumption that pooled memory acts as one machine.",SOURCES.localai]
+  ];
+  function renderProof(){document.getElementById("proofGrid").innerHTML=PROOF.filter(x=>!(state.privacy==="nocloud"&&[SOURCES.cloud,SOURCES.gpu].includes(x[2]))&&!(state.budget==="zero"&&x[2]===SOURCES.gpu)).map(x=>'<div class="proof-item">'+badge("unchecked")+'<h4>'+esc(x[0])+'</h4><p>'+esc(x[1])+'</p><p class="src"><a href="'+esc(x[2])+'" rel="noopener noreferrer" target="_blank">Official source ↗</a></p></div>').join("");}
+
+  /* ---------------- report text, print, share ---------------- */
+  function reportText(includeHw){
+    var r=lastResult;if(!r)return "";
+    var L=["AIdeaGuy Free AI Readiness Check (early preview)","Goal: "+GOALS[state.goal]+" | Spending: "+BUDGETS[state.budget]+" | Data: "+PRIV[state.privacy],r.verdict];
+    if(includeHw)r.profiles.forEach(p=>L.push("Device: "+p.label+" "+p.cpu+" | "+(p.ramGiB??"unknown")+" GiB RAM | "+(p.diskFreeGiB??"unknown")+" GiB free | security updates "+p.supported));
+    r.cards.forEach((c,i)=>L.push("",(i+1)+". "+c.title+" — "+c.statusText,"Next step: "+c.next,"Cost: "+c.cost+" | Effort: "+c.effort+" | Privacy: "+c.privacy,"Estimated / not checked: "+c.unverified,c.link||""));
+    L.push("Try first: "+r.plan.first,"Limits: "+r.plan.limit,"No device benchmark. Sources reviewed Dec 27, 2026. No affiliate links.");
+    return L.join("\n");
+  }
+  function updatePrintHw(){
+    var inc=document.getElementById("includeHw").checked;
+    var el=document.getElementById("printHwVisible");el.textContent=inc?"Hardware details included by choice.":"Hardware details excluded by default.";
+    document.body.classList.toggle("hide-hw-print",!inc);
+  }
+  document.getElementById("includeHw").addEventListener("change", updatePrintHw);
+  document.getElementById("printBtn").addEventListener("click", function () { logEvent("print", { hw: document.getElementById("includeHw").checked }); window.print(); });
+  function copyText(t) {
+    if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(t);
+    return new Promise(function (res, rej) {
+      var ta = document.createElement("textarea"); ta.value = t; document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy") ? res() : rej(); } catch (e) { rej(e); } document.body.removeChild(ta);
+    });
+  }
+  document.getElementById("copyBtn").addEventListener("click", function () {
+    var inc = document.getElementById("includeHw").checked;
+    copyText(reportText(inc)).then(function () { document.getElementById("shareOut").textContent = "Report copied" + (inc ? " with hardware details." : " without hardware details."); },
+      function () { document.getElementById("shareOut").textContent = "Copy didn't work in this browser. Use Print instead."; });
+    logEvent("copy", { hw: inc });
+  });
+  document.getElementById("shareBtn").addEventListener("click", function () {
+    var inc = document.getElementById("includeHw").checked;
+    var t = reportText(inc);
+    logEvent("share", { hw: inc });
+    if (navigator.share) {
+      navigator.share({ title: "My AI Readiness Check", text: t }).catch(function () {});
+    } else {
+      copyText(t).then(function () { document.getElementById("shareOut").textContent = "Sharing isn't available here, so the report was copied" + (inc ? " with" : " without") + " hardware details."; },
+        function () { document.getElementById("shareOut").textContent = "Sharing isn't available here. Use Print instead."; });
+    }
+  });
+  document.getElementById("restartBtn").addEventListener("click", function () {
+    state.goal = state.budget = state.hands = state.privacy = null;
+    state.devices = [{ type: null }]; state.model = ""; state.ram = ""; state.vram = ""; state.browserEst = null; state.scan=null; state.startedAt = null;
+    document.querySelectorAll("input[type=radio]").forEach(function (i) { i.checked = false; });
+    ["modelName","ramSel","vramSel","diskSel","scanImport"].forEach(id=>document.getElementById(id).value="");["updatesSel","scanUpdates"].forEach(id=>document.getElementById(id).value="unknown");document.getElementById("diySel").value="no";document.getElementById("scanOut").textContent="";document.getElementById("includeHw").checked=false;document.getElementById("fbOut").textContent="";document.getElementById("paiMore").hidden=true;document.getElementById("paiBtn").setAttribute("aria-expanded","false");
+    document.getElementById("browserEstOut").textContent = "";
+    renderDevices(); showStep(1);
+  });
+
+  /* ---------------- feedback (local only) ---------------- */
+  function fbVals() {
+    var a = document.querySelector("input[name=fb_clear]:checked"), b = document.querySelector("input[name=fb_better]:checked");
+    return { clear_next_step: a ? a.value : null, better_than_chatbot: b ? b.value : null };
+  }
+  document.getElementById("fbSave").addEventListener("click", function () {
+    var f = fbVals(); logEvent("feedback", f);
+    document.getElementById("fbOut").textContent = "Kept in this tab only. Copy feedback if you choose to share.";
+  });
+  document.getElementById("fbCopy").addEventListener("click", function () {
+    var f = fbVals();
+    var t = "AI Readiness Check feedback\nSource tag: " + (state.hook || "none") + "\nClear next step unaided: " + (f.clear_next_step || "no answer") + "\nMore useful than a generic chatbot: " + (f.better_than_chatbot || "no answer");
+    copyText(t).then(function () { document.getElementById("fbOut").textContent = "Feedback copied. Nothing was sent; share it only if you choose to."; }, function () { document.getElementById("fbOut").textContent = "Copy didn't work in this browser."; });
+  });
+
+  /* ---------------- PAI ---------------- */
+  document.getElementById("paiBtn").addEventListener("click", function () {
+    var m = document.getElementById("paiMore"); m.hidden = !m.hidden;
+    this.setAttribute("aria-expanded", String(!m.hidden));
+    logEvent("pai_more");
+  });
+
+  /* ---------------- dialogs ---------------- */
+  function openDlg(id) { var d = document.getElementById(id); if (d.showModal) d.showModal(); else d.setAttribute("open", ""); }
+  document.getElementById("howBtn").addEventListener("click", function () { openDlg("howDlg"); });
+  document.querySelectorAll("[data-open-how]").forEach(function (b) { b.addEventListener("click", function () { openDlg("howDlg"); }); });
+  document.querySelectorAll("[data-close]").forEach(function (b) { b.addEventListener("click", function () { b.closest("dialog").close(); }); });
+  // Optional tag stays in this tab; no persistent storage or telemetry.
+  try {state.hook=(new URLSearchParams(location.search).get("hook")||"").replace(/[^a-zA-Z0-9_-]/g,"").slice(0,40)||null;}catch{}
+  document.getElementById("hookOut").textContent=state.hook?"Optional source tag: "+state.hook+" (tab only)":"No tracking";
+  document.getElementById("scanImport").addEventListener("change",async function(e){
+    var f=e.target.files[0];if(!f)return;
+    try{if(f.size>65536)throw Error("File too large (64 KiB limit).");var raw=JSON.parse((await f.text()).replace(/^\uFEFF/,""));
+      if(raw.source!=="local-scan")throw Error("Choose a local scan profile from scan-device.mjs.");
+      state.scan=normalize(raw);document.getElementById("scanUpdates").value="unknown";document.getElementById("scanOut").textContent="Imported a separate device: "+(state.scan.ramGiB??"unknown")+" GiB RAM; "+(state.scan.diskFreeGiB??"unknown")+" GiB free disk. Local scan, not attested. Confirm security updates if known.";
+    }catch(err){document.getElementById("scanOut").textContent="Import not accepted: "+err.message;}finally{e.target.value="";}
+  });
+  document.getElementById("clearScan").onclick=function(){state.scan=null;document.getElementById("scanUpdates").value="unknown";document.getElementById("scanOut").textContent="Imported profile cleared.";};
+  /* ---------------- cursor + field animation ---------------- */
+  var reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var fine = matchMedia("(pointer: fine)").matches;
+  var motion=!reduce&&fine; document.getElementById("motionBtn").onclick=function(){motion=!motion&&!reduce;document.documentElement.classList.toggle("has-cursor",motion&&fine);this.textContent=motion?"Pause background motion":"Enable background motion";};
+  if (fine && !reduce) {
+    document.documentElement.classList.add("has-cursor");
+    var cur = document.getElementById("cursor"), label = document.getElementById("cursorLabel");
+    var tx = -100, ty = -100, rx = -100, ry = -100, shown = false;
+    window.addEventListener("mousemove", function (e) {
+      tx = e.clientX; ty = e.clientY;
+      if (!shown) { shown = true; rx = tx; ry = ty; }
+      cur.style.transform = "translate(" + tx + "px," + ty + "px)";
+      var t = e.target.closest && e.target.closest("button, a, label, summary, select, input");
+      cur.classList.toggle("is-hover", !!t);
+      label.textContent = t ? (t.tagName === "A" ? "OPEN" : t.tagName === "LABEL" ? "SELECT" : t.tagName === "SUMMARY" ? "EXPAND" : "") : "";
+    }, { passive: true });
+    window.addEventListener("mousedown", function () { cur.classList.add("is-down"); });
+    window.addEventListener("mouseup", function () { cur.classList.remove("is-down"); });
+    document.addEventListener("mouseleave", function () { cur.style.opacity = "0"; });
+    document.addEventListener("mouseenter", function () { cur.style.opacity = "1"; });
+    (function ring() {
+      if(!motion||document.hidden){setTimeout(ring,500);return;} rx += (tx - rx) * 0.18; ry += (ty - ry) * 0.18;
+      var ringEl = cur.firstElementChild; ringEl.style.transform = "translate(" + (rx - tx) + "px," + (ry - ty) + "px)";
+      requestAnimationFrame(ring);
+    })();
+    // spotlight on option cards
+    document.addEventListener("mousemove", function (e) {
+      var box = e.target.closest && e.target.closest(".opt-box");
+      if (box) { var r = box.getBoundingClientRect(); box.style.setProperty("--mx", (e.clientX - r.left) + "px"); box.style.setProperty("--my", (e.clientY - r.top) + "px"); }
+    }, { passive: true });
+  }
+
+  (function field() {
+    var c = document.getElementById("field"), ctx = c.getContext("2d");
+    if(!ctx)return; var pts = [], W = 0, H = 0, mx = -999, my = -999, dpr = 1;
+    function resize() {
+      W = window.innerWidth; H = window.innerHeight; c.width = W * dpr; c.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      var n = Math.min(35, Math.round(W * H / 50000));
+      pts = [];
+      for (var i = 0; i < n; i++) pts.push({ x: Math.random() * W, y: Math.random() * H, vx: (Math.random() - .5) * .18, vy: (Math.random() - .5) * .18 });
+    }
+    function draw() {
+      ctx.clearRect(0, 0, W, H);
+      for (var i = 0; i < pts.length; i++) {
+        var p = pts[i];
+        for (var j = i + 1; j < pts.length; j++) {
+          var q = pts[j], dx = p.x - q.x, dy = p.y - q.y, d = Math.sqrt(dx * dx + dy * dy);
+          if (d < 130) { ctx.strokeStyle = "rgba(200,240,74," + (0.07 * (1 - d / 130)).toFixed(3) + ")"; ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(q.x, q.y); ctx.stroke(); }
+        }
+        var dmx = p.x - mx, dmy = p.y - my, dm = Math.sqrt(dmx * dmx + dmy * dmy);
+        if (dm < 160) { ctx.strokeStyle = "rgba(200,240,74," + (0.22 * (1 - dm / 160)).toFixed(3) + ")"; ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(mx, my); ctx.stroke(); }
+        ctx.fillStyle = "rgba(220,230,220,.28)"; ctx.fillRect(p.x - 1, p.y - 1, 2, 2);
+      }
+    }
+    function tick() {
+      if(!motion||document.hidden){setTimeout(tick,500);return;}
+      for (var i = 0; i < pts.length; i++) { var p = pts[i]; p.x += p.vx; p.y += p.vy; if (p.x < 0 || p.x > W) p.vx *= -1; if (p.y < 0 || p.y > H) p.vy *= -1; }
+      draw(); setTimeout(tick,80);
+    }
+    resize(); window.addEventListener("resize", function () { resize(); if (reduce) draw(); });
+    window.addEventListener("mousemove", function (e) { mx = e.clientX; my = e.clientY; }, { passive: true });
+    if (reduce) draw(); else tick();
+  })();
+
+  renderDevices();
+  showStep(1, false);
+
+  // expose for testing
+  window.__airc = { decide: decide, state: state };
+})();
+</script>
+</body>
+</html>
