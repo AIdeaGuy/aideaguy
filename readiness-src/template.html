@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'self'; style-src 'unsafe-inline' 'self'; img-src data: blob:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="color-scheme" content="dark">
+<meta name="description" content="AIdeaGuy's Free AI Readiness Check. Before buying another computer or AI subscription, see what you can do with what you already own. No signup, works offline.">
+<title>Free AI Readiness Check · AIdeaGuy</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230b0d0c'/%3E%3Cpath d='M6 22 L13 10 L18 18 L21 14 L26 22' fill='none' stroke='%23c8f04a' stroke-width='2.4'/%3E%3C/svg%3E">
+<style>/* CSS */</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the check</a>
+
+<div class="bg" aria-hidden="true">
+  <div class="bg-grid"></div>
+  <canvas id="field"></canvas>
+  <div class="bg-vignette"></div>
+</div>
+<div class="cursor" id="cursor" aria-hidden="true"><span class="cursor-ring"></span><span class="cursor-dot"></span><span class="cursor-label" id="cursorLabel"></span></div>
+
+<header class="top">
+  <div class="brand">
+    <svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><rect x="1" y="1" width="30" height="30" rx="6" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6 22 L13 10 L18 18 L21 14 L26 22" fill="none" stroke="var(--accent)" stroke-width="2"/></svg>
+    <div>
+      <div class="brand-name">AIdeaGuy <span class="dim">/</span> Free AI Readiness Check</div>
+      <div class="brand-sub mono"><a href="/">← AIdeaGuy.dev</a> <span class="dim">·</span> early preview</div>
+    </div>
+  </div>
+  <div class="top-right">
+    <span class="pill mono" title="Nothing you enter leaves this browser."><span class="dot-live"></span>LOCAL ONLY · NO TRACKING</span>
+    <button class="linkbtn mono" id="howBtn" type="button" aria-haspopup="dialog">How we know</button>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero" id="hero">
+    <p class="eyebrow mono"><span>READINESS CHECK</span><span class="sep">/</span><span>3 STEPS</span><span class="sep">/</span><span>NO SIGNUP</span></p>
+    <h1>Want to run free AI on your computer, <em>but not sure what it can handle?</em></h1>
+    <p class="lede">Before buying a computer or a subscription, see what you can do with what you already own. Answer a few short questions. Get up to three practical options, including a safe no-spend path. Every fit estimate makes clear what is known or still needs checking.</p>
+  </section>
+
+  <nav class="steps" aria-label="Progress">
+    <ol>
+      <li data-step="1" class="is-current"><span class="steps-n mono">01</span><span class="steps-t">Your goal</span></li>
+      <li data-step="2"><span class="steps-n mono">02</span><span class="steps-t">What you have</span></li>
+      <li data-step="3"><span class="steps-n mono">03</span><span class="steps-t">Your options</span></li>
+    </ol>
+    <div class="steps-bar" aria-hidden="true"><span id="stepsFill"></span></div>
+  </nav>
+
+  <!-- STEP 1 -->
+  <section class="panel step" id="step1" aria-labelledby="s1h">
+    <div class="panel-head">
+      <span class="panel-idx mono">01 / 03</span>
+      <h2 id="s1h" tabindex="-1">What do you want AI to help you with?</h2>
+    </div>
+
+    <fieldset class="q">
+      <legend><span class="q-n mono">A</span> Your main goal</legend>
+      <div class="opts opts-goals" role="radiogroup">
+        <label class="opt"><input type="radio" name="goal" value="everyday"><span class="opt-box"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h10M4 18h13"/></svg><b>Everyday tasks</b><small>Email, writing, planning, questions</small></span></label>
+        <label class="opt"><input type="radio" name="goal" value="private"><span class="opt-box"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg><b>Private documents</b><small>Contracts, health, finances, notes</small></span></label>
+        <label class="opt"><input type="radio" name="goal" value="social"><span class="opt-box"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 15l5-5 4 4 3-3 6 6"/></svg><b>Social content</b><small>Posts, captions, images</small></span></label>
+        <label class="opt"><input type="radio" name="goal" value="coding"><span class="opt-box"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/></svg><b>Coding</b><small>Writing, explaining, fixing code</small></span></label>
+        <label class="opt"><input type="radio" name="goal" value="learning"><span class="opt-box"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8l9-4 9 4-9 4z"/><path d="M7 10v5c0 1.5 2.5 3 5 3s5-1.5 5-3v-5"/></svg><b>Learning or training AI</b><small>Experiment, fine-tune or learn</small></span></label>
+        <label class="opt"><input type="radio" name="goal" value="always"><span class="opt-box"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17h.01"/></svg><b>My personal AI assistant</b><small>Help with tasks, memory and routines</small></span></label>
+      </div>
+    </fieldset>
+
+    <div class="q-grid">
+      <fieldset class="q">
+        <legend><span class="q-n mono">B</span> Spending</legend>
+        <div class="opts opts-rows">
+          <label class="opt"><input type="radio" name="budget" value="zero"><span class="opt-box"><b>Spend nothing</b></span></label>
+          <label class="opt"><input type="radio" name="budget" value="small"><span class="opt-box"><b>A small upgrade is OK</b></span></label>
+          <label class="opt"><input type="radio" name="budget" value="open"><span class="opt-box"><b>Open to buying new</b></span></label>
+        </div>
+      </fieldset>
+
+      <fieldset class="q">
+        <legend><span class="q-n mono">C</span> Hands-on level</legend>
+        <div class="opts opts-rows">
+          <label class="opt"><input type="radio" name="hands" value="click"><span class="opt-box"><b>Just tell me what to click</b></span></label>
+          <label class="opt"><input type="radio" name="hands" value="install"><span class="opt-box"><b>I'll install an app</b></span></label>
+          <label class="opt"><input type="radio" name="hands" value="tinker"><span class="opt-box"><b>I code or manage technical setups</b></span></label>
+        </div>
+      </fieldset>
+
+      <fieldset class="q">
+        <legend><span class="q-n mono">D</span> Where your data may go</legend>
+        <p class="q-help">This is separate from cost. A free cloud service can still send your text to a company's servers.</p>
+        <div class="opts opts-rows">
+          <label class="opt"><input type="radio" name="privacy" value="cloud_ok"><span class="opt-box"><b>Cloud is fine</b></span></label>
+          <label class="opt"><input type="radio" name="privacy" value="nosub"><span class="opt-box"><b>Cloud is OK, but no monthly subscription</b></span></label>
+          <label class="opt"><input type="radio" name="privacy" value="nocloud"><span class="opt-box"><b>Keep my data on my own device (no cloud)</b></span></label>
+        </div>
+      </fieldset>
+    </div>
+
+    <div class="actions">
+      <p class="hint mono" id="s1hint" aria-live="polite"></p>
+      <button class="btn btn-primary" type="button" data-next="2">Continue <span aria-hidden="true">→</span></button>
+    </div>
+  </section>
+
+  <!-- STEP 2 -->
+  <section class="panel step" id="step2" aria-labelledby="s2h" hidden>
+    <div class="panel-head">
+      <span class="panel-idx mono">02 / 03</span>
+      <h2 id="s2h" tabindex="-1">What do you have?</h2>
+      <p class="panel-sub">Pick the closest match. You don't need exact specs, and "I don't know" still gets you a useful answer.</p>
+    </div>
+
+    <div id="devices"></div><p class="small dim">These choices describe device categories only; they do not assume exact RAM, GPU or performance.</p>
+
+    <button class="btn btn-ghost" type="button" id="addDevice">+ Add another device</button>
+
+    <details class="more" id="moreAccurate">
+      <summary><span class="mono">OPTIONAL</span> Get a more accurate answer</summary>
+      <div class="more-body">
+        <p>Find your memory (RAM) and, if you have one, your graphics card:</p>
+        <ul class="howto">
+          <li><b>Windows:</b> Settings → System → About shows "Installed RAM". For graphics: right-click the Start button → Task Manager → Performance → GPU.</li>
+          <li><b>Mac:</b> Apple menu → About This Mac shows the chip and memory.</li>
+          <li><b>Windows 10?</b> Security updates can continue to October 12, 2027 if you enroll (Settings → Update &amp; Security → Windows Update).</li>
+          <li><b>Or</b> type the model name printed on the bottom of the laptop.</li>
+        </ul>
+        <div class="more-grid">
+          <label class="field">Model name (optional)
+            <input type="text" id="modelName" maxlength="60" autocomplete="off" placeholder="e.g. Dell Inspiron 3583">
+          </label>
+          <label class="field">RAM of your main device
+            <select id="ramSel">
+              <option value="">Not sure</option>
+              <option value="4">4 GB or less (upper bound)</option>
+              <option value="8">8 GB</option>
+              <option value="16">16 GB</option>
+              <option value="32">32 GB</option>
+              <option value="64">64 GB or more (lower bound)</option>
+            </select>
+          </label>
+          <label class="field">Free storage on the intended model drive (GiB)
+<input type="number" id="diskSel" min="0" max="1048576" step="any" placeholder="Not sure"></label>
+<label class="field">Does your system receive security updates?
+<select id="updatesSel"><option value="unknown">Not sure (we will help you check)</option><option value="yes">Yes, I checked</option><option value="no">No, unsupported</option></select></label>
+<label class="field">Would you build or upgrade yourself?
+<select id="diySel"><option value="no">No, I want a ready-to-use solution</option><option value="guided">With guidance</option><option value="yes">Yes, I want to do it</option></select></label>
+<label class="field">Graphics memory (VRAM), if it has a separate graphics card
+            <select id="vramSel">
+              <option value="">Not sure / none</option>
+              <option value="4">4 GB or less</option>
+              <option value="6">6 GB</option>
+              <option value="8">8 GB</option>
+              <option value="12">12 GB</option>
+              <option value="16">16 GB</option>
+              <option value="24">24 GB</option>
+            </select>
+          </label>
+        </div>
+        <div class="estimate">
+          <button class="btn btn-ghost btn-sm" type="button" id="browserEst">Use this browser's rough estimate</button>
+          <p class="mono small" id="browserEstOut" aria-live="polite"></p>
+          <p class="small dim">A web page can't scan your computer. Browsers only share coarse hints, and some hide them. Treat this as a rough estimate and confirm it yourself.</p>
+        </div>
+        <p class="small dim">Optional detailed local scan: if you already have Node.js 22+, download <a href="/scan-device.mjs" download>scan-device.mjs</a>, read it, then run <code>node scan-device.mjs | Set-Content -Encoding UTF8 hardware-profile.json</code> in Windows PowerShell, or <code>node scan-device.mjs &gt; hardware-profile.json</code> on Mac/Linux. Choose the profile(s) below. This is read-only; no install, account or network. Import does not verify security support.<label class="field">Import a local scan profile (JSON, optional)<input type="file" id="scanImport" accept=".json,application/json"></label><label class="field">Imported device security updates<select id="scanUpdates"><option value="unknown">Not sure</option><option value="yes">Yes, I checked</option><option value="no">No, unsupported</option></select></label><p id="scanOut" class="small" role="status"></p><button type="button" class="btn btn-ghost btn-sm" id="clearScan">Clear imported profile</button></p>
+      </div>
+    </details>
+
+    <div class="actions">
+      <button class="btn btn-ghost" type="button" data-back="1"><span aria-hidden="true">←</span> Back</button>
+      <p class="hint mono" id="s2hint" aria-live="polite"></p>
+      <button class="btn btn-primary" type="button" data-next="3">Get my free AI plan <span aria-hidden="true">→</span></button>
+    </div>
+  </section>
+
+  <!-- STEP 3 -->
+  <section class="step" id="step3" aria-labelledby="s3h" hidden>
+    <div class="panel result-head">
+      <div class="panel-head">
+        <span class="panel-idx mono">03 / 03 · YOUR REPORT</span>
+        <h2 id="s3h" tabindex="-1">Your best options</h2>
+      </div>
+      <div class="readout" id="readout" aria-label="What this report is based on"></div>
+      <div class="verdict" id="verdict" role="status"></div>
+    </div>
+
+    <div class="cards" id="cards"></div>
+
+    <section class="matrix-wrap panel" aria-labelledby="mxh">
+      <h3 id="mxh">Side by side</h3>
+      <div class="table-scroll"><table class="matrix" id="matrix"></table></div>
+    </section>
+
+    <section class="evidence panel" aria-labelledby="evh">
+      <div class="evidence-head">
+        <h3 id="evh">Evidence behind this report</h3>
+        <button class="linkbtn mono" type="button" data-open-how>How we know</button>
+      </div>
+      <ul class="evidence-list" id="evidenceList"></ul>
+      <p class="small dim">We have not benchmarked your machine. Local scans and user-reported specs are not independent attestation.</p>
+    </section>
+
+    <section class="proof panel" aria-labelledby="pfh">
+      <h3 id="pfh">Evidence and official starting points</h3>
+      <p class="small dim">These are official source references, checked Dec 27, 2026. Model fit and speed have not been tested on your device.</p>
+      <div class="proof-grid" id="proofGrid"></div>
+    </section>
+
+    <section class="report-actions panel noprint" aria-labelledby="rah">
+      <h3 id="rah">Keep or share your report</h3>
+      <label class="check"><input type="checkbox" id="includeHw"> Include my hardware details <span class="dim">(off by default)</span></label>
+      <div class="btn-row">
+        <button class="btn btn-primary" type="button" id="printBtn">Print or save as PDF</button>
+        <button class="btn btn-ghost" type="button" id="shareBtn">Share report</button>
+        <button class="btn btn-ghost" type="button" id="copyBtn">Copy report</button>
+        <button class="btn btn-ghost" type="button" data-back="2">Change my answers</button>
+        <button class="btn btn-ghost" type="button" id="restartBtn">Start over</button>
+      </div>
+      <p class="small mono" id="shareOut" aria-live="polite"></p>
+      <div class="print-hw" id="printHw" hidden></div>
+    </section>
+    <div class="print-only" id="printHwVisible"></div>
+
+    <section class="pai panel noprint" aria-labelledby="paih">
+      <p class="eyebrow mono">OPTIONAL · AFTER YOUR RESULT</p>
+      <h3 id="paih">Want a free AI helper to walk you through this?</h3>
+      <p>The idea: a personal AI helper that learns your preferences, remembers your equipment, organizes a plan and checks its work before suggesting a next step.</p>
+      <p class="small"><span class="badge b-unchecked">Not available yet</span> This is a planned helper, not a live autonomous assistant. Nothing to buy, and no account is needed for your result.</p>
+      <button class="btn btn-ghost btn-sm" type="button" id="paiBtn" aria-expanded="false" aria-controls="paiMore">Tell me more</button>
+      <div id="paiMore" hidden>
+        <p class="small">When it exists, it would only act within permissions you set. None of that is part of this check.</p>
+      </div>
+    </section>
+
+    <section class="community panel" aria-labelledby="coh">
+      <h3 id="coh">Help the next person</h3>
+      <p>Tell us what worked, what didn't, or share your verified setup so the next person doesn't have to figure it out from scratch.</p>
+      <div class="feedback noprint" id="feedback">
+        <p class="small"><b>Optional.</b> Your answers stay in this browser. Nothing is sent.</p>
+        <fieldset class="q q-inline"><legend class="small">Did you reach a clear next step without help?</legend>
+          <label class="chip"><input type="radio" name="fb_clear" value="yes"> Yes</label>
+          <label class="chip"><input type="radio" name="fb_clear" value="no"> No</label></fieldset>
+        <fieldset class="q q-inline"><legend class="small">Was this more useful than asking a generic chatbot?</legend>
+          <label class="chip"><input type="radio" name="fb_better" value="yes"> Yes</label>
+          <label class="chip"><input type="radio" name="fb_better" value="no"> No</label>
+          <label class="chip"><input type="radio" name="fb_better" value="always"> Not sure</label></fieldset>
+        <div class="btn-row">
+          <button class="btn btn-ghost btn-sm" type="button" id="fbSave">Keep answers in this tab</button>
+          <button class="btn btn-ghost btn-sm" type="button" id="fbCopy">Copy my feedback</button>
+        </div>
+        <p class="small">Paste it into <a href="https://www.linkedin.com/groups/41401385/" target="_blank" rel="noopener noreferrer">Dreamers Into Doers on LinkedIn</a>, and join there to see what we test next.</p>
+        <p class="small mono" id="fbOut" aria-live="polite"></p>
+      </div>
+    </section>
+  </section>
+</main>
+
+<footer class="foot mono">
+  <span id="hookOut">No tracking</span>
+  <span class="dim">·</span>
+  <span>Early preview · sources checked Dec 27, 2026 · runs offline · no analytics</span>
+  <button class="linkbtn" type="button" id="motionBtn">Toggle background motion</button>
+</footer>
+
+<dialog id="howDlg" aria-labelledby="howh">
+  <div class="dlg-head"><h2 id="howh">How we know</h2><button class="iconbtn" type="button" data-close aria-label="Close">✕</button></div>
+  <p>Every statement about performance or fit carries one of these labels:</p>
+  <dl class="labels">
+    <dt><span class="badge b-estimated">Estimated fit</span></dt><dd>Our rule of thumb from memory size and published guidance. It is a prediction, not a measurement of your device.</dd>
+    <dt><span class="badge b-unchecked">Not checked</span></dt><dd>We don't know yet: for example your exact graphics memory, whether your laptop's RAM can be upgraded, or current prices of cloud plans.</dd>
+    <dt><span class="badge b-reported">Reported by you</span></dt><dd>Something you picked or typed. We use it as given.</dd>
+    <dt><span class="badge b-rough">Rough browser estimate</span></dt><dd>A coarse hint from your browser, which can be capped or hidden. Confirm it yourself.</dd>
+  </dl>
+  <h3>How the options are chosen</h3>
+  <p>Prepared decision tables, not an AI model. Your goal, spending, hands-on level, data preference and devices pick the wording. A $0 path is always shown, and it says plainly what cannot yet be done. There are no affiliate links, and nothing is ranked by commission.</p>
+  <h3>Privacy</h3>
+  <p>The check runs entirely in your browser. It makes no network requests, sets no cookies and uses no analytics. No persistent session log, telemetry or tracking. An optional source tag is shown only in this tab and may be included in feedback you choose to copy.</p>
+</dialog>
+
+
+
+<noscript><p style="padding:2rem">This check needs JavaScript. It still runs offline; nothing is sent anywhere.</p></noscript>
+<script>/* PROFILE */</script>
+<script>/* DECISION */</script>
+<script>/* APP */</script>
+</body>
+</html>
