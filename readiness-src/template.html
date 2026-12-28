@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'self'; style-src 'unsafe-inline' 'self'; img-src data: blob:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'self'; style-src 'unsafe-inline' 'self'; img-src data: blob:; connect-src https://repid-engine-production.up.railway.app; form-action 'none'; base-uri 'none'">
 <meta name="color-scheme" content="dark">
-<meta name="description" content="AIdeaGuy's Free AI Readiness Check. Before buying another computer or AI subscription, see what you can do with what you already own. No signup, works offline.">
+<meta name="description" content="AIdeaGuy's Free AI Readiness Check. Before buying another computer or AI subscription, see what you can do with what you already own. No signup needed.">
 <title>Free AI Readiness Check · AIdeaGuy</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230b0d0c'/%3E%3Cpath d='M6 22 L13 10 L18 18 L21 14 L26 22' fill='none' stroke='%23c8f04a' stroke-width='2.4'/%3E%3C/svg%3E">
 <style>/* CSS */</style>
@@ -36,7 +36,7 @@
 
 <main id="main">
   <section class="hero" id="hero">
-    <p class="eyebrow mono"><span>READINESS CHECK</span><span class="sep">/</span><span>3 STEPS</span><span class="sep">/</span><span>NO SIGNUP</span></p>
+    <p class="eyebrow mono"><span>READINESS CHECK</span><span class="sep">/</span><span>3 STEPS</span><span class="sep">/</span><span>NO SIGNUP NEEDED</span></p>
     <h1>Want to run free AI on your computer, <em>but not sure what it can handle?</em></h1>
     <p class="lede">Before buying a computer or a subscription, see what you can do with what you already own. Answer a few short questions. Get up to three practical options, including a safe no-spend path. Every fit estimate makes clear what is known or still needs checking.</p>
   </section>
@@ -223,6 +223,17 @@
     </section>
     <div class="print-only" id="printHwVisible"></div>
 
+    <section class="community panel noprint" aria-labelledby="stayh">
+      <h3 id="stayh">Stay in touch</h3>
+      <form id="leadForm">
+        <label class="field">Want a new tip now and then?
+          <input type="email" id="leadEmail" autocomplete="email" placeholder="you@example.com" required></label>
+        <p><button class="btn btn-ghost btn-sm" type="submit" id="leadBtn">Email me new tips</button></p>
+        <p class="small" id="leadMsg" aria-live="polite">Only your email and a tag saying which page you used are sent. Your answers stay on your device. Unsubscribe any time.</p>
+      </form>
+      <p class="small"><a href="https://www.linkedin.com/groups/41401385/" target="_blank" rel="noopener noreferrer">Join Dreamers Into Doers on LinkedIn</a> · <a href="https://github.com/DealAppSeo/trust-commons" target="_blank" rel="noopener noreferrer">Debate safe, trustworthy AI at trust-commons on GitHub</a></p>
+    </section>
+
     <section class="pai panel noprint" aria-labelledby="paih">
       <p class="eyebrow mono">OPTIONAL · AFTER YOUR RESULT</p>
       <h3 id="paih">Want a free AI helper to walk you through this?</h3>
@@ -260,7 +271,7 @@
 <footer class="foot mono">
   <span id="hookOut">No tracking</span>
   <span class="dim">·</span>
-  <span>Early preview · sources checked Dec 27, 2026 · runs offline · no analytics</span>
+  <span>Early preview · sources checked Dec 27, 2026 · runs in your browser · no analytics</span>
   <button class="linkbtn" type="button" id="motionBtn">Toggle background motion</button>
 </footer>
 
@@ -276,7 +287,7 @@
   <h3>How the options are chosen</h3>
   <p>Prepared decision tables, not an AI model. Your goal, spending, hands-on level, data preference and devices pick the wording. A $0 path is always shown, and it says plainly what cannot yet be done. There are no affiliate links, and nothing is ranked by commission.</p>
   <h3>Privacy</h3>
-  <p>The check runs entirely in your browser. It makes no network requests, sets no cookies and uses no analytics. No persistent session log, telemetry or tracking. An optional source tag is shown only in this tab and may be included in feedback you choose to copy.</p>
+  <p>The check runs entirely in your browser. The only thing it ever sends is your email address and a page tag, and only if you ask for tips. It sets no cookies and uses no analytics. No persistent session log, telemetry or tracking. An optional source tag is shown only in this tab and may be included in feedback you choose to copy or sent with an email you leave.</p>
 </dialog>
 
 

@@ -269,6 +269,17 @@
     copyText(t).then(function () { document.getElementById("fbOut").textContent = "Feedback copied. Nothing was sent; share it only if you choose to."; }, function () { document.getElementById("fbOut").textContent = "Copy didn't work in this browser."; });
   });
 
+  /* ---------------- email (only what the person types) ---------------- */
+  document.getElementById("leadForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var btn = document.getElementById("leadBtn"), msg = document.getElementById("leadMsg");
+    btn.disabled = true;
+    fetch("https://repid-engine-production.up.railway.app/api/v1/subscribe", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email: document.getElementById("leadEmail").value.trim(), source: "aideaguy", ref_code: "my-computer" + (state.hook ? ":" + state.hook : "") }) })
+      .then(function (r) { if (!r.ok && r.status !== 409) throw 0; msg.textContent = "Thanks. You're on the list."; })
+      .catch(function () { btn.disabled = false; msg.textContent = "That didn't go through. Check your connection and try again."; });
+  });
+
   /* ---------------- PAI ---------------- */
   document.getElementById("paiBtn").addEventListener("click", function () {
     var m = document.getElementById("paiMore"); m.hidden = !m.hidden;
