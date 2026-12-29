@@ -45,12 +45,12 @@ function decision({goal,comfort,priority,cloud,budget,diy,devices}){
  const phoneOnly=actual.length&&actual.every(d=>d.deviceType==='phone');
  const first=GOALS[goal].first,limit=GOALS[goal].limit;
  const computers=actual.filter(d=>d.deviceType!=='phone');
- const allUnsupported=!phoneOnly&&computers.length>0&&computers.every(d=>d.supported==='no');
+ const securityFirst=computers.some(d=>d.supported==='no')&&!computers.some(d=>d.source!=='browser-estimate'&&d.supported==='yes');
  const candidates=[];
  const add=(id,title,cost,effort,privacy,why,next,link,score)=>candidates.push({id,title,cost,effort,privacy,why,next,link,score});
- if(allUnsupported){
+ if(securityFirst){
    add('security','First, check whether it can still get security updates','$0 in many cases','Low','Local',
-     'You told us this computer no longer gets security updates, so we do not suggest installing a model on it yet.',
+     'At least one computer no longer gets security updates, and no other computer is confirmed to receive them. We do not suggest installing a model until security support is confirmed.',
      'On a Mac or other system, check for system updates first. On Windows 10 (version 22H2), look for “Enroll now” under Settings → Update & Security → Windows Update. Extended Security Updates run to October 12, 2027, at no extra cost if you sync your PC settings. Once enrolled, change your answer to “Yes” and run this check again. Otherwise keep private files off it.',
      'https://www.microsoft.com/en-us/windows/extended-security-updates',120);
  } else if(best){
@@ -64,7 +64,7 @@ function decision({goal,comfort,priority,cloud,budget,diy,devices}){
    add('check',phoneOnly?'Start with your phone, without buying a PC':'Find your best $0 starting point','$0','Low','Local','You do not need to know your specs yet. A small local model may be possible; a weak or unsupported device may instead support simpler tasks. '+limit,
        phoneOnly?'For offline AI, check whether your exact phone and OS support a reputable local app before installing. Desktop-model fit rules do not apply to phones. Use the practice task below or an eligible cloud route only if you allowed cloud.':'On Windows open Settings → System → About and Storage; on a Mac use About This Mac and Storage. If a supported computer has at least 8 GiB RAM and 12 GiB free, consider a small 2B model trial after checking runtime compatibility. Otherwise skip installation and use the practice task below.',null,99);
  }
- if(cloud!=='none'&&!allUnsupported){
+ if(cloud!=='none'&&!securityFirst){
    add('api',budget==='zero'?'Try an eligible free cloud option':cloud==='paygo'?'Try usage-based cloud AI':'Try a hosted AI service',budget==='zero'?'$0 only within eligible free allowance; never enable paid billing':cloud==='paygo'?'Usage-based; verify quotas and billing':'Free tiers or subscriptions; terms vary','Low','Provider processes the prompts',
        'Works without buying a GPU. A normal virtual machine can run lightweight CPU tasks; hosted inference provides GPU/model access. '+limit,
        budget==='zero'?'Use an eligible free allowance without payment or billing upgrades; otherwise skip. Do not send private material.':'Try the same synthetic task on an eligible free tier or capped pay-as-you-go account; do not send private material. Confirm current pricing and retention.',SOURCES.cloud,priority==='easy'||priority==='speed'?110:85);
@@ -77,7 +77,7 @@ function decision({goal,comfort,priority,cloud,budget,diy,devices}){
    add('upgrade','Check one targeted upgrade','Part price unknown until model is identified',diy==='no'?'Ask a technician':'Medium','Local','RAM or disk might be limiting a small-model trial. More disk capacity alone does not increase GPU memory or model speed.',
        'Check motherboard/laptop model, RAM generation and slots, SSD interface, availability, installed OS and power; only then fetch exact compatible offers.',null,priority==='cheap'||priority==='private'?95:60);
  }
- if(computers.filter(d=>d.source!=='browser-estimate').length>1&&comfort!=='simple'){
+ if(!securityFirst&&computers.filter(d=>d.source!=='browser-estimate').length>1&&comfort!=='simple'){
    add('workers','Give each old machine a specialist job','$0 new equipment if suitable; energy varies','Medium–high','Local if all nodes trusted',
        'Use verified, supported machines for separate jobs such as retrieval, tests, transcription or receipts. Do not add RAM across machines as if it were one computer.',
        'Benchmark a single machine first, then parallel independent jobs. Only test model sharding over a private network if needed.',SOURCES.localai,priority==='cheap'||priority==='private'?88:65);
@@ -99,7 +99,7 @@ function decision({goal,comfort,priority,cloud,budget,diy,devices}){
  add('practice','Try a useful task before buying anything','$0 new hardware','Low','Local: use synthetic or non-sensitive material',
      'Test the work itself first. Start manually or use an already-working, authorized local tool; no model installation or cloud service required. '+limit,
      first+' Write down whether the result is correct and how long it takes.',null,best?73:86);
- if(best||pending.length){
+ if(!securityFirst&&(best||pending.length)){
    add('tune','Get more from the device you already own','$0 new hardware; electricity','Low–medium','Local',
      'Use shorter inputs, close unused apps, choose a smaller compatible model and compare results against the same task. This is a test plan, not a speed claim.', 'After OS, storage and runtime checks pass, compare a short task in two configurations. Keep the one with better verified accuracy and acceptable latency.',null,78);
  }else{

@@ -98,3 +98,31 @@ test('formProfiles keeps an unknown or unselected main device marked unsupported
  assert.ok(!ids(decision({...input,devices:rows})).includes('workers'));
  state.scan=null; assert.equal(formProfiles().length,0);
 });
+
+test('mixed unsupported and unconfirmed computers prioritize security without hiding a separately supported computer',()=>{
+ const app=fs.readFileSync('assets/app.js','utf8');
+ const start=app.indexOf('function formProfiles(){'),end=app.indexOf('\n  function decide()',start);
+ assert.ok(start>=0&&end>start);
+ const fields={ramSel:'',diskSel:'',vramSel:'',updatesSel:'no',scanUpdates:'unknown'};
+ const state={devices:[{type:'unknown'}],model:'',scan:{...device,source:'local-scan'}};
+ const context=vm.createContext({state,devInfo:type=>({kind:type==='phone'?'phone':'unknown',name:type||"I don't know"}),document:{getElementById:id=>({value:fields[id]})},readNumber:id=>fields[id]===''?null:Number(fields[id])});
+ const formProfiles=vm.runInContext(app.slice(start,end)+'\nformProfiles',context);
+ function expectSecurity(rows){
+   const d=decision({...input,comfort:'builder',budget:'flex',cloud:'open',devices:rows});
+   assert.equal(d.options[0].id,'security');
+   assert.ok(!ids(d).some(x=>['local','conditional','api','rent','tune','workers'].includes(x)));
+   assert.match(d.options[0].why,/no other computer|none .* confirmed/i);
+ }
+ for(const type of ['unknown',null,'laptop_basic']){
+   state.devices=[{type}]; fields.updatesSel='no'; fields.scanUpdates='unknown';
+   expectSecurity(formProfiles());
+ }
+ fields.scanUpdates='yes';
+ assert.equal(decision({...input,devices:formProfiles()}).options[0].id,'local');
+ fields.updatesSel='unknown'; fields.scanUpdates='unknown'; state.devices=[{type:'unknown'}];
+ assert.equal(decision({...input,devices:formProfiles()}).options[0].id,'conditional');
+ fields.scanUpdates='no'; state.devices=[{type:'laptop_basic'}];
+ expectSecurity(formProfiles());
+ expectSecurity([{...device,supported:'no'},{...device,deviceType:'phone',supported:'yes'}]);
+ expectSecurity([{...device,supported:'no'}]);
+});
