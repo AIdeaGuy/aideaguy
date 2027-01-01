@@ -48,6 +48,7 @@ li{margin-top:6px}
 #notify input[type=email]{display:block;width:100%;min-height:48px;margin-top:6px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);font:inherit;color:inherit}
 #notify fieldset{border:0;padding:0;margin:14px 0 0}
 #notify legend{font-weight:500;padding:0}
+#notify .nights{display:grid;grid-template-columns:1fr 1fr;column-gap:12px}
 #notify .pick{display:flex;align-items:center;gap:10px;min-height:44px;font-weight:400}
 #notify .pick input{width:20px;height:20px;margin:0}
 #notify button{margin-top:14px}
@@ -61,19 +62,22 @@ li{margin-top:6px}
   <div class="price" id="buy">
     <p style="margin:0"><strong>$649</strong> for two seats: one for you, one to give. That is $149 less than two single seats.</p>
     <p class="mut small">One seat is $399. <span id="start">The class starts in January 2027.</span> The first class is kept small, gift recipients included.</p>
+    <p id="closed" hidden>Checkout is not open yet. Nothing is charged on this page.</p>
     <p><a class="btn" id="checkout" aria-disabled="true" role="link">Checkout opens soon</a></p>
     <p><a class="btn alt" id="checkout1" hidden>Buy one seat for $399</a></p>
     <form id="notify" hidden novalidate>
-      <label for="n-email">Tell me when checkout opens</label>
+      <label for="n-email">Your email</label>
       <input id="n-email" type="email" autocomplete="email" placeholder="you@example.com" required>
       <fieldset>
         <legend>Which night suits you best?</legend>
+        <div class="nights">
         <label class="pick"><input type="radio" name="night" value="mon"> Monday</label>
         <label class="pick"><input type="radio" name="night" value="thu"> Thursday</label>
         <label class="pick"><input type="radio" name="night" value="fri"> Friday</label>
         <label class="pick"><input type="radio" name="night" value="any" checked> Any of them</label>
+        </div>
       </fieldset>
-      <button class="btn alt" type="submit" id="n-go">Email me when it opens</button>
+      <button class="btn alt" type="submit" id="n-go">Email me when checkout opens</button>
       <p class="mut small" id="n-msg" aria-live="polite">Only your email and the night you picked are sent. We email you when checkout opens, and you can unsubscribe.</p>
     </form>
     <p class="mut small">You get a <a href="/certificate">gift invitation to print</a> straight away, with your own note and no price on it. Tell us your guest's name and email any time before the class starts.</p>
@@ -137,6 +141,8 @@ fetch("links.json",{cache:"no-store"}).then(function(r){return r.ok?r.json():nul
 function notifyBox(url){
   var f=document.getElementById("notify"),inp=document.getElementById("n-email"),go=document.getElementById("n-go"),msg=document.getElementById("n-msg");
   f.hidden=false;
+  /* Checkout is off, so the email box is the one real action: say so plainly and let its button lead. */
+  var off=document.getElementById("checkout");off.hidden=true;document.getElementById("closed").hidden=false;go.className="btn";
   f.addEventListener("submit",function(e){e.preventDefault();
     if(!inp.value.trim()||!inp.validity.valid){msg.textContent="Enter an email like you@example.com.";inp.focus();return}
     var night=(f.querySelector("input[name=night]:checked")||{}).value||"any";
@@ -146,7 +152,7 @@ function notifyBox(url){
         while(f.firstChild)f.removeChild(f.firstChild);var p=document.createElement("p");p.id="n-done";p.textContent="Thanks. We will email you when checkout opens.";f.appendChild(p);
         var q=document.createElement("p");q.className="small";q.appendChild(document.createTextNode("Want to help build it? Ideas and pull requests are welcome at "));
         var a=document.createElement("a");a.href="https://github.com/DealAppSeo/trust-commons";a.target="_blank";a.rel="noopener";a.textContent="trust-commons on GitHub";q.appendChild(a);q.appendChild(document.createTextNode("."));f.appendChild(q)})
-      .catch(function(){go.disabled=false;go.textContent="Email me when it opens";msg.textContent="That didn't go through. Nothing was saved. Check your connection and try again."})});
+      .catch(function(){go.disabled=false;go.textContent="Email me when checkout opens";msg.textContent="We could not confirm your sign-up. Check your connection and try again."})});
 }
 </script>
 </body></html>

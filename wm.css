@@ -10,5 +10,7 @@
 .wm.still .dea,.wm.still .guy,.wm.still .dev{opacity:1}
 @keyframes wmA{0%{color:var(--accent);opacity:1}18%,78%{color:var(--mut);opacity:.35}100%{color:var(--accent);opacity:1}}
 @keyframes wmIn{from{opacity:0;transform:translateY(.25em)}to{opacity:1;transform:none}}
+/* The small header mark shows the whole name from the first paint; only the A fades. The big one still builds up. */
+.wm:not(.big) .dea,.wm:not(.big) .guy,.wm:not(.big) .dev{opacity:1;animation:none}
 .wm.big{font-size:clamp(2.4rem,12vw,4.2rem);margin-bottom:.25em}
 @media (prefers-reduced-motion:reduce){.wm .dea,.wm .guy,.wm .dev{opacity:1;animation:none!important}.wm .a{animation:none!important}}
