@@ -5,7 +5,7 @@ const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.crea
 const OR = "https://openrouter.ai", KEY = "vvm-openrouter", HOLD = "vvm-make", LAST = "vvm-last";
 const box = (s, k, v) => { try { return v === undefined ? s.getItem(k) : v === null ? s.removeItem(k) : (s.setItem(k, v), true); } catch (e) { return null; } };
 const clock = s => Math.floor(s / 60) + ":" + String(Math.floor(s % 60)).padStart(2, "0");
-let job = { mode: "video", style: "clock", source: "me", type: "howto", secs: 45, story: "", who: "", cta: "", words: "", pace: null, sheet: "", unread: false, useBook: true };
+let job = { mode: "video", style: "clock", source: "me", type: "howto", secs: 45, story: "", who: "", cta: "", words: "", pace: null, sheet: "", unread: false, link: null, useBook: true };
 let book = {}, pair = {}, sent = null, plan = null, running = null, studying = 0, claude = null;
 
 /* ---------- 1. study the video, on this device ---------- */
@@ -13,6 +13,7 @@ const wait = (v, ev, ms) => new Promise((ok, no) => { const t = setTimeout(() =>
 async function study(file) {
   const mine = ++studying, say = t => { if (mine === studying) $("m-say").textContent = t; };
   if (!file) return;
+  unlink();
   if (!/^video\//.test(file.type) && !/\.(mp4|mov|webm|m4v)$/i.test(file.name)) return say("That isn't a video. Try an MP4, MOV or WebM file.");
   say("Opening the video"); $("m-stills").replaceChildren(); $("m-pace").textContent = ""; job.pace = null; job.sheet = ""; job.cuts = []; job.unread = false; $("m-video").classList.remove("got"); model(); ready();
   const v = el("video", { muted: true, playsInline: true, preload: "auto" }), url = URL.createObjectURL(file);
@@ -55,7 +56,7 @@ function stills() {
   /* The sheet is a 4 by 3 grid with a 30px label strip above each still. */
   const cw = job.shape >= 1 ? 380 : 270, ch = Math.round(cw / (job.shape || .5625));
   $("m-stills").replaceChildren(...Array.from({ length: 12 }, (_, i) => { const f = el("figure", { role: "img", ariaLabel: "Still " + (i + 1) + " of 12" }); f.style.aspectRatio = cw + "/" + (ch + 30); f.style.backgroundImage = "url(" + job.sheet + ")"; f.style.backgroundPosition = i % 4 / 3 * 100 + "% " + Math.floor(i / 4) / 2 * 100 + "%"; return f; }));
-  $("m-video").classList.add("got"); model();
+  $("m-video").classList.add("got"); tidy(); model();
 }
 function pace(p) {
   $("m-pace").textContent = p.secs + " seconds, about " + p.shots + (p.shots === 1 ? " shot" : " shots, a new one every " + p.each + " seconds") + ". " + (p.early ? p.early + (p.early === 1 ? " cut" : " cuts") + " in the first 3 seconds." : "No cut in the first 3 seconds.");
@@ -64,7 +65,7 @@ function pace(p) {
 function strip(box, parts) { box.replaceChildren(...parts.map(([n, size, t]) => { const i = el("i", { title: t, textContent: n }); i.style.flex = size + " 1 0"; return i; })); }
 function model() {
   if (job.mode === "style") { const s = STYLES.find(x => x.id === job.style); strip($("m-model"), s.beats.map(b => ["", 1, b])); $("m-pace").textContent = s.beats.map(b => /[?!.]$/.test(b) ? b : b + ".").join(" "); return; }
-  const p = job.pace; if (!p) { $("m-model").replaceChildren(); $("m-pace").textContent = "Every cut in the video you drop in shows up here."; return; }
+  const p = job.pace; if (!p) { $("m-model").replaceChildren(); $("m-pace").textContent = ""; return; }
   const at = [0, ...(job.cuts || []), p.secs]; strip($("m-model"), at.slice(1).map((t, i) => ["", Math.max(.2, t - at[i]), clock(at[i]) + " to " + clock(t)])); pace(p);
 }
 const drop = $("m-drop"), file = $("m-file");
@@ -74,10 +75,44 @@ for (const ev of ["dragleave", "drop"]) drop.addEventListener(ev, e => { e.preve
 drop.addEventListener("drop", e => study(e.dataTransfer.files[0]));
 for (const ev of ["dragover", "drop"]) addEventListener(ev, e => e.preventDefault());
 
+/* ---------- a pasted link: shown with the site's own player, never downloaded ---------- */
+const DO = {
+  YouTube: ["Copy the prompt below and paste it into Gemini, which can read YouTube links.", "Using another AI? On YouTube, open the description, tap Show transcript, and paste the words in the box below."],
+  TikTok: ["In TikTok, tap Share, then Save video.", "Add the saved video here to study every cut.", "No Save button? The creator turned it off. Type or paste what's said in the box below."],
+  Instagram: ["In Instagram, tap Share, then Download.", "Add the saved video here to study every cut.", "No Download button? The creator turned it off. Type or paste what's said in the box below."]
+};
+function addLink(l) {
+  studying++; Object.assign(job, { link: l, pace: null, sheet: "", cuts: [], unread: false }); $("m-url").value = ""; $("m-stills").replaceChildren(); $("m-video").classList.remove("got"); $("m-say").textContent = l.site + " link added"; if (job.mode !== "video") mode("video"); linked(); model(); hold(); ready();
+}
+function unlink() { job.link = null; linked(); }
+function linked() {
+  const l = job.link; $("m-link").hidden = !l; $("m-video").classList.toggle("haslink", !!l); $("m-player").replaceChildren(); tidy(); if (!l) return;
+  const src = l.id && (l.site === "YouTube" ? "https://www.youtube-nocookie.com/embed/" + l.id : l.site === "TikTok" ? "https://www.tiktok.com/player/v1/" + l.id : "");
+  $("m-player").append(src ? el("iframe", { src, title: l.site + " video", allow: "encrypted-media; picture-in-picture; fullscreen", referrerPolicy: "strict-origin-when-cross-origin" }) : el("a", { href: l.url, target: "_blank", rel: "noopener", textContent: "Open it on " + l.site }));
+  $("m-player").className = l.site === "TikTok" && src ? "tall" : ""; $("m-saved").hidden = l.site === "YouTube";
+  $("m-linkh").textContent = l.site === "YouTube" ? "Got it. Two ways to use it" : "Save it first to study every cut"; $("m-linkdo").replaceChildren(...DO[l.site].map(t => el("li", { textContent: t })));
+}
+$("m-unlink").onclick = () => { unlink(); $("m-say").textContent = ""; model(); hold(); ready(); $("m-url").focus(); };
+$("m-url").oninput = e => { const t = e.target.value.trim(), l = videoLink(t); if (l) addLink(l); else $("m-say").textContent = t.length > 12 && /[./]/.test(t) ? "That doesn't look like a link to one TikTok, YouTube or Instagram video." : ""; };
+/* Paste a video file or a link anywhere on the tab. */
+addEventListener("paste", e => {
+  if ($("v-make").hidden || e.target.closest?.("input,textarea")) return;
+  const f = [...(e.clipboardData?.files || [])].find(x => /^video\//.test(x.type)), l = videoLink(e.clipboardData?.getData("text"));
+  if (f) { mode("video"); study(f); } else if (l) addLink(l);
+});
+$("m-onlywords").onclick = () => { job.only = true; tidy(); $("m-words").focus(); };
+/* Show a control once it has something to do. */
+function tidy() {
+  const v = job.mode === "video", has = job.pace || job.link;
+  $("m-said").hidden = !v || !(has || job.only || job.words); $("m-skip").hidden = !!has || !!job.only || !!job.words; $("m-tl").hidden = v && !job.pace && !(plan && !plan.sample);
+  $("m-model").parentElement.hidden = v && !job.pace;
+  const src = SOURCES[job.source]; $("m-vsum").textContent = TYPES[job.type] + ", " + job.secs + " seconds. " + src + ".";
+}
+
 /* ---------- choices ---------- */
-function mode(m) { job.mode = m; for (const b of $("m-mode").children) b.setAttribute("aria-pressed", String(b.dataset.m === m)); $("m-video").hidden = m !== "video"; $("m-style").hidden = m !== "style"; $("m-said").hidden = m !== "video"; model(); hold(); ready(); }
+function mode(m) { job.mode = m; for (const b of $("m-mode").children) b.setAttribute("aria-pressed", String(b.dataset.m === m)); $("m-video").hidden = m !== "video"; $("m-style").hidden = m !== "style"; tidy(); model(); hold(); ready(); }
 for (const b of $("m-mode").children) b.onclick = () => mode(b.dataset.m);
-$("m-style").replaceChildren(...STYLES.map(s => { const b = el("button", { type: "button" }, el("b", { textContent: s.n }), el("span", { textContent: s.d })); b.dataset.s = s.id; b.onclick = () => { job.style = s.id; job.type = s.type; pick(); model(); hold(); ready(); }; return b; }));
+$("m-style").replaceChildren(...STYLES.map(s => { const b = el("button", { type: "button" }, el("b", { textContent: s.n }), el("span", { textContent: s.d })); b.dataset.s = s.id; b.onclick = () => { job.style = s.id; job.type = s.type; pick(); tidy(); model(); hold(); ready(); }; return b; }));
 function pick() { for (const b of $("m-style").children) b.setAttribute("aria-pressed", String(b.dataset.s === job.style)); $("m-type").value = job.type; }
 for (const k in TYPES) $("m-type").append(new Option(TYPES[k], k));
 for (const k in SOURCES) $("m-source").append(new Option(SOURCES[k], k));
@@ -85,8 +120,10 @@ $("m-ideas").replaceChildren(...IDEAS.map(i => { const b = el("button", { type: 
   if (job.story.trim() && !IDEAS.some(x => x.story === job.story)) { $("m-need").textContent = "Your own story is already in the box. Clear it first to use an idea."; $("m-idea-h").textContent = "Your own story is already there. Clear the box to use one of these."; return; }
   job.story = i.story; job.type = i.type; $("m-story").value = i.story; pick(); hold(); ready(); $("m-idea-h").textContent = "Now fill in the [brackets] with what really happened."; $("m-story").focus(); }; return b; }));
 const FIELDS = { story: "m-story", type: "m-type", source: "m-source", secs: "m-secs", who: "m-who", cta: "m-cta", words: "m-words" };
-for (const k in FIELDS) $(FIELDS[k]).addEventListener("input", e => { job[k] = k === "secs" ? Math.min(180, Math.max(8, +e.target.value || 45)) : e.target.value; hold(); ready(); });
-function paint() { for (const k in FIELDS) $(FIELDS[k]).value = job[k]; pick(); mode(job.mode); if (job.pace) { stills(); $("m-say").textContent = "Your video is still here."; } }
+for (const k in FIELDS) $(FIELDS[k]).addEventListener("input", e => { job[k] = k === "secs" ? Math.min(180, Math.max(8, +e.target.value || 45)) : e.target.value;
+  if (k === "story" && videoLink(job.story)) { addLink(videoLink(job.story)); job.story = e.target.value = ""; $("m-need").textContent = "Link added. Now say what your own video is about"; tidy(); return; }
+  if (k !== "words") tidy(); hold(); ready(); });
+function paint() { for (const k in FIELDS) $(FIELDS[k]).value = job[k]; pick(); mode(job.mode); linked(); if (job.pace) { stills(); $("m-say").textContent = "Your video is still here."; } }
 /* The OpenRouter sign-in leaves this page, so the stills and answers wait in this tab. */
 let t0 = 0; function hold() { clearTimeout(t0); t0 = setTimeout(keep, 300); }
 function keep() { box(sessionStorage, HOLD, JSON.stringify(job)); }
@@ -101,7 +138,7 @@ function ready() { const m = missing(), d = [job.story.trim().length >= 15 && !I
 const stop = () => { const m = missing(); if (!m) return false; $("m-need").textContent = m[0]; const f = $(m[1]); f.scrollIntoView({ block: "center" }); f.focus({ preventScroll: true }); return true; };
 const noted = () => job.useBook && bookLines(book).length > 0;
 const full = () => ({ ...job, typeName: TYPES[job.type], book: noted() ? book : null, who: job.who.trim() || (noted() ? book.who : "") || "" });
-const how = copying => job.mode === "style" ? "style" : job.pace ? copying ? "video" : "sheet" : copying && job.unread ? "video" : "idea";
+const how = copying => job.mode === "style" ? "style" : job.pace ? copying ? "video" : "sheet" : job.link && copying ? "link" : copying && job.unread ? "video" : "idea";
 const mark = () => ({ book: noted(), for: JSON.stringify([job.story.trim(), job.mode, job.style, job.type, job.cta.trim(), job.secs]) });
 
 /* ---------- 2. the visitor's own AI ---------- */
@@ -126,10 +163,10 @@ async function comeBack() {
 }
 function link() {
   const on = !!box(localStorage, KEY);
-  $("m-connect").textContent = on ? "Disconnect" : "Connect OpenRouter, free"; $("m-go").hidden = !on && !claude;
-  $("m-connect").className = on || claude ? "sm" : "go";
-  $("s-ai").className = "ai" + (on || claude ? " on" : ""); $("s-ai").lastElementChild.textContent = claude ? "Using your Claude" : on ? "OpenRouter connected" : "AI not connected";
-  $("m-ai").textContent = claude ? "Preview: using your own Claude plan." : on ? "Connected to your OpenRouter account. Only free models are used." : "A free OpenRouter account gives you 50 free requests a day.";
+  $("m-connect").textContent = on ? "Disconnect OpenRouter" : "Skip the copying: connect OpenRouter, free"; $("m-go").hidden = !on && !claude;
+  $("m-copy").className = on || claude ? "" : "go"; $("m-connect").hidden = !!claude;
+  $("s-ai").className = "ai" + (on || claude ? " on" : ""); $("s-ai").lastElementChild.textContent = claude ? "Using your Claude" : on ? "OpenRouter connected" : "Works with any AI";
+  $("m-ai").textContent = claude ? "Preview: using your own Claude plan." : on ? "Connected to your OpenRouter account. Only free models are used." : "OpenRouter is one account for many AIs. A free one gives you 50 free requests a day.";
 }
 $("m-connect").onclick = () => { if (box(localStorage, KEY)) { box(localStorage, KEY, null); link(); $("m-ai").textContent = "Disconnected here. To cancel the key for good, delete it in your OpenRouter settings."; } else connect(); };
 const WHY = { 401: "Your OpenRouter connection has expired. Disconnect, then connect again.", 402: "OpenRouter says this account needs credit. Free models shouldn't, so try again or use the copy button.", 404: "No free model would take this. In OpenRouter, open Settings, then Privacy, and allow free models. They may train on what you send.", 413: "That was too big to send. Try a shorter video.", 429: "The free models are busy or you've used today's free requests. Wait a minute, or use the copy button." };
@@ -147,7 +184,7 @@ async function viaClaude(text, image, signal) {
   const r = await claude(text, { signal, images }); return { text: r.text, by: "Claude" };
 }
 const blob = u => { const s = atob(u.split(",")[1]), a = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) a[i] = s.charCodeAt(i); return new Blob([a], { type: "image/jpeg" }); };
-$("m-go").onclick = () => { if (running) return running.abort(); if (!stop()) { const h = how(); run(prompt(full(), h), h === "sheet" ? job.sheet : "", mark()); } };
+$("m-go").onclick = () => { if (running) return running.abort(); if (!stop()) { if (job.mode === "video" && job.link && !job.words.trim()) { $("m-need").textContent = job.link.site === "YouTube" ? "Your connected AI can't open links. Paste the transcript, or copy the prompt into Gemini" : "Your connected AI can't open links. Add the saved video or paste what's said"; $("m-words").focus(); return; } const h = how(); run(prompt(full(), h), h === "sheet" ? job.sheet : "", mark()); } };
 async function run(text, sheet, tag) {
   if (running) return;
   sent = tag; $("m-need").scrollIntoView({ block: "nearest" });
@@ -161,36 +198,43 @@ async function run(text, sheet, tag) {
 }
 const say = (b, t) => { const was = b.dataset.t ||= b.textContent; b.textContent = t; setTimeout(() => { b.textContent = was; }, 1800); };
 $("m-copy").onclick = e => {
-  if (stop()) return; const h = how(true); copyOut(prompt(full(), h), h === "video", mark());
+  if (stop()) return; const h = how(true); copyOut(prompt(full(), h), h, mark());
 };
-function copyOut(t, video, tag) {
-  const b = $("m-copy"); sent = tag;
-  navigator.clipboard.writeText(t).then(() => { say(b, "Copied"); $("m-paste").open = true; $("m-paste").scrollIntoView({ block: "center" }); $("m-need").textContent = video ? "Paste it into your AI and attach the same video. Gemini can watch video. If yours can't, attach screenshots." : "Paste it into your AI, then bring the answer back here."; })
+function copyOut(t, h, tag) {
+  const b = $("m-copy"); sent = tag; b.className = ""; $("m-next").hidden = false; $("m-also").textContent = h === "video" ? " and attach the same video. Gemini can watch video. If yours can't, attach screenshots" : h === "link" && !job.words ? job.link.site === "YouTube" ? ". Gemini can read YouTube links" : ". If it can't open the link, give it the saved video" : "";
+  navigator.clipboard.writeText(t).then(() => { say(b, "Copied"); $("m-need").textContent = "Copied. Two quick steps left"; $("m-next").scrollIntoView({ block: "center" }); })
     .catch(() => { $("m-paste").open = true; $("m-back").value = t; $("m-need").textContent = "Copying was blocked. The prompt is in the box below to copy by hand."; });
 }
-$("m-use").onclick = () => { try { show(parse($("m-back").value), "your AI", false, sent || mark()); $("m-need").textContent = "Done. It's below."; $("m-back").value = ""; } catch (e) { $("m-need").textContent = e.message + " Copy the whole answer, brackets included."; } };
+$("m-pasteit").onclick = async () => {
+  let t = ""; try { t = await navigator.clipboard.readText(); } catch (e) { $("m-paste").open = true; $("m-back").focus(); $("m-need").textContent = "Your browser won't let a button paste. Paste it in the box, then tap Use this answer"; return; }
+  if (/^(You are a short-form video writer|Fix this short video plan)/.test(t.trim())) { $("m-need").textContent = "That's still the prompt. Copy your AI's answer first"; return; }
+  $("m-back").value = t; $("m-use").onclick();
+};
+$("m-use").onclick = () => { try { show(parse($("m-back").value), "your AI", false, sent || mark()); $("m-next").hidden = true; $("m-paste").open = false; $("m-need").textContent = "Done. It's below."; $("m-back").value = ""; } catch (e) { $("m-paste").open = true; $("m-need").textContent = e.message + " Copy the whole answer, brackets included."; } };
 
 /* ---------- 3. the result ---------- */
 const script = spoken;
 function sheetText(p) { return [p.title, "", "SCRIPT", script(p), "", "SHOTS", ...p.shots.map(s => clock(s.from) + " to " + clock(s.to) + "  SHOW: " + s.show + (s.text ? "  ON SCREEN: " + s.text : "") + (s.say ? "  SAY: " + s.say : "")), "", "OPENINGS TO TEST", ...p.openings.map((o, i) => i + 1 + ". " + o), "", "CHECK BEFORE FILMING", ...(p.check.length ? p.check : ["Nothing listed. Check every fact yourself."])].join("\n"); }
 const gaps = t => el("span", {}, ...String(t).split(/(\[[^\]]+\])/).map(x => /^\[/.test(x) ? el("mark", { textContent: x }) : x));
 function show(p, by, quiet, tag) {
-  plan = p; if (tag) { if (pair.for !== tag.for) pair = { for: tag.for }; pair[tag.book ? "own" : "bare"] = p; pair.last = tag.book ? "own" : "bare"; }
-  box(localStorage, LAST, JSON.stringify({ p, by, pair }));
-  $("m-out").hidden = false; $("m-title").textContent = p.title || "Your version"; $("m-by").textContent = "Written by " + by + ". Check it before you film.";
+  plan = p; const demo = !!p.sample;
+  $("m-top").textContent = demo ? "An example, for a weekend car detailer" : "Your video is ready"; for (const id of ["m-plan", "m-script", "m-all", "m-diff"]) $(id).hidden = demo; $("m-mine").hidden = !demo;
+  if (tag) { if (pair.for !== tag.for) pair = { for: tag.for }; pair[tag.book ? "own" : "bare"] = p; pair.last = tag.book ? "own" : "bare"; }
+  if (!demo) box(localStorage, LAST, JSON.stringify({ p, by, pair })); tidy();
+  $("m-out").hidden = false; $("m-title").textContent = p.title || "Your version"; $("m-by").textContent = demo ? "Claude wrote this one. Yours will use your own story." : "Written by " + by + ". Check it before you film.";
   const end = Math.max(...p.shots.map(s => s.to), 1);
-  $("m-line").replaceChildren(...p.shots.map(s => { const i = el("i", { title: clock(s.from) + " " + s.show }); i.style.flex = Math.max(.5, s.to - s.from) + " 1 0"; return i; }));
+  if (!demo) $("m-line").replaceChildren(...p.shots.map(s => { const i = el("i", { title: clock(s.from) + " " + s.show }); i.style.flex = Math.max(.5, s.to - s.from) + " 1 0"; return i; }));
   $("m-len").textContent = p.shots.length + " shots in " + Math.round(end) + " seconds";
   const all = p.openings.includes(p.hook1) ? p.openings : [p.hook1, ...p.openings], top = all.slice(0, 3);
   if (!top.includes(p.hook1)) top[2] = p.hook1;
-  $("m-open").replaceChildren(...top.map((o, i) => { const kind = p.kinds?.[p.openings.indexOf(o)], r = el("input", { type: "radio", name: "m-o", checked: o === p.hook1 }); r.onchange = () => { const q = { ...reopen(p, o), done: false, openings: all, kinds: all.map(x => p.kinds?.[p.openings.indexOf(x)] || "") }; if (pair.last) pair[pair.last] = q; show(q, by, true); $("m-open").querySelector("input:checked")?.focus({ preventScroll: true }); }; return el("label", {}, r, el("span", {}, kind ? el("small", { textContent: kind }) : null, gaps(o))); }));
+  $("m-open").replaceChildren(...top.map((o, i) => { const kind = p.kinds?.[p.openings.indexOf(o)], r = el("input", { type: "radio", name: "m-o", checked: o === p.hook1 }); r.onchange = () => { const q = { ...reopen(p, o), done: false, openings: all, kinds: all.map(x => p.kinds?.[p.openings.indexOf(x)] || "") }; if (pair.last && !demo) pair[pair.last] = q; show(q, by, true); $("m-open").querySelector("input:checked")?.focus({ preventScroll: true }); }; return el("label", {}, r, el("span", {}, kind ? el("small", { textContent: kind }) : null, gaps(o))); }));
   $("m-more").textContent = all.length > 3 ? (all.length - 3) + " more to test go into Publish when you save the plan." : ""; 
   $("m-shots").replaceChildren(...p.shots.map(s => el("li", {}, el("b", { textContent: clock(s.from) + "–" + clock(s.to) }), el("div", {}, s.say ? el("p", { className: "say" }, gaps(s.say)) : null, el("p", { className: "mute" }, el("b", { textContent: "Show " }), gaps(s.show)), s.text ? el("p", { className: "mute" }, el("b", { textContent: "On screen " }), gaps(s.text)) : null))));
   const list = (id, l) => { $(id).replaceChildren(...l.map(x => el("li", {}, gaps(x)))); $(id).parentElement.hidden = !l.length; };
   list("m-why", p.why); list("m-check", p.check);
-  const R = review(p, full(), WORN), bad = R.filter(x => x.ai);
+  const R = review(p, demo ? { story: "", secs: 30 } : full(), WORN), bad = R.filter(x => x.ai);
   $("m-rev").replaceChildren(...[...R].sort((x, y) => x.ok - y.ok).map(x => el("li", { className: x.ok ? "ok" : "no" }, el("span", { className: "sr", textContent: x.ok ? "Good: " : "Fix: " }), x.t)));
-  $("m-fix").hidden = !bad.length; $("m-fix").onclick = () => { const t = fixPrompt(p, bad, full()), tag = pair.last ? { for: pair.for, book: pair.last === "own" } : mark(); claude || box(localStorage, KEY) ? run(t, "", tag) : copyOut(t, false, tag); };
+  $("m-fix").hidden = !bad.length; $("m-fix").onclick = () => { const t = fixPrompt(p, bad, full()), tag = pair.last ? { for: pair.for, book: pair.last === "own" } : mark(); claude || box(localStorage, KEY) ? run(t, "", tag) : copyOut(t, "", tag); };
   $("m-plan").textContent = p.done ? "Open plan" : "Save and open plan";
   differ(); if (!quiet) $("m-out").scrollIntoView({ block: "start" });
 }
@@ -210,6 +254,12 @@ const fields = p => ({ topic: p.title, type: job.type, secs: Math.min(180, Math.
 $("m-plan").onclick = () => { if (plan.done) { location.hash = "plan"; return; } plan.done = true; $("m-plan").textContent = "Open plan"; window.VVMPlan.open(fields(plan)); window.VVMPlan.save(); };
 $("m-script").onclick = () => navigator.clipboard.writeText(script(plan)).then(() => say($("m-script"), "Copied")).catch(() => say($("m-script"), "Copying was blocked"));
 $("m-all").onclick = () => navigator.clipboard.writeText(sheetText(plan)).then(() => say($("m-all"), "Copied")).catch(() => say($("m-all"), "Copying was blocked"));
+
+/* ---------- help ---------- */
+$("m-ex").onclick = () => show({ ...EXAMPLE, sample: true }, "Claude");
+$("m-mine").onclick = () => { $("m-out").hidden = true; plan = null; try { const l = JSON.parse(box(localStorage, LAST) || "null"); if (l?.p?.shots) show(l.p, l.by, true); } catch (e) {} tidy(); $("v-make").scrollIntoView(); $("m-story").focus({ preventScroll: true }); };
+$("m-how").onclick = () => { $("how").showModal(); $("how-v").play().catch(() => {}); };
+$("how-x").onclick = () => $("how").close(); $("how").onclose = () => $("how-v").pause(); $("how").onclick = e => { if (e.target === $("how")) $("how").close(); };
 
 /* ---------- My Playbook ---------- */
 const db = window.VVMStore; let t1 = 0;

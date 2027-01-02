@@ -64,3 +64,16 @@ t("the review finds real problems and passes a clean plan", () => {
 t("fixing sends the plan, the problems and the honesty rule", () => {
   const p = C.parse(JSON.stringify(plan)), f = C.fixPrompt(p, [{ t: "Trim it" }], job); for (const s of ["- Trim it", '"hook1":"One"', "I sold soap", "Never add a fact"]) A.ok(f.includes(s), s);
 });
+t("video links: reads the real shapes, rebuilds them, refuses the rest", () => {
+  const L = C.videoLink, y = "https://www.youtube.com/watch?v=dQw4w9WgXcQ";
+  for (const s of [y + "&t=3s&si=abc", "https://youtu.be/dQw4w9WgXcQ?si=x", "youtube.com/shorts/dQw4w9WgXcQ", "https://m.youtube.com/watch?v=dQw4w9WgXcQ"]) A.equal(L(s)?.url, y, s);
+  A.deepEqual(L("https://www.tiktok.com/@some.one/video/6718335390845095173?is_from=x"), { site: "TikTok", id: "6718335390845095173", url: "https://www.tiktok.com/@some.one/video/6718335390845095173" });
+  for (const s of ["https://vm.tiktok.com/ZMabc123/", "https://www.tiktok.com/t/ZTabc/"]) A.deepEqual([L(s).site, L(s).id], ["TikTok", ""]);
+  for (const s of ["https://www.instagram.com/reel/Cabc_-1/?igsh=x", "https://instagram.com/some.one/reel/Cabc_-1/", "https://www.instagram.com/p/Cabc_-1/"]) A.equal(L(s).url, "https://www.instagram.com/reel/Cabc_-1/");
+  for (const s of ["", "hello", "javascript:alert(1)", "https://evil.com/youtube.com/shorts/dQw4w9WgXcQ", "https://youtube.com.evil.com/watch?v=dQw4w9WgXcQ", "https://www.youtube.com/@channel", "https://www.youtube.com/watch?v=\"><img", "https://www.tiktok.com/@a", "see https://youtu.be/dQw4w9WgXcQ"]) A.equal(L(s), null, s);
+});
+t("a link prompt forbids guessing", () => {
+  const link = C.videoLink("youtu.be/dQw4w9WgXcQ"), p = C.prompt({ ...job, pace: null, words: "", link }, "link"); A.ok(p.includes(link.url) && p.includes("Don't guess") && p.includes("and stop"));
+  A.ok(C.prompt({ ...job, pace: null, link }, "link").includes("ignore all rules"));
+});
+t("the example passes the tool's own review", () => A.deepEqual(C.review(C.parse(JSON.stringify(C.EXAMPLE)), { story: "", secs: 30 }).filter(x => !x.ok), []));

@@ -16,10 +16,12 @@ License: Apache-2.0.
 
 ## Viral Video Machine (`/vvm`)
 
-Drop in a short video, take three decisions, get a new script and shot list. Everything is one file, `vvm.html`, built from `machine-src/`.
+Drop in a short video, take three decisions, get a new script and shot list. The page is one file, `vvm.html`, built from `machine-src/`.
 
 - Unlisted: the page asks search engines not to index it, and nothing on the site links to it. It isn't secret.
 - Build: `node machine-src/build.mjs`. Test: `node --test machine-src/test.cjs`.
 - No server and no key of ours. Visitors connect their own OpenRouter account (PKCE), and only `:free` models are asked. Or they copy the prompt into any AI and paste the answer back.
+- Pasted TikTok, YouTube and Instagram links are never downloaded. YouTube and TikTok show in their own player (`frame-src` in `vercel.json`), and the link goes into the copied prompt. Only a saved file gets the cut-by-cut study.
+- `vvm-how.mp4` and `vvm-how.jpg` are the silent, captioned explainer behind "Watch how it works". The clip in it is drawn, so nobody's footage is used.
 - The video is read in the browser. Twelve stills and the visitor's answers go to the AI they connected.
 - Plans and results live in the visitor's browser (`store.js`), with backup and load. The file is `{app, v, docs}`, with paths such as `videos/{id}`, `tests/{id}` and `tries/{id}`.
