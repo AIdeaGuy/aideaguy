@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <title>Viral Video Machine</title>
-<meta name="description" content="Tap the parts of videos you love, add what you're into, and get a script and shot list. Free, with the AI you already use.">
-<meta name="robots" content="noindex"><meta property="og:title" content="Viral Video Machine"><meta property="og:description" content="You know a good video when you see it. Now make yours. Free, on your own AI."><meta property="og:type" content="website"><meta property="og:url" content="https://aideaguy.dev/vvm"><meta property="og:image" content="https://aideaguy.dev/machine-card.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<meta name="description" content="Get what to film and how to film it, in minutes. Tap the parts of videos you love, add your topic, and get a script and shot list. Free, with the AI you already use.">
+<meta name="robots" content="noindex"><meta property="og:title" content="Viral Video Machine"><meta property="og:description" content="You have taste. You know a good video when you see it. Now get what to film and how to film it, in minutes. Free."><meta property="og:type" content="website"><meta property="og:url" content="https://aideaguy.dev/vvm"><meta property="og:image" content="https://aideaguy.dev/machine-card.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 <meta name="claude:search" content="Viral Video Machine: tap parts of videos you would stop for (whole video, opening, story, look, sound, ending), see them play in a small phone, add your topic, and get a script and shot list. Also has a planner, a hook bank, opening tests and results. Black sidebar, dark board of animated tiles, orange accents.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap">
@@ -123,7 +123,15 @@ form.add{background:var(--panel);border-radius:12px;padding:18px;margin-top:18px
 .ai{margin-top:auto;display:flex;align-items:center;gap:10px;min-height:44px;padding:0 10px;color:#b1b5bb;text-decoration:none;font-size:14px;line-height:1.25}.ai i{width:9px;height:9px;border-radius:50%;border:2px solid #7c8189;flex:none}.ai.on i{background:#3ccf7a;border-color:#3ccf7a}.ai.on{color:#f1f2f3}
 .body>footer{margin-top:0}
 /* make yours */
-.top h2{font-size:clamp(25px,2.7vw,34px)}.top p{margin-top:5px}
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(20px,3vw,44px);align-items:center}
+.pitch h2{font-size:clamp(29px,3.3vw,44px);letter-spacing:-.015em;line-height:1.06}.pitch .job{font-size:clamp(19px,1.8vw,24px);line-height:1.25;font-weight:500;color:var(--hotink);margin-top:12px;text-wrap:balance}.pitch p{margin-top:10px;max-width:54ch}
+#m-start{margin-top:16px}#m-start>div{display:flex;gap:8px;max-width:540px}#m-start input{flex:1;min-height:50px}#m-start button{flex:none;min-height:50px;padding:8px 20px}
+.quiet{border:0;padding:0;text-decoration:underline;text-underline-offset:3px;font-weight:400}
+.gets{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px}.gets>.sm{margin-top:12px}
+.getsin{display:grid;grid-template-columns:118px minmax(0,1fr);gap:18px;margin-top:12px;align-items:start}
+#h-shots{list-style:none;margin:0;padding:0}#h-shots li{display:grid;grid-template-columns:2.6em minmax(0,1fr);gap:8px;padding:9px 0;border-top:1px solid var(--line)}#h-shots li:first-child{border-top:0;padding-top:0}#h-shots b{font-weight:500;color:var(--hotink);font-variant-numeric:tabular-nums}
+#h-shots p{display:grid;grid-template-columns:34px minmax(0,1fr);gap:6px;line-height:1.3}#h-shots p+p{margin-top:3px;color:var(--mute);font-size:15px}#h-shots span{color:var(--mute);font-size:14px}
+@media(max-width:900px){.hero{grid-template-columns:minmax(0,1fr)}}@media(max-width:480px){#m-start>div{flex-direction:column}#m-start input{flex:none}.getsin{grid-template-columns:84px minmax(0,1fr);gap:12px}#h-shots li{grid-template-columns:minmax(0,1fr);gap:2px}}
 .bench{display:grid;grid-template-columns:minmax(0,1fr) minmax(290px,340px);gap:16px;margin-top:18px;align-items:start}
 .stage{background:#101113;color:#f1f2f3;border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:14px;position:sticky;top:12px;color-scheme:dark;border:1px solid light-dark(#101113,#33363b)}
 .stage label{color:var(--slabmute);font-weight:400}.stage textarea{background:#1d1f23;border-color:#3f4349;color:#f1f2f3}.stage textarea::placeholder{color:#9a9fa7}
@@ -207,7 +215,17 @@ footer.band{border-top:1px solid var(--line);padding-block:22px 40px}footer .row
 <main>
 
 <section id="v-make" class="band view"><div class="in">
-  <div class="top"><h2>You know a good video when you see it. Now make yours.</h2><p class="mute">Tap the parts you'd stop scrolling for. Add what you're into. Your own AI writes the script and the shots.</p><div class="row start"><button type="button" class="sm" id="m-how">Watch how it works</button><button type="button" class="sm" id="m-ex">See a finished one</button></div></div>
+  <div class="hero">
+    <div class="pitch"><h2>You have taste. You know a good video when you see it.</h2>
+      <p class="job">Now get what to film and how to film it, in minutes.</p>
+      <p>Skip the blank page and the hours of research. Tap the parts you'd stop scrolling for, add your topic, and your AI writes what to say and what to shoot.</p>
+      <form id="m-start"><label for="m-into">What are you into?</label><div><input id="m-into" autocomplete="off" maxlength="300" placeholder="Sourdough, old bikes, my dog"><button class="go">Make my video</button></div></form>
+      <p class="mute">Free. No sign-up here. Works with the AI you already use.</p>
+      <button type="button" class="quiet" id="m-how">Watch how it works, 1 minute</button></div>
+    <section class="gets" aria-labelledby="h-gets"><h3 id="h-gets">What you walk away with</h3><p class="mute">Example topic: cleaning cars on weekends</p>
+      <div class="getsin"><div class="phone" aria-hidden="true"><div id="h-scene"></div><p id="h-cap"></p></div><ol id="h-shots"></ol></div>
+      <button type="button" class="sm" id="m-ex"></button></section>
+  </div>
   <div class="bench">
     <div class="stage">
       <div id="b-board">
@@ -965,6 +983,7 @@ const SCENES = (() => {
     screen: bg("#1c2733") + `<rect x="7" y="18" width="76" height="92" rx="4" fill="#eef2f6"/><rect x="7" y="18" width="76" height="9" rx="4" fill="#c7d0da"/>` + lines(14, 36, 60) + `<rect class="pulse" x="14" y="72" width="36" height="12" rx="3" fill="#ff4f00"/><path class="cursor" d="M0 0l0 12 3-3 2.400 5 2-1-2.400-5 4.500-.300z" fill="#101113"/>`,
     mix: bg("#1c2733") + `<rect x="5" y="14" width="80" height="62" rx="4" fill="#eef2f6"/>` + lines(12, 26, 62) + `<rect class="pulse" x="12" y="56" width="30" height="11" rx="3" fill="#ff4f00"/><rect y="84" width="90" height="76" fill="#52796f"/>` + man(45, 112, 1, "#f4a261"),
     split: `<rect width="45" height="160" fill="#2a6f97"/><rect x="45" width="45" height="160" fill="#a63a08"/><rect class="up" x="12" y="60" width="21" height="100" fill="#8ecae6"/><rect class="up late" x="57" y="86" width="21" height="74" fill="#ffb088"/><circle cx="45" cy="72" r="14" fill="#fff"/><path class="spin" d="M45 72V62" stroke="#101113" stroke-width="2.500" stroke-linecap="round"/><circle cx="45" cy="72" r="2" fill="#101113"/><rect x="44" y="86" width="2" height="74" fill="#fff"/>`,
+    seat: bg("#39424d") + `<rect x="0" y="0" width="90" height="52" fill="#8ecae6"/><path d="M0 52h90v8H0z" fill="#20262d"/><rect x="31" y="34" width="28" height="18" rx="7" fill="#c9b79c"/><path d="M18 62q0-12 12-12h30q12 0 12 12l4 50H14z" fill="#d9c8ae"/><path d="M45 50h15q12 0 12 12l4 50H45z" fill="#7d6850"/><path d="M10 116q0-8 8-8h54q8 0 8 8v22q0 8-8 8H18q-8 0-8-8z" fill="#e3d4bc"/><path d="M45 108h27q8 0 8 8v22q0 8-8 8H45z" fill="#876f55"/><path d="M56 70q6 6 2 14M62 122q-8 4-4 12" stroke="#5f4c38" stroke-width="3" fill="none" stroke-linecap="round"/><rect x="43.500" y="48" width="3" height="98" fill="#ff4f00"/>`,
     hands: bg("#d8b892") + `<ellipse cx="45" cy="86" rx="31" ry="22" fill="#fff"/><ellipse cx="45" cy="86" rx="23" ry="15" fill="#e9c46a"/><circle cx="38" cy="83" r="4" fill="#c1440e"/><circle cx="52" cy="90" r="4" fill="#5a8f3c"/><circle cx="50" cy="79" r="3" fill="#c1440e"/><g class="work"><path d="M-6 160L22 104q5-9 11-4t0 12L14 160z" fill="#f0c19a"/></g><g class="work late"><path d="M96 160L68 108q-5-9-11-4t0 12l19 44z" fill="#f0c19a"/></g>`,
     green: bg("#f3efe4") + `<rect x="8" y="16" width="74" height="10" rx="2" fill="#101113"/><rect x="8" y="32" width="74" height="40" rx="2" fill="#a9b7c6"/><path d="M8 72l22-22 16 14 14-20 22 28z" fill="#6c8299"/>` + lines(8, 80, 74, "#bdb7a8") + man(30, 124, .95, "#2a9d8f"),
     ai: bg("#2b2350") + `<circle class="pulse" cx="45" cy="78" r="38" fill="#4b3d8f"/><g class="bob"><path d="M14 160c0-34 14-46 31-46s31 12 31 46z" fill="#00b4a0"/><rect x="25" y="58" width="40" height="44" rx="17" fill="#cfd8ff"/><path d="M22 74c-3-34 49-34 46 0 0 9-4 16-6 20 2-22-6-26-16-26s-18 2-18 26c-3-4-6-11-6-20z" fill="#e85d9e"/><circle cx="37" cy="80" r="2.600" fill="#1b1440"/><circle cx="53" cy="80" r="2.600" fill="#1b1440"/><ellipse class="talk" cx="45" cy="92" rx="5" ry="2.600" fill="#8d2f5c"/></g><rect x="6" y="8" width="24" height="13" rx="3" fill="#fff"/><text x="18" y="18" font-size="9" font-weight="600" text-anchor="middle" fill="#101113">AI</text>`,
@@ -1855,8 +1874,17 @@ $("m-script").onclick = () => navigator.clipboard.writeText(script(plan)).then((
 $("m-all").onclick = () => navigator.clipboard.writeText(sheetText(plan)).then(() => say($("m-all"), "Copied")).catch(() => say($("m-all"), "Copying was blocked"));
 
 /* ---------- help ---------- */
+/* The first screen shows a real piece of the finished example, so it can't drift from it. */
+$("h-scene").innerHTML = scene("seat"); $("h-cap").textContent = EXAMPLE.shots[0].text;
+$("h-shots").replaceChildren(...[0, 3, 4].map(i => EXAMPLE.shots[i]).map(s => el("li", {}, el("b", { textContent: "0:" + String(s.from).padStart(2, "0") }), el("div", {}, el("p", {}, el("span", { textContent: "Say" }), s.say), el("p", {}, el("span", { textContent: "Film" }), s.show)))));
+$("m-ex").textContent = "See all " + EXAMPLE.shots.length + " shots and the script";
+$("m-start").onsubmit = e => {
+  e.preventDefault(); const t = $("m-into").value.trim();
+  if (t) { $("m-story").value = t; $("m-story").dispatchEvent(new Event("input", { bubbles: true })); $("m-into").value = ""; }
+  document.querySelector(".stage").scrollIntoView({ block: "start" }); (document.querySelector("#b-grid button") || $("b-next")).focus({ preventScroll: true });
+};
 $("m-ex").onclick = () => show({ ...EXAMPLE, sample: true }, "Claude");
-$("m-mine").onclick = () => { $("m-out").hidden = true; plan = null; try { const l = JSON.parse(box(localStorage, LAST) || "null"); if (l?.p?.shots) show(l.p, l.by, true); } catch (e) {} tidy(); $("v-make").scrollIntoView(); $("m-story").focus({ preventScroll: true }); };
+$("m-mine").onclick = () => { $("m-out").hidden = true; plan = null; try { const l = JSON.parse(box(localStorage, LAST) || "null"); if (l?.p?.shots) show(l.p, l.by, true); } catch (e) {} tidy(); document.querySelector(".bench").scrollIntoView(); $("m-story").focus({ preventScroll: true }); };
 $("m-niche").onclick = () => navigator.clipboard.writeText(niche(plan?.sample ? "" : job.story)).then(() => say($("m-niche"), "Copied")).catch(() => say($("m-niche"), "Copying was blocked"));
 $("m-how").onclick = () => { $("how").showModal(); $("how-v").play().catch(() => {}); };
 $("how-x").onclick = () => $("how").close(); $("how").onclose = () => $("how-v").pause(); $("how").onclick = e => { if (e.target === $("how")) $("how").close(); };

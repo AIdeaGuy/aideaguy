@@ -320,8 +320,17 @@ $("m-script").onclick = () => navigator.clipboard.writeText(script(plan)).then((
 $("m-all").onclick = () => navigator.clipboard.writeText(sheetText(plan)).then(() => say($("m-all"), "Copied")).catch(() => say($("m-all"), "Copying was blocked"));
 
 /* ---------- help ---------- */
+/* The first screen shows a real piece of the finished example, so it can't drift from it. */
+$("h-scene").innerHTML = scene("seat"); $("h-cap").textContent = EXAMPLE.shots[0].text;
+$("h-shots").replaceChildren(...[0, 3, 4].map(i => EXAMPLE.shots[i]).map(s => el("li", {}, el("b", { textContent: "0:" + String(s.from).padStart(2, "0") }), el("div", {}, el("p", {}, el("span", { textContent: "Say" }), s.say), el("p", {}, el("span", { textContent: "Film" }), s.show)))));
+$("m-ex").textContent = "See all " + EXAMPLE.shots.length + " shots and the script";
+$("m-start").onsubmit = e => {
+  e.preventDefault(); const t = $("m-into").value.trim();
+  if (t) { $("m-story").value = t; $("m-story").dispatchEvent(new Event("input", { bubbles: true })); $("m-into").value = ""; }
+  document.querySelector(".stage").scrollIntoView({ block: "start" }); (document.querySelector("#b-grid button") || $("b-next")).focus({ preventScroll: true });
+};
 $("m-ex").onclick = () => show({ ...EXAMPLE, sample: true }, "Claude");
-$("m-mine").onclick = () => { $("m-out").hidden = true; plan = null; try { const l = JSON.parse(box(localStorage, LAST) || "null"); if (l?.p?.shots) show(l.p, l.by, true); } catch (e) {} tidy(); $("v-make").scrollIntoView(); $("m-story").focus({ preventScroll: true }); };
+$("m-mine").onclick = () => { $("m-out").hidden = true; plan = null; try { const l = JSON.parse(box(localStorage, LAST) || "null"); if (l?.p?.shots) show(l.p, l.by, true); } catch (e) {} tidy(); document.querySelector(".bench").scrollIntoView(); $("m-story").focus({ preventScroll: true }); };
 $("m-niche").onclick = () => navigator.clipboard.writeText(niche(plan?.sample ? "" : job.story)).then(() => say($("m-niche"), "Copied")).catch(() => say($("m-niche"), "Copying was blocked"));
 $("m-how").onclick = () => { $("how").showModal(); $("how-v").play().catch(() => {}); };
 $("how-x").onclick = () => $("how").close(); $("how").onclose = () => $("how-v").pause(); $("how").onclick = e => { if (e.target === $("how")) $("how").close(); };
