@@ -5,7 +5,7 @@ const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.crea
 const OR = "https://openrouter.ai", KEY = "vvm-openrouter", HOLD = "vvm-make", LAST = "vvm-last";
 const box = (s, k, v) => { try { return v === undefined ? s.getItem(k) : v === null ? s.removeItem(k) : (s.setItem(k, v), true); } catch (e) { return null; } };
 const clock = s => Math.floor(s / 60) + ":" + String(Math.floor(s % 60)).padStart(2, "0");
-let job = { mode: "mix", mix: "day", open: "o-clock7", twist: "fail", dream: "see", style: "clock", source: "life", sound: "beat", end: "next", type: "series", secs: 30, story: "", who: "", cta: ENDINGS[1].cta, words: "", trend: "", pace: null, sheet: "", unread: false, link: null, useBook: true };
+let job = { mode: "mix", mix: "day", open: "o-clock7", twist: "fail", dream: "see", style: "clock", keep: "bigger", source: "life", sound: "beat", end: "next", type: "series", secs: 30, story: "", who: "", cta: ENDINGS[1].cta, words: "", trend: "", pace: null, sheet: "", unread: false, link: null, useBook: true };
 let book = {}, pair = {}, sent = null, plan = null, running = null, studying = 0, claude = null;
 
 /* ---------- 1. study the video, on this device ---------- */
@@ -105,10 +105,11 @@ $("m-onlywords").onclick = () => { job.only = true; tidy(); $("m-words").focus()
 /* ---------- the board: tap parts you recognize, hear them, see them play ---------- */
 const PARTS = {
   mix: ["Whole video", "Tap one you'd stop scrolling for", () => MIXES, "Next: the opening"],
-  open: ["Opening", "Which first line would make you stay?", () => OPENS, "Next: twist it"],
-  twist: ["The twist", "What makes them need to hear the rest?", () => TWISTS, "Next: what they get"],
+  open: ["Opening", "Which first line would make you stay?", () => OPENS, "Next: leave it open"],
+  twist: ["Left open", "What would you need to find out?", () => TWISTS, "Next: what they get"],
   dream: ["What they get", "Why is it worth staying for?", () => DREAMS, "Next: the story"],
-  style: ["Story", "How should it unfold?", () => STYLES, "Next: the look"],
+  style: ["Story", "How should it unfold?", () => STYLES, "Next: keep them there"],
+  keep: ["The middle", "What keeps you there halfway through?", () => KEEPS, "Next: the look"],
   source: ["Look", "What should people see?", () => Object.keys(SCENES).map(id => ({ id, n: LOOKS[id], d: "" })), "Next: the sound"],
   sound: ["Sound", "Tap one to hear it", () => SOUNDS, "Next: the ending"],
   end: ["Ending", "What should they do when it's over?", () => ENDINGS, "Next: make it yours"]
@@ -116,8 +117,9 @@ const PARTS = {
 const LOOKS = { me: "You, straight to camera", life: "You, out and about", screen: "Your screen", mix: "Your screen and you", split: "Split screen", hands: "Just your hands", green: "You in front of a picture", ai: "An AI character", photo: "Photos with words" };
 const seen = id => BANK.find(b => b.id === id), views = n => n >= 1e6 ? +(n / 1e6).toFixed(1) + "M" : Math.round(n / 1e3) + "K";
 const part = (list, id) => list.find(x => x.id === id) || list[0];
-const openT = () => seen(part(OPENS, job.open).id).t, parts = () => ({ open: { t: openT() }, twist: part(TWISTS, job.twist), dream: part(DREAMS, job.dream), sound: part(SOUNDS, job.sound), end: part(ENDINGS, job.end) });
-const LAYER = ["open", "twist", "dream"], FULL = ["open", "twist", "dream", "style", "source", "sound", "end"];
+const openT = () => seen(part(OPENS, job.open).id).t, parts = () => ({ open: { t: openT() }, twist: part(TWISTS, job.twist), dream: part(DREAMS, job.dream), keep: part(KEEPS, job.keep), sound: part(SOUNDS, job.sound), end: part(ENDINGS, job.end) });
+const LAYER = ["open", "twist", "dream"], LAYERS = { open: [["open", "1. Stop them"], ["twist", "2. Leave it open"], ["dream", "3. What they get"]], style: [["style", "The story"], ["keep", "Halfway, keep them there"]] }, top = k => LAYER.includes(k) ? "open" : k === "keep" ? "style" : k;
+const FULL = ["open", "twist", "dream", "style", "keep", "source", "sound", "end"];
 const art = (cls, html, ...kids) => { const a = el("span", { className: "art " + cls }); a.innerHTML = html || ""; a.append(...kids); return a; }; // html is only ever our own drawings
 const scene = id => '<svg viewBox="0 0 90 160" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' + SCENES[id] + "</svg>";
 let tab = "mix";
@@ -125,7 +127,7 @@ function tile(k, x) {
   const b = el("button", { type: "button", className: "tile" }); b.dataset.id = x.id; let a, d = x.d;
   if (k === "mix") a = art("pic", scene(x.source), el("i", { textContent: x.c }));
   else if (k === "open") { const s = seen(x.id); a = art("line", "", el("i", { textContent: s.ex && !s.para ? "“" + s.ex + "”" : s.ex || s.t })); d = s.v ? "A real one got " + views(s.v) + " views" : "Our idea, not tested yet"; }
-  else if (k === "twist" || k === "dream") a = art("line", "", el("i", { textContent: x.ex }));
+  else if (k === "twist" || k === "dream" || k === "keep") a = art("line", "", el("i", { textContent: x.ex }));
   else if (k === "style") a = art("beats", "", ...x.beats.map(t => el("i", { textContent: t })));
   else if (k === "source") a = art("pic", scene(x.id));
   else if (k === "sound") a = art("wave w-" + x.id, "", ...Array.from({ length: 13 }, () => el("i")));
@@ -139,27 +141,28 @@ function choose(k, x) {
   if (k === "sound") playSound(x.id);
   paint(); tabOf(k).classList.add("done");
 }
-const tabOf = k => $("b-tabs").querySelector('[data-k="' + (LAYER.includes(k) ? "open" : k) + '"]');
+const tabOf = k => $("b-tabs").querySelector('[data-k="' + top(k) + '"]');
 function board(fresh) {
-  const now = { mix: job.mix ? part(MIXES, job.mix).n : "Your own mix", open: part(OPENS, job.open).n, twist: part(TWISTS, job.twist).n, dream: part(DREAMS, job.dream).n, style: part(STYLES, job.style).n, source: LOOKS[job.source], sound: part(SOUNDS, job.sound).n, end: part(ENDINGS, job.end).n };
+  const now = { mix: job.mix ? part(MIXES, job.mix).n : "Your own mix", open: part(OPENS, job.open).n, twist: part(TWISTS, job.twist).n, dream: part(DREAMS, job.dream).n, style: part(STYLES, job.style).n, keep: part(KEEPS, job.keep).n, source: LOOKS[job.source], sound: part(SOUNDS, job.sound).n, end: part(ENDINGS, job.end).n };
   for (const b of $("b-tabs").children) { const k = b.dataset.k; b.setAttribute("aria-pressed", String(b === tabOf(tab))); b.lastElementChild.textContent = now[k]; }
-  $("b-layers").hidden = !LAYER.includes(tab); for (const b of $("b-layers").children) { b.setAttribute("aria-pressed", String(b.dataset.k === tab)); b.lastElementChild.textContent = now[b.dataset.k]; }
+  const L = LAYERS[top(tab)]; $("b-layers").hidden = !L;
+  if (L && $("b-layers").dataset.of !== top(tab)) { $("b-layers").dataset.of = top(tab); $("b-layers").setAttribute("aria-label", top(tab) === "open" ? "Three layers of the opening" : "The story and its middle"); $("b-layers").style.gridTemplateColumns = "repeat(" + L.length + ",minmax(0,1fr))"; $("b-layers").replaceChildren(...L.map(([k, t]) => { const b = el("button", { type: "button" }, el("small", { textContent: t }), el("b")); b.dataset.k = k; b.onclick = () => go(k); return b; })); }
+  if (L) for (const b of $("b-layers").children) { b.setAttribute("aria-pressed", String(b.dataset.k === tab)); b.lastElementChild.textContent = now[b.dataset.k]; }
   if (fresh) { $("b-say").textContent = PARTS[tab][1]; $("b-next").textContent = PARTS[tab][3]; $("b-grid").replaceChildren(...PARTS[tab][2]().map(x => tile(tab, x))); $("b-grid").scrollLeft = 0; }
   for (const b of $("b-grid").children) b.setAttribute("aria-pressed", String(b.dataset.id === job[tab]));
-  $("b-scene").innerHTML = scene(job.source); $("b-list").replaceChildren(...["open", "style", "source", "sound", "end"].map(k => el("li", {}, el("span", { textContent: PARTS[k][0] }), " " + (k === "open" ? LAYER.map(l => now[l]).join(", then ") : now[k]))));
+  $("b-scene").innerHTML = scene(job.source); $("b-list").replaceChildren(...["open", "style", "source", "sound", "end"].map(k => el("li", {}, el("span", { textContent: PARTS[k][0] }), " " + (k === "open" ? LAYER.map(l => now[l]).join(", then ") : k === "style" ? now.style + ". Halfway: " + now.keep : now[k]))));
   beat = 0; frame();
 }
 function go(k) { tab = k; board(true); }
-$("b-tabs").append(...Object.entries(PARTS).filter(([k]) => k !== "twist" && k !== "dream").map(([k, p]) => { const b = el("button", { type: "button" }, el("small", { textContent: p[0] }), el("b")); b.dataset.k = k; b.onclick = () => go(k); return b; }));
-$("b-layers").append(...[["open", "1. Stop them"], ["twist", "2. Twist it"], ["dream", "3. What they get"]].map(([k, t]) => { const b = el("button", { type: "button" }, el("small", { textContent: t }), el("b")); b.dataset.k = k; b.onclick = () => go(k); return b; }));
+$("b-tabs").append(...Object.entries(PARTS).filter(([k]) => top(k) === k).map(([k, p]) => { const b = el("button", { type: "button" }, el("small", { textContent: p[0] }), el("b")); b.dataset.k = k; b.onclick = () => go(k); return b; }));
 $("b-skip").onclick = () => { $("m-story").scrollIntoView({ block: "center" }); $("m-story").focus({ preventScroll: true }); };
 $("b-next").onclick = () => { const K = Object.keys(PARTS), i = K.indexOf(tab); tabOf(tab).classList.add("done"); if (i < K.length - 1) { go(K[i + 1]); tabOf(tab).scrollIntoView({ block: "nearest", inline: "center" }); } else { $("m-story").scrollIntoView({ block: "center" }); $("m-story").focus({ preventScroll: true }); } };
-$("b-mix").onclick = () => { const r = l => l[Math.floor(Math.random() * l.length)]; job.open = r(OPENS).id; job.twist = r(TWISTS).id; job.dream = r(DREAMS).id; job.style = r(STYLES).id; job.source = r(Object.keys(SCENES)); job.sound = r(SOUNDS).id; job.mix = ""; choose("end", r(ENDINGS)); job.type = part(STYLES, job.style).type; paint(); };
+$("b-mix").onclick = () => { const r = l => l[Math.floor(Math.random() * l.length)]; job.open = r(OPENS).id; job.twist = r(TWISTS).id; job.dream = r(DREAMS).id; job.style = r(STYLES).id; job.keep = r(KEEPS).id; job.source = r(Object.keys(SCENES)); job.sound = r(SOUNDS).id; job.mix = ""; choose("end", r(ENDINGS)); job.type = part(STYLES, job.style).type; paint(); };
 $("b-hear").onclick = () => { playSound(job.sound); beat = 0; frame(); };
 $("b-own").onclick = () => mode("video"); $("b-back").onclick = () => mode("mix");
 /* The little phone plays the parts in order: opening, story beats, ending. */
 let beat = 0; const calm = matchMedia("(prefers-reduced-motion: reduce)");
-const reel = () => [openT(), part(TWISTS, job.twist).ex, part(DREAMS, job.dream).ex, ...part(STYLES, job.style).beats.slice(1), part(ENDINGS, job.end).cta];
+const reel = () => [openT(), part(TWISTS, job.twist).ex, part(DREAMS, job.dream).ex, ...part(STYLES, job.style).beats.slice(1, 3), part(KEEPS, job.keep).ex, ...part(STYLES, job.style).beats.slice(3), part(ENDINGS, job.end).cta];
 function frame() { const all = reel(); if (beat >= all.length) beat = 0; if ($("b-segs").children.length !== all.length) $("b-segs").replaceChildren(...all.map(() => el("i"))); $("b-cap").textContent = all[beat]; $("b-topic").textContent = missing() ? "" : job.story.trim().slice(0, 60); $("b-cap").className = beat === 0 ? "first" : ""; [...$("b-segs").children].forEach((s, i) => s.classList.toggle("on", i <= beat)); }
 setInterval(() => { if (calm.matches || document.hidden || job.mode !== "mix" || $("v-make").hidden) return; beat = (beat + 1) % reel().length; frame(); }, 1700);
 
@@ -202,7 +205,7 @@ const stop = () => { const m = missing(); if (!m) return false; $("m-need").text
 const noted = () => job.useBook && bookLines(book).length > 0;
 const full = () => ({ ...job, parts: parts(), cta: job.cta.trim() || part(ENDINGS, job.end).cta, typeName: TYPES[job.type], book: noted() ? book : null, who: job.who.trim() || (noted() ? book.who : "") || "" });
 const how = copying => job.mode === "mix" ? "mix" : job.pace ? copying ? "video" : "sheet" : job.link && copying ? "link" : copying && job.unread ? "video" : "idea";
-const mark = () => ({ book: noted(), for: JSON.stringify([job.story.trim(), job.mode, job.open, job.twist, job.dream, job.who.trim(), job.trend.trim(), job.style, job.source, job.sound, job.end, job.type, job.cta.trim(), job.secs]) });
+const mark = () => ({ book: noted(), for: JSON.stringify([job.story.trim(), job.mode, job.open, job.twist, job.dream, job.who.trim(), job.trend.trim(), job.style, job.keep, job.source, job.sound, job.end, job.type, job.cta.trim(), job.secs]) });
 
 /* ---------- 2. the visitor's own AI ---------- */
 const b64 = b => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
@@ -294,7 +297,8 @@ function show(p, by, quiet, tag) {
   $("m-more").textContent = all.length > 3 ? (all.length - 3) + " more to test go into Publish when you save the plan." : ""; 
   $("m-shots").replaceChildren(...p.shots.map(s => el("li", {}, el("b", { textContent: clock(s.from) + "–" + clock(s.to) }), el("div", {}, s.say ? el("p", { className: "say" }, gaps(s.say)) : null, el("p", { className: "mute" }, el("b", { textContent: "Show " }), gaps(s.show)), s.text ? el("p", { className: "mute" }, el("b", { textContent: "On screen " }), gaps(s.text)) : null))));
   const list = (id, l) => { $(id).replaceChildren(...l.map(x => el("li", {}, gaps(x)))); $(id).parentElement.hidden = !l.length; };
-  $("m-stack").replaceChildren(...[["Then twist it", p.hook2], ["Then what they get", p.hook3]].filter(x => x[1]).map(([n, t]) => el("li", {}, el("small", { textContent: n }), gaps(t))));
+  $("m-stack").replaceChildren(...[["Then leave it open", p.hook2], ["Then what they get", p.hook3]].filter(x => x[1]).map(([n, t]) => el("li", {}, el("small", { textContent: n }), gaps(t))));
+  $("m-loops").replaceChildren(...(p.loops || []).map(x => el("li", {}, gaps(x.q), el("small", { textContent: "Asked at " + clock(x.from) + ", answered at " + clock(x.to) })))); $("m-loops").parentElement.hidden = !p.loops?.length;
   list("m-hopes", p.comments || []); list("m-why", p.why); list("m-check", p.check);
   const R = review(p, demo ? { story: "", secs: 30 } : full(), WORN), bad = R.filter(x => x.ai);
   $("m-rev").replaceChildren(...[...R].sort((x, y) => x.ok - y.ok).map(x => el("li", { className: x.ok ? "ok" : "no" }, el("span", { className: "sr", textContent: x.ok ? "Good: " : "Fix: " }), x.t)));
