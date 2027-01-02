@@ -16,7 +16,7 @@ License: Apache-2.0.
 
 ## Viral Video Machine (`/vvm`)
 
-Tap the parts of videos you'd stop for (opening, story, look, sound, ending), type a topic, get a script and shot list. The page is one file, `vvm.html`, built from `machine-src/`.
+Tap the parts of videos you'd stop for (opening, story, look, sound, ending), say what it's about and who it's for, get a script and shot list. The page is one file, `vvm.html`, built from `machine-src/`.
 
 - Unlisted: the page asks search engines not to index it, and nothing on the site links to it. It isn't secret.
 - Build: `node machine-src/build.mjs`. Test: `node --test machine-src/test.cjs`.

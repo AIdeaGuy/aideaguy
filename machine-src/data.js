@@ -72,6 +72,8 @@ const BANK = [
   {id:"i-wontfix",k:"surprise",slot:[1],t:"This one [tool] won't fix your [problem]",by:"Untested idea",ty:["myth","explain"]},
   {id:"i-before",k:"cost",slot:[1,2],t:"Watch this before you [thing they're about to do]",by:"Untested idea",ty:["warn","howto","myth"]},
   {id:"i-almost",k:"confess",slot:[1],t:"I almost didn't post this",by:"Untested idea",ty:["story"]},
+  {id:"i-callout",k:"question",slot:[1],t:"If you're a [very specific person], this is for you",by:"Untested idea",ty:["howto","story","warn"]},
+  {id:"i-without",k:"payoff",slot:[1,3],t:"How to get [what they want] without [what they dread]",by:"Untested idea",ty:["howto","explain"]},
   {id:"i-dumbest",k:"confess",slot:[1],t:"The dumbest thing I did when I [moment]",by:"Untested idea",ty:["story"]},
   {id:"i-years",k:"payoff",slot:[1,3],t:"It took me [years] to learn this. You'll have it in under a minute",by:"Untested idea",ty:["story","howto"]},
   {id:"i-nobody",k:"surprise",slot:[1],t:"Nobody talks about [problem]",by:"Untested idea",ty:["warn","myth"],note:"Launch videos on X that opened this way got 0.28 views per follower, close to a plain demo."},

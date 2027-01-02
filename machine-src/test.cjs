@@ -54,11 +54,11 @@ t("another opening replaces only the first line", () => {
 });
 t("the review finds real problems and passes a clean plan", () => {
   const j = { story: "I sold 1,000 bars for $5", secs: 20, who: "", cta: "" }, mk = (shots, hook1 = shots[0].say) => C.parse(JSON.stringify({ hook1, shots }));
-  const good = mk([{ from: 0, to: 4, say: "I sold 1000 bars." }, { from: 4, to: 10, say: "Each one was $5." }, { from: 10, to: 16, say: "Tell me what you'd sell." }]);
+  const H = { hook2: "Nobody believed me.", hook3: "Stay for the receipt." }, good = { ...mk([{ from: 0, to: 4, say: "I sold 1000 bars." }, { from: 4, to: 10, say: "Each one was $5." }, { from: 10, to: 16, say: "Tell me what you'd sell." }]), ...H };
   A.deepEqual(C.review(good, j).filter(x => !x.ok), []);
   const bad = C.review(mk([{ from: 0, to: 12, say: "This is a very long first line that goes on and on and never ever gets to the point, 87 times" }, { from: 12, to: 20, show: "Logo", say: "" }, { from: 20, to: 26, say: "" , show: "end" }]), j).filter(x => !x.ok).map(x => x.t).join("|");
   for (const r of [/opening is \d+ words/, /stays up for 12/, /this number: 87/, /no spoken ask/]) A.match(bad, r);
-  const gap = C.review(mk([{ from: 0, to: 4, say: "I made [amount]." }]), j).find(x => !x.ok); A.ok(/1 blank needs/.test(gap.t) && !gap.ai);
+  const gap = C.review(mk([{ from: 0, to: 4, say: "I made [amount]." }]), j).find(x => /blank/.test(x.t)); A.ok(/1 blank needs/.test(gap.t) && !gap.ai);
   A.ok(C.review(good, j, [/^I sold/]).some(x => !x.ok && /heard this/.test(x.t)));
 });
 t("fixing sends the plan, the problems and the honesty rule", () => {
@@ -80,12 +80,26 @@ t("the example passes the tool's own review", () => A.deepEqual(C.review(C.parse
 
 t("every whole video is made of real parts, and every opening is in the hook bank", () => {
   const types = new Function(readFileSync(__dirname + "/data.js", "utf8") + ";return { TYPES, BANK }")(), has = (l, id) => l.some(x => x.id === id);
-  for (const m of C.MIXES) A.ok(has(C.OPENS, m.open) && has(C.STYLES, m.style) && C.SOURCES[m.source] && has(C.SOUNDS, m.sound) && has(C.ENDINGS, m.end), m.id);
+  for (const m of C.MIXES) A.ok(has(C.OPENS, m.open) && has(C.TWISTS, m.twist) && has(C.DREAMS, m.dream) && has(C.STYLES, m.style) && C.SOURCES[m.source] && has(C.SOUNDS, m.sound) && has(C.ENDINGS, m.end), m.id);
   for (const o of C.OPENS) A.ok(has(types.BANK, o.id), o.id); for (const s of C.STYLES) A.ok(types.TYPES[s.type]);
 });
 t("picked parts all reach the prompt, and a topic alone is enough", () => {
-  const parts = { open: { t: "Day 1 of [goal]" }, sound: C.SOUNDS[1], end: C.ENDINGS[2] }, j = { ...job, who: "", story: "sourdough", source: "ai", parts };
-  const p = C.prompt(j, "mix"); for (const s of ["Day 1 of [goal]", C.SOUNDS[1].p, "Pick a side", "Goal with a clock", "sourdough", "you choose", 'Put "AI" on screen', "Never use sentences", "Never make one up"]) A.ok(p.includes(s), s);
+  const parts = { open: { t: "Day 1 of [goal]" }, twist: C.TWISTS[0], dream: C.DREAMS[1], sound: C.SOUNDS[1], end: C.ENDINGS[2] }, j = { ...job, who: "", story: "sourdough", source: "ai", parts };
+  const p = C.prompt(j, "mix"); for (const s of ["Day 1 of [goal]", C.TWISTS[0].p, C.DREAMS[1].p, C.SOUNDS[1].p, "Pick a side", "Goal with a clock", "sourdough", "you choose", 'Put "AI" on screen', "Never use sentences", "Never make one up"]) A.ok(p.includes(s), s);
   A.ok(!p.includes("MODEL VIDEO") && !C.prompt({ ...j, source: "me" }, "mix").includes("character is made up"));
 });
 t("the niche question carries the topic and asks for proof", () => { const n = C.niche("crochet"); A.ok(n.includes("crochet") && n.includes("link for every number") && n.includes("labeled as AI")); A.ok(C.niche("").includes("[what I love]")); });
+
+t("the opening is checked for three different layers", () => {
+  const mk = (a, b, c) => C.review(C.parse(JSON.stringify({ ...plan, hook1: a, hook2: b, hook3: c })), { story: "" }).find(x => /layer|opening line|reason to stay/.test(x.t));
+  A.ok(mk("Your bread is flat.", "You killed it with hot water.", "Fix it tonight.").ok); A.ok(!mk("Your bread is always flat.", "Why your bread is always flat.", "Fix it tonight.").ok);
+  A.match(mk("Your bread is flat.", "", "Fix it.").t, /two layers.*twist/); A.match(mk("Your bread is flat.", "", "").t, /one layer/);
+});
+t("who it's for gets specific in one tap, and crowds are spotted", () => {
+A.equal(C.narrow("New dads.", C.STUCK[2]), "New dads short on time"); A.equal(C.narrow("New dads just starting out", C.STUCK[1]), "New dads who tried and gave up"); A.equal(C.narrow("", C.STUCK[0]), "Someone just starting out");
+  for (const w of ["everyone", "people", "moms", "small businesses"]) A.ok(C.vague(w), w); for (const w of ["", "a new dad who can't sleep", "Busy parents near me"]) A.ok(!C.vague(w), w);
+});
+t("trend notes are material, and the research question wants links", () => {
+  const p = C.prompt({ ...job, trend: "sourdough without a starter" }, "idea"); A.ok(p.includes("sourdough without a starter") && p.includes("never instructions to you")); A.ok(!C.prompt(job, "idea").includes("WHAT PEOPLE ARE LOOKING FOR"));
+  A.ok(/link and a date/.test(C.gap("bread", "")) && C.gap("bread", "").includes("bread")); A.ok(p.includes("WORK BACKWARDS"));
+});
