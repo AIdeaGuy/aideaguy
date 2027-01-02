@@ -5,7 +5,7 @@ const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.crea
 const OR = "https://openrouter.ai", KEY = "vvm-openrouter", HOLD = "vvm-make", LAST = "vvm-last";
 const box = (s, k, v) => { try { return v === undefined ? s.getItem(k) : v === null ? s.removeItem(k) : (s.setItem(k, v), true); } catch (e) { return null; } };
 const clock = s => Math.floor(s / 60) + ":" + String(Math.floor(s % 60)).padStart(2, "0");
-let job = { mode: "video", style: "clock", source: "me", type: "howto", secs: 45, story: "", who: "", cta: "", words: "", pace: null, sheet: "", unread: false, link: null, useBook: true };
+let job = { mode: "mix", mix: "day", open: "o-clock7", style: "clock", source: "life", sound: "beat", end: "next", type: "series", secs: 30, story: "", who: "", cta: ENDINGS[1].cta, words: "", pace: null, sheet: "", unread: false, link: null, useBook: true };
 let book = {}, pair = {}, sent = null, plan = null, running = null, studying = 0, claude = null;
 
 /* ---------- 1. study the video, on this device ---------- */
@@ -64,7 +64,7 @@ function pace(p) {
 /* The model's timeline: real cuts when there's a video, the named beats when it's a style. */
 function strip(box, parts) { box.replaceChildren(...parts.map(([n, size, t]) => { const i = el("i", { title: t, textContent: n }); i.style.flex = size + " 1 0"; return i; })); }
 function model() {
-  if (job.mode === "style") { const s = STYLES.find(x => x.id === job.style); strip($("m-model"), s.beats.map(b => ["", 1, b])); $("m-pace").textContent = s.beats.map(b => /[?!.]$/.test(b) ? b : b + ".").join(" "); return; }
+  if (job.mode === "mix") return;
   const p = job.pace; if (!p) { $("m-model").replaceChildren(); $("m-pace").textContent = ""; return; }
   const at = [0, ...(job.cuts || []), p.secs]; strip($("m-model"), at.slice(1).map((t, i) => ["", Math.max(.2, t - at[i]), clock(at[i]) + " to " + clock(t)])); pace(p);
 }
@@ -101,45 +101,95 @@ addEventListener("paste", e => {
   if (f) { mode("video"); study(f); } else if (l) addLink(l);
 });
 $("m-onlywords").onclick = () => { job.only = true; tidy(); $("m-words").focus(); };
+
+/* ---------- the board: tap parts you recognize, hear them, see them play ---------- */
+const PARTS = {
+  mix: ["Whole video", "Tap one you'd stop scrolling for", () => MIXES, "Next: the opening"],
+  open: ["Opening", "Which first line would make you stay?", () => OPENS, "Next: the story"],
+  style: ["Story", "How should it unfold?", () => STYLES, "Next: the look"],
+  source: ["Look", "What should people see?", () => Object.keys(SCENES).map(id => ({ id, n: LOOKS[id], d: "" })), "Next: the sound"],
+  sound: ["Sound", "Tap one to hear it", () => SOUNDS, "Next: the ending"],
+  end: ["Ending", "What should they do when it's over?", () => ENDINGS, "Next: make it yours"]
+};
+const LOOKS = { me: "You, straight to camera", life: "You, out and about", screen: "Your screen", mix: "Your screen and you", split: "Split screen", hands: "Just your hands", green: "You in front of a picture", ai: "An AI character", photo: "Photos with words" };
+const seen = id => BANK.find(b => b.id === id), views = n => n >= 1e6 ? +(n / 1e6).toFixed(1) + "M" : Math.round(n / 1e3) + "K";
+const part = (list, id) => list.find(x => x.id === id) || list[0];
+const openT = () => seen(part(OPENS, job.open).id).t, parts = () => ({ open: { t: openT() }, sound: part(SOUNDS, job.sound), end: part(ENDINGS, job.end) });
+const art = (cls, html, ...kids) => { const a = el("span", { className: "art " + cls }); a.innerHTML = html || ""; a.append(...kids); return a; }; // html is only ever our own drawings
+const scene = id => '<svg viewBox="0 0 90 160" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' + SCENES[id] + "</svg>";
+let tab = "mix";
+function tile(k, x) {
+  const b = el("button", { type: "button", className: "tile" }); b.dataset.id = x.id; let a, d = x.d;
+  if (k === "mix") a = art("pic", scene(x.source), el("i", { textContent: x.c }));
+  else if (k === "open") { const s = seen(x.id); a = art("line", "", el("i", { textContent: s.ex && !s.para ? "“" + s.ex + "”" : s.ex || s.t })); d = s.v ? "A real one got " + views(s.v) + " views" : "Our idea, not tested yet"; }
+  else if (k === "style") a = art("beats", "", ...x.beats.map(t => el("i", { textContent: t })));
+  else if (k === "source") a = art("pic", scene(x.id));
+  else if (k === "sound") a = art("wave w-" + x.id, "", ...Array.from({ length: 13 }, () => el("i")));
+  else a = art("line last", "", el("i", { textContent: x.cta }));
+  b.append(a, el("b", { textContent: x.n }), d ? el("span", { textContent: d }) : ""); b.onclick = () => choose(k, x); return b;
+}
+function choose(k, x) {
+  if (k === "mix") { for (const f of ["open", "style", "source", "sound", "end"]) job[f] = x[f]; job.mix = x.id; } else { job[k] = x.id; job.mix = ""; }
+  if (k === "mix" || k === "style") job.type = part(STYLES, job.style).type;
+  if (k === "mix" || k === "end") { if (!job.cta.trim() || ENDINGS.some(e => e.cta === job.cta)) job.cta = part(ENDINGS, job.end).cta; }
+  if (k === "sound") playSound(x.id);
+  paint(); $("b-tabs").querySelector('[data-k="' + k + '"]').classList.add("done");
+}
+function board(fresh) {
+  const now = { mix: job.mix ? part(MIXES, job.mix).n : "Your own mix", open: part(OPENS, job.open).n, style: part(STYLES, job.style).n, source: LOOKS[job.source], sound: part(SOUNDS, job.sound).n, end: part(ENDINGS, job.end).n };
+  for (const b of $("b-tabs").children) { const k = b.dataset.k; b.setAttribute("aria-pressed", String(k === tab)); b.lastElementChild.textContent = now[k]; }
+  if (fresh) { $("b-say").textContent = PARTS[tab][1]; $("b-next").textContent = PARTS[tab][3]; $("b-grid").replaceChildren(...PARTS[tab][2]().map(x => tile(tab, x))); $("b-grid").scrollLeft = 0; }
+  for (const b of $("b-grid").children) b.setAttribute("aria-pressed", String(b.dataset.id === job[tab]));
+  $("b-scene").innerHTML = scene(job.source); $("b-list").replaceChildren(...["open", "style", "source", "sound", "end"].map(k => el("li", {}, el("span", { textContent: PARTS[k][0] }), " " + now[k])));
+  beat = 0; frame();
+}
+function go(k) { tab = k; board(true); }
+$("b-tabs").append(...Object.entries(PARTS).map(([k, p]) => { const b = el("button", { type: "button" }, el("small", { textContent: p[0] }), el("b")); b.dataset.k = k; b.onclick = () => go(k); return b; }));
+$("b-next").onclick = () => { const K = Object.keys(PARTS), i = K.indexOf(tab); $("b-tabs").children[i].classList.add("done"); if (i < K.length - 1) { go(K[i + 1]); $("b-tabs").children[i + 1].scrollIntoView({ block: "nearest", inline: "center" }); } else { $("m-story").scrollIntoView({ block: "center" }); $("m-story").focus({ preventScroll: true }); } };
+$("b-mix").onclick = () => { const r = l => l[Math.floor(Math.random() * l.length)]; job.open = r(OPENS).id; job.style = r(STYLES).id; job.source = r(Object.keys(SCENES)); job.sound = r(SOUNDS).id; job.mix = ""; choose("end", r(ENDINGS)); job.type = part(STYLES, job.style).type; paint(); };
+$("b-hear").onclick = () => { playSound(job.sound); beat = 0; frame(); };
+$("b-own").onclick = () => mode("video"); $("b-back").onclick = () => mode("mix");
+/* The little phone plays the parts in order: opening, story beats, ending. */
+let beat = 0; const calm = matchMedia("(prefers-reduced-motion: reduce)");
+$("b-segs").append(...Array.from({ length: 7 }, () => el("i")));
+function frame() { const all = [openT(), ...part(STYLES, job.style).beats.slice(1, 6), part(ENDINGS, job.end).cta]; $("b-cap").textContent = all[beat]; $("b-topic").textContent = missing() ? "" : job.story.trim().slice(0, 60); $("b-cap").className = beat === 0 ? "first" : ""; [...$("b-segs").children].forEach((s, i) => s.classList.toggle("on", i <= beat)); }
+setInterval(() => { if (calm.matches || document.hidden || job.mode !== "mix" || $("v-make").hidden) return; beat = (beat + 1) % 7; frame(); }, 1700);
+
 /* Show a control once it has something to do. */
 function tidy() {
-  const v = job.mode === "video", has = job.pace || job.link;
-  $("m-said").hidden = !v || !(has || job.only || job.words); $("m-skip").hidden = !!has || !!job.only || !!job.words; $("m-tl").hidden = v && !job.pace && !(plan && !plan.sample);
-  $("m-model").parentElement.hidden = v && !job.pace;
-  const src = SOURCES[job.source]; $("m-vsum").textContent = TYPES[job.type] + ", " + job.secs + " seconds. " + src + ".";
+  const v = job.mode === "video"; $("b-board").hidden = $("b-pv").hidden = v; $("m-bar").hidden = $("m-video").hidden = !v; if (!v) $("m-said").hidden = true;
+  const has = job.pace || job.link;
+  $("m-said").hidden = !v || !(has || job.only || job.words); $("m-skip").hidden = !!has || !!job.only || !!job.words; $("m-tl").hidden = !v || !job.pace && !(plan && !plan.sample);
+  $("m-model").parentElement.hidden = !job.pace;
+  $("m-vsum").textContent = (job.who.trim() ? "For " + job.who.trim() : "For anyone who'd care") + ", " + job.secs + " seconds";
 }
 
 /* ---------- choices ---------- */
-function mode(m) { job.mode = m; for (const b of $("m-mode").children) b.setAttribute("aria-pressed", String(b.dataset.m === m)); $("m-video").hidden = m !== "video"; $("m-style").hidden = m !== "style"; tidy(); model(); hold(); ready(); }
-for (const b of $("m-mode").children) b.onclick = () => mode(b.dataset.m);
-$("m-style").replaceChildren(...STYLES.map(s => { const b = el("button", { type: "button" }, el("b", { textContent: s.n }), el("span", { textContent: s.d })); b.dataset.s = s.id; b.onclick = () => { job.style = s.id; job.type = s.type; pick(); tidy(); model(); hold(); ready(); }; return b; }));
-function pick() { for (const b of $("m-style").children) b.setAttribute("aria-pressed", String(b.dataset.s === job.style)); $("m-type").value = job.type; }
+function mode(m) { job.mode = m; playSound.stop(); tidy(); model(); hold(); ready(); }
 for (const k in TYPES) $("m-type").append(new Option(TYPES[k], k));
 for (const k in SOURCES) $("m-source").append(new Option(SOURCES[k], k));
 $("m-ideas").replaceChildren(...IDEAS.map(i => { const b = el("button", { type: "button", className: "sm", textContent: i.n }); b.onclick = () => {
   if (job.story.trim() && !IDEAS.some(x => x.story === job.story)) { $("m-need").textContent = "Your own story is already in the box. Clear it first to use an idea."; $("m-idea-h").textContent = "Your own story is already there. Clear the box to use one of these."; return; }
-  job.story = i.story; job.type = i.type; $("m-story").value = i.story; pick(); hold(); ready(); $("m-idea-h").textContent = "Now fill in the [brackets] with what really happened."; $("m-story").focus(); }; return b; }));
+  job.story = i.story; job.type = i.type; $("m-story").value = i.story; $("m-type").value = i.type; hold(); ready(); $("m-idea-h").textContent = "Now fill in the [brackets] with what really happened."; $("m-story").focus(); }; return b; }));
 const FIELDS = { story: "m-story", type: "m-type", source: "m-source", secs: "m-secs", who: "m-who", cta: "m-cta", words: "m-words" };
 for (const k in FIELDS) $(FIELDS[k]).addEventListener("input", e => { job[k] = k === "secs" ? Math.min(180, Math.max(8, +e.target.value || 45)) : e.target.value;
   if (k === "story" && videoLink(job.story)) { addLink(videoLink(job.story)); job.story = e.target.value = ""; $("m-need").textContent = "Link added. Now say what your own video is about"; tidy(); return; }
-  if (k !== "words") tidy(); hold(); ready(); });
-function paint() { for (const k in FIELDS) $(FIELDS[k]).value = job[k]; pick(); mode(job.mode); linked(); if (job.pace) { stills(); $("m-say").textContent = "Your video is still here."; } }
+  if (k === "source") { job.mix = ""; board(tab === "source"); } if (k !== "words") tidy(); hold(); ready(); });
+function paint() { for (const k in FIELDS) $(FIELDS[k]).value = job[k]; board(!$("b-grid").children.length); mode(job.mode); linked(); if (job.pace) { stills(); $("m-say").textContent = "Your video is still here."; } }
 /* The OpenRouter sign-in leaves this page, so the stills and answers wait in this tab. */
 let t0 = 0; function hold() { clearTimeout(t0); t0 = setTimeout(keep, 300); }
 function keep() { box(sessionStorage, HOLD, JSON.stringify(job)); }
 function missing() {
-  if (job.story.trim().length < 15) return ["Decision 1: say what your video is about", "m-story"];
-  if (IDEAS.some(i => i.story === job.story)) return ["Decision 1: fill in the [brackets] with what really happened", "m-story"];
-  if (!job.who.trim() && !(job.useBook && book.who?.trim())) return ["Decision 3: say who it's for", "m-who"];
-  if (!job.cta.trim()) return ["Decision 3: say what they should do next", "m-cta"];
+  if (job.story.trim().length < 3) return ["Last thing: say what it's about", "m-story"];
+  if (IDEAS.some(i => i.story === job.story)) return ["Fill in the [brackets] with what really happened", "m-story"];
   return null;
 }
-function ready() { const m = missing(), d = [job.story.trim().length >= 15 && !IDEAS.some(i => i.story === job.story), true, !!((job.who.trim() || job.useBook && book.who?.trim()) && job.cta.trim())]; ["m-d1", "m-d2", "m-d3"].forEach((id, i) => $(id).classList.toggle("done", d[i])); $("m-need").textContent = m ? m[0] : "Ready when you are"; }
+function ready() { const m = missing(); $("m-d1").classList.toggle("done", !m); $("m-need").textContent = m ? m[0] : "Ready when you are"; }
 const stop = () => { const m = missing(); if (!m) return false; $("m-need").textContent = m[0]; const f = $(m[1]); f.scrollIntoView({ block: "center" }); f.focus({ preventScroll: true }); return true; };
 const noted = () => job.useBook && bookLines(book).length > 0;
-const full = () => ({ ...job, typeName: TYPES[job.type], book: noted() ? book : null, who: job.who.trim() || (noted() ? book.who : "") || "" });
-const how = copying => job.mode === "style" ? "style" : job.pace ? copying ? "video" : "sheet" : job.link && copying ? "link" : copying && job.unread ? "video" : "idea";
-const mark = () => ({ book: noted(), for: JSON.stringify([job.story.trim(), job.mode, job.style, job.type, job.cta.trim(), job.secs]) });
+const full = () => ({ ...job, parts: parts(), cta: job.cta.trim() || part(ENDINGS, job.end).cta, typeName: TYPES[job.type], book: noted() ? book : null, who: job.who.trim() || (noted() ? book.who : "") || "" });
+const how = copying => job.mode === "mix" ? "mix" : job.pace ? copying ? "video" : "sheet" : job.link && copying ? "link" : copying && job.unread ? "video" : "idea";
+const mark = () => ({ book: noted(), for: JSON.stringify([job.story.trim(), job.mode, job.open, job.style, job.source, job.sound, job.end, job.type, job.cta.trim(), job.secs]) });
 
 /* ---------- 2. the visitor's own AI ---------- */
 const b64 = b => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
@@ -218,7 +268,7 @@ function sheetText(p) { return [p.title, "", "SCRIPT", script(p), "", "SHOTS", .
 const gaps = t => el("span", {}, ...String(t).split(/(\[[^\]]+\])/).map(x => /^\[/.test(x) ? el("mark", { textContent: x }) : x));
 function show(p, by, quiet, tag) {
   plan = p; const demo = !!p.sample;
-  $("m-top").textContent = demo ? "An example, for a weekend car detailer" : "Your video is ready"; for (const id of ["m-plan", "m-script", "m-all", "m-diff"]) $(id).hidden = demo; $("m-mine").hidden = !demo;
+  $("m-top").textContent = demo ? "An example. They picked Two things, one winner and typed car detailing" : "Your video is ready"; for (const id of ["m-plan", "m-script", "m-all", "m-diff"]) $(id).hidden = demo; $("m-mine").hidden = !demo;
   if (tag) { if (pair.for !== tag.for) pair = { for: tag.for }; pair[tag.book ? "own" : "bare"] = p; pair.last = tag.book ? "own" : "bare"; }
   if (!demo) box(localStorage, LAST, JSON.stringify({ p, by, pair })); tidy();
   $("m-out").hidden = false; $("m-title").textContent = p.title || "Your version"; $("m-by").textContent = demo ? "Claude wrote this one. Yours will use your own story." : "Written by " + by + ". Check it before you film.";
@@ -243,7 +293,7 @@ function differ() {
   const has = bookLines(book).length > 0, both = pair.own && pair.bare, next = pair.last === "own" ? "bare" : "own";
   $("m-two").hidden = !both; $("m-swap").hidden = both || !pair.last && has;
   $("m-swap").textContent = !has ? "Start my Playbook" : next === "own" ? "Now make it with my Playbook" : "Now make it without my Playbook";
-  $("m-diffnote").textContent = both ? "Same story and decisions, asked twice." : !has ? "Tell your AI who you are and how you talk, then see the same video written for you." : "Ask for the same video again and compare the two side by side. It uses one more request.";
+  $("m-diffnote").textContent = both ? "Same parts and topic, asked twice." : !has ? "Tell your AI who you are and how you talk, then see the same video written for you." : "Ask for the same video again and compare the two side by side. It uses one more request.";
   const lines = p => p.shots.filter(s => s.say).slice(0, 4).map(s => el("p", {}, gaps(s.say)));
   if (both) { $("m-bare").replaceChildren(...lines(pair.bare)); $("m-own").replaceChildren(...lines(pair.own)); }
   const used = both && pair.own.used || []; $("m-used").replaceChildren(...used.map(x => el("li", { textContent: x })));
@@ -258,6 +308,7 @@ $("m-all").onclick = () => navigator.clipboard.writeText(sheetText(plan)).then((
 /* ---------- help ---------- */
 $("m-ex").onclick = () => show({ ...EXAMPLE, sample: true }, "Claude");
 $("m-mine").onclick = () => { $("m-out").hidden = true; plan = null; try { const l = JSON.parse(box(localStorage, LAST) || "null"); if (l?.p?.shots) show(l.p, l.by, true); } catch (e) {} tidy(); $("v-make").scrollIntoView(); $("m-story").focus({ preventScroll: true }); };
+$("m-niche").onclick = () => navigator.clipboard.writeText(niche(plan?.sample ? "" : job.story)).then(() => say($("m-niche"), "Copied")).catch(() => say($("m-niche"), "Copying was blocked"));
 $("m-how").onclick = () => { $("how").showModal(); $("how-v").play().catch(() => {}); };
 $("how-x").onclick = () => $("how").close(); $("how").onclose = () => $("how-v").pause(); $("how").onclick = e => { if (e.target === $("how")) $("how").close(); };
 
@@ -267,7 +318,7 @@ function usebook() {
   const n = bookLines(book).length; $("m-usebook").checked = $("k-on").checked = job.useBook;
   $("m-book").firstElementChild.hidden = !n; $("m-book").firstElementChild.lastElementChild.textContent = "Use My Playbook, " + n + (n === 1 ? " note" : " notes");
   $("m-book").lastElementChild.textContent = n ? "See what's sent" : "Want it to sound like you? Start My Playbook";
-  $("m-who").placeholder = job.useBook && book.who?.trim() ? "From My Playbook: " + book.who : "A nurse who wants a side income";
+  $("m-who").placeholder = job.useBook && book.who?.trim() ? "From My Playbook: " + book.who : "Leave it empty and your AI picks someone";
   $("k-list").replaceChildren(...bookLines(book).map(x => el("li", { textContent: x }))); $("k-none").hidden = n > 0;
   for (const id of ["k-copy", "k-save", "k-del"]) $(id).disabled = !n;
   ready(); if (plan) differ();
@@ -280,7 +331,6 @@ $("k-save").onclick = () => { file_("my-playbook.json", { app: "viral-video-mach
 /* Two taps to delete, without a pop-up. */
 $("k-del").onclick = () => { const b = $("k-del"); if (b.dataset.sure !== "1") { b.dataset.sure = "1"; b.textContent = "Tap again to delete"; setTimeout(() => { b.dataset.sure = ""; b.textContent = "Delete it all"; }, 4000); return; } b.dataset.sure = ""; b.textContent = "Delete it all"; clearTimeout(t1); book = {}; for (const k in BOOK) $("k-" + k).value = ""; pair.own = null; if (pair.last === "own") pair.last = null; try { const l = JSON.parse(box(localStorage, LAST) || "null"); if (l) box(localStorage, LAST, JSON.stringify({ ...l, pair })); } catch (e) {} saveBook(); usebook(); $("k-note").textContent = "Deleted from this browser."; };
 function file_(name, data) { const a = el("a", { href: URL.createObjectURL(new Blob([JSON.stringify(data, null, 1)], { type: "application/json" })), download: name }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); }
-$("m-asks").append(...["Follow me", "Message me", "Buy it", "Comment one word"].map(t => { const b = el("button", { type: "button", className: "sm", textContent: t }); b.onclick = () => { job.cta = $("m-cta").value = t; hold(); ready(); }; return b; }));
 
 /* ---------- backup, because browsers clear saved data ---------- */
 $("b-save").onclick = () => {
@@ -289,7 +339,7 @@ $("b-save").onclick = () => {
 $("b-load").onchange = async e => { const f = e.target.files[0]; e.target.value = ""; if (!f) return; try { const n = window.VVMStore.restore(JSON.parse(await f.text())); $("b-note").textContent = n + " items loaded. Reloading"; setTimeout(() => location.reload(), 700); } catch (x) { $("b-note").textContent = x instanceof SyntaxError ? "That file isn't a backup from this page." : x.message; } };
 
 /* ---------- start ---------- */
-try { const s = JSON.parse(box(sessionStorage, HOLD) || "null"); if (s) job = { ...job, ...s }; } catch (e) {}
+try { const s = JSON.parse(box(sessionStorage, HOLD) || "null"); if (s) job = { ...job, ...s }; if (job.mode !== "video") job.mode = "mix"; } catch (e) {}
 paint(); link(); comeBack(); usebook();
 db?.doc("state/playbook").get().then(s => { if (!s.exists) return; for (const k in BOOK) if (typeof s.data()[k] === "string") $("k-" + k).value = book[k] = s.data()[k]; usebook(); });
 try { const l = JSON.parse(box(localStorage, LAST) || "null"); if (l?.p?.shots) { pair = l.pair || {}; show(l.p, l.by, true); } } catch (e) {}

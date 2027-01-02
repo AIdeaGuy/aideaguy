@@ -6,6 +6,6 @@ const put = (mark, text) => { if (h.split(mark).length !== 2) throw new Error("E
 put("/*MAKE_CSS*/", get("make.css"));
 put("<!--MAKE-->", get("make.html"));
 put("<!--BOOK-->", get("book.html"));
-put("<!--SCRIPTS-->", ["store.js", "data.js", "logic.js", "core.js", "app.js", "make.js"].map(f => { const s = get(f); if (/<\/script/i.test(s)) throw new Error(f); return "<script>\n" + s + "</script>"; }).join("\n"));
+put("<!--SCRIPTS-->", ["store.js", "data.js", "logic.js", "core.js", "parts.js", "app.js", "make.js"].map(f => { const s = get(f); if (/<\/script/i.test(s)) throw new Error(f); return "<script>\n" + s + "</script>"; }).join("\n"));
 writeFileSync(at("../vvm.html"), h);
 console.log("vvm.html", (h.length / 1024).toFixed(0) + " KB");

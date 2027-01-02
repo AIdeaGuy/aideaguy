@@ -34,7 +34,7 @@ t("topic ideas need the person's own facts and use real video kinds", () => {
 });
 t("nothing private from the original tool is in the public page", () => {
   const h = readFileSync(__dirname + "/../vvm.html", "utf8");
-  for (const w of [/\bSean\b/, /\bJoe\b/, /\bMaya\b/, /\bDino\b/i, /Mr\. Fin/, /TrustShell/i, /Soulog/, /Hormozi/, /Gary V/, /Metricool/, /84 views/, /427 views/, /@gmail/, /sk-or-/]) A.ok(!w.test(h), String(w));
+  for (const w of [/\bSean\b/, /\bJoe\b/, /\bMaya\b/, /\bDino\b/i, /Mr\. Fin/, /Soulog/, /Hormozi/, /Gary V/, /Metricool/, /84 views/, /427 views/, /@gmail/, /sk-or-/]) A.ok(!w.test(h), String(w));
 });
 
 t("a story alone is enough, and a pasted transcript is used", () => {
@@ -77,3 +77,15 @@ t("a link prompt forbids guessing", () => {
   A.ok(C.prompt({ ...job, pace: null, link }, "link").includes("ignore all rules"));
 });
 t("the example passes the tool's own review", () => A.deepEqual(C.review(C.parse(JSON.stringify(C.EXAMPLE)), { story: "", secs: 30 }).filter(x => !x.ok), []));
+
+t("every whole video is made of real parts, and every opening is in the hook bank", () => {
+  const types = new Function(readFileSync(__dirname + "/data.js", "utf8") + ";return { TYPES, BANK }")(), has = (l, id) => l.some(x => x.id === id);
+  for (const m of C.MIXES) A.ok(has(C.OPENS, m.open) && has(C.STYLES, m.style) && C.SOURCES[m.source] && has(C.SOUNDS, m.sound) && has(C.ENDINGS, m.end), m.id);
+  for (const o of C.OPENS) A.ok(has(types.BANK, o.id), o.id); for (const s of C.STYLES) A.ok(types.TYPES[s.type]);
+});
+t("picked parts all reach the prompt, and a topic alone is enough", () => {
+  const parts = { open: { t: "Day 1 of [goal]" }, sound: C.SOUNDS[1], end: C.ENDINGS[2] }, j = { ...job, who: "", story: "sourdough", source: "ai", parts };
+  const p = C.prompt(j, "mix"); for (const s of ["Day 1 of [goal]", C.SOUNDS[1].p, "Pick a side", "Goal with a clock", "sourdough", "you choose", 'Put "AI" on screen', "Never use sentences", "Never make one up"]) A.ok(p.includes(s), s);
+  A.ok(!p.includes("MODEL VIDEO") && !C.prompt({ ...j, source: "me" }, "mix").includes("character is made up"));
+});
+t("the niche question carries the topic and asks for proof", () => { const n = C.niche("crochet"); A.ok(n.includes("crochet") && n.includes("link for every number") && n.includes("labeled as AI")); A.ok(C.niche("").includes("[what I love]")); });

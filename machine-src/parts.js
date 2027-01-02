@@ -1,0 +1,36 @@
+/* What the parts look and sound like: small drawn scenes and short made-up sounds. No footage, no music, nothing borrowed. */
+const SCENES = (() => {
+  const man = (x, y, s, c = "#ff8a52", k = "") => `<g transform="translate(${x} ${y}) scale(${s})"><g class="${k || "bob"}"><path d="M-26 62c0-30 12-40 26-40s26 10 26 40z" fill="${c}"/><circle r="17" fill="#f0c19a"/><path d="M-17-3c0-22 34-22 34 0-8-7-24-8-34 0z" fill="#3a2418"/><circle cx="-6" cy="1" r="1.8" fill="#222"/><circle cx="6" cy="1" r="1.8" fill="#222"/><ellipse class="talk" cy="8.5" rx="4.5" ry="2.6" fill="#8d2f22"/></g></g>`;
+  const bg = c => `<rect width="90" height="160" fill="${c}"/>`;
+  const lines = (x, y, w, c = "#8fa3b8") => [0, 1, 2, 3].map(i => `<rect x="${x}" y="${y + i * 7}" width="${w * [1, .7, .9, .5][i]}" height="3" rx="1.5" fill="${c}"/>`).join("");
+  return {
+    me: bg("#3d5a73") + `<rect x="8" y="22" width="26" height="34" rx="2" fill="#587a96"/><rect x="62" y="40" width="20" height="50" rx="2" fill="#2e4558"/>` + man(45, 92, 1.5, "#ff8a52", "zoom"),
+    life: bg("#8ecae6") + `<g class="slide"><path d="M0 110V70h18v40zM26 110V52h20v58zM54 110V76h22v34zM90 110V70h18v40zM116 110V52h20v58zM144 110V76h22v34z" fill="#45708a"/></g><rect y="108" width="90" height="52" fill="#5c6b57"/>` + man(45, 92, 1.1, "#e63946", "walk"),
+    screen: bg("#1c2733") + `<rect x="7" y="18" width="76" height="92" rx="4" fill="#eef2f6"/><rect x="7" y="18" width="76" height="9" rx="4" fill="#c7d0da"/>` + lines(14, 36, 60) + `<rect class="pulse" x="14" y="72" width="36" height="12" rx="3" fill="#ff4f00"/><path class="cursor" d="M0 0l0 12 3-3 2.400 5 2-1-2.400-5 4.500-.300z" fill="#101113"/>`,
+    mix: bg("#1c2733") + `<rect x="5" y="14" width="80" height="62" rx="4" fill="#eef2f6"/>` + lines(12, 26, 62) + `<rect class="pulse" x="12" y="56" width="30" height="11" rx="3" fill="#ff4f00"/><rect y="84" width="90" height="76" fill="#52796f"/>` + man(45, 112, 1, "#f4a261"),
+    split: `<rect width="45" height="160" fill="#2a6f97"/><rect x="45" width="45" height="160" fill="#a63a08"/><rect class="up" x="12" y="60" width="21" height="100" fill="#8ecae6"/><rect class="up late" x="57" y="86" width="21" height="74" fill="#ffb088"/><circle cx="45" cy="72" r="14" fill="#fff"/><path class="spin" d="M45 72V62" stroke="#101113" stroke-width="2.500" stroke-linecap="round"/><circle cx="45" cy="72" r="2" fill="#101113"/><rect x="44" y="86" width="2" height="74" fill="#fff"/>`,
+    hands: bg("#d8b892") + `<ellipse cx="45" cy="86" rx="31" ry="22" fill="#fff"/><ellipse cx="45" cy="86" rx="23" ry="15" fill="#e9c46a"/><circle cx="38" cy="83" r="4" fill="#c1440e"/><circle cx="52" cy="90" r="4" fill="#5a8f3c"/><circle cx="50" cy="79" r="3" fill="#c1440e"/><g class="work"><path d="M-6 160L22 104q5-9 11-4t0 12L14 160z" fill="#f0c19a"/></g><g class="work late"><path d="M96 160L68 108q-5-9-11-4t0 12l19 44z" fill="#f0c19a"/></g>`,
+    green: bg("#f3efe4") + `<rect x="8" y="16" width="74" height="10" rx="2" fill="#101113"/><rect x="8" y="32" width="74" height="40" rx="2" fill="#a9b7c6"/><path d="M8 72l22-22 16 14 14-20 22 28z" fill="#6c8299"/>` + lines(8, 80, 74, "#bdb7a8") + man(30, 124, .95, "#2a9d8f"),
+    ai: bg("#2b2350") + `<circle class="pulse" cx="45" cy="78" r="38" fill="#4b3d8f"/><g class="bob"><path d="M14 160c0-34 14-46 31-46s31 12 31 46z" fill="#00b4a0"/><rect x="25" y="58" width="40" height="44" rx="17" fill="#cfd8ff"/><path d="M22 74c-3-34 49-34 46 0 0 9-4 16-6 20 2-22-6-26-16-26s-18 2-18 26c-3-4-6-11-6-20z" fill="#e85d9e"/><circle cx="37" cy="80" r="2.600" fill="#1b1440"/><circle cx="53" cy="80" r="2.600" fill="#1b1440"/><ellipse class="talk" cx="45" cy="92" rx="5" ry="2.600" fill="#8d2f5c"/></g><rect x="6" y="8" width="24" height="13" rx="3" fill="#fff"/><text x="18" y="18" font-size="9" font-weight="600" text-anchor="middle" fill="#101113">AI</text>`,
+    photo: bg("#264653") + `<g class="flip1"><rect x="10" y="26" width="70" height="90" rx="3" fill="#fff"/><rect x="15" y="31" width="60" height="66" fill="#e9c46a"/><circle cx="58" cy="48" r="8" fill="#fff6d6"/><path d="M15 97l20-26 14 14 10-10 16 22z" fill="#2a9d8f"/></g><g class="flip2"><rect x="10" y="26" width="70" height="90" rx="3" fill="#fff"/><rect x="15" y="31" width="60" height="66" fill="#e76f51"/><path d="M28 97V58l17-14 17 14v39z" fill="#fff1e6"/><rect x="40" y="76" width="11" height="21" fill="#264653"/></g>`
+  };
+})();
+/* Each sound is a few seconds, made in the browser when tapped. They show the idea. They aren't tracks to post. */
+const playSound = (() => {
+  let ctx = null, out = null, timer = 0;
+  const stop = () => { clearTimeout(timer); if (out) { const o = out; out = null; o.gain.setTargetAtTime(0, ctx.currentTime, .03); setTimeout(() => o.disconnect(), 250); } };
+  const tone = (t, f, d, v = .2, type = "sine", to) => { const o = ctx.createOscillator(), g = ctx.createGain(); o.type = type; o.frequency.setValueAtTime(f, t); if (to) o.frequency.exponentialRampToValueAtTime(to, t + d); g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.001, t + d); o.connect(g).connect(out); o.start(t); o.stop(t + d); };
+  const hiss = (t, d, v, f, q = 1, to) => { const n = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * d), ctx.sampleRate), x = n.getChannelData(0); for (let i = 0; i < x.length; i++) x[i] = Math.random() * 2 - 1; const s = ctx.createBufferSource(), b = ctx.createBiquadFilter(), g = ctx.createGain(); s.buffer = n; b.type = "bandpass"; b.Q.value = q; b.frequency.setValueAtTime(f, t); if (to) b.frequency.exponentialRampToValueAtTime(to, t + d); g.gain.setValueAtTime(to ? .01 : v, t); g.gain.exponentialRampToValueAtTime(to ? v : .001, t + d); s.connect(b).connect(g).connect(out); s.start(t); };
+  const kick = t => tone(t, 130, .25, .6, "sine", 42);
+  const beat = (t, n) => { for (let i = 0; i < n; i++) { kick(t + i * .5); hiss(t + i * .5 + .25, .06, .25, 7000); if (i % 2) hiss(t + i * .5, .14, .35, 1800); } };
+  const MAKE = {
+    tick: t => { for (let i = 0; i < 8; i++) tone(t + i * .5, i % 2 ? 1500 : 2000, .05, .3, "square"); },
+    build: t => { hiss(t, 2, .5, 300, 1, 6000); tone(t, 110, 2, .12, "sawtooth", 440); kick(t + 2.15); tone(t + 2.15, 55, 1.4, .5); hiss(t + 2.15, .8, .3, 900); },
+    beat: t => { beat(t, 8); [220, 262, 196, 233].forEach((f, i) => { tone(t + i, f, .9, .1, "triangle"); tone(t + i, f * 1.5, .9, .07, "triangle"); }); },
+    stop: t => { beat(t, 4); [330, 392, 330, 294].forEach((f, i) => tone(t + i * .5, f, .4, .12, "triangle")); tone(t + 2, 700, .35, .3, "sawtooth", 50); },
+    room: t => { [0, .32, .6, 1.1, 1.38, 1.9, 2.15, 2.4, 2.9].forEach((d, i) => hiss(t + d, .09, .9, 1300 + i % 3 * 700, 3)); tone(t + 3.3, 2400, .7, .1); },
+    voice: t => { [0, .2, .36, .6, 1, 1.18, 1.4, 1.75, 1.95].forEach((d, i) => { const f = 150 + i % 4 * 22; tone(t + d, f, .17, .2, "sawtooth", f * .85); hiss(t + d, .12, .12, 1100, 4); }); }
+  };
+  const play = id => { stop(); const A = window.AudioContext || window.webkitAudioContext; if (!A || !MAKE[id]) return false; ctx ||= new A(); ctx.resume(); out = ctx.createGain(); out.gain.value = .5; out.connect(ctx.destination); MAKE[id](ctx.currentTime + .05); timer = setTimeout(stop, 4500); return true; };
+  return Object.assign(play, { stop });
+})();
