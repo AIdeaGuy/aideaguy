@@ -210,6 +210,7 @@ footer.band{border-top:1px solid var(--line);padding-block:22px 40px}footer .row
 .pic.cap-big i{font-size:30px;top:36%;background:none;text-shadow:0 2px 8px #000;padding:0}.pic.cap-small i{font-size:12px;top:auto;bottom:10%;font-weight:500}.pic.cap-tag i{font-size:13px;top:auto;bottom:8%;left:8%;translate:0 0;font-weight:500;border-radius:3px}
 .phone p[data-cap=big]{font-size:16px}.phone p[data-cap=small]{font-size:11px;font-weight:500}.phone p[data-cap=tag]{font-size:12px;border-radius:2px;font-weight:500}.phone p[data-cap=none]{opacity:.75;font-weight:400;font-size:12px;background:none;text-shadow:0 0 3px #000,0 1px 6px #000}
 .phone p[data-spot=middle]{top:42%}.phone p[data-spot=low]{top:auto;bottom:20%}.phone p[data-spot=near]{top:30%;left:60%}
+#b-swap{font-size:15px;color:var(--slabmute)}#b-swap:empty{display:none}
 
 </style>
 </head>
@@ -229,7 +230,7 @@ footer.band{border-top:1px solid var(--line);padding-block:22px 40px}footer .row
       <p>Skip the blank page and the hours of research. Tap the parts you'd stop scrolling for, add your topic, and your AI writes what to say and what to shoot.</p>
       <form id="m-start"><label for="m-into">What are you into?</label><div><input id="m-into" autocomplete="off" maxlength="300" placeholder="Sourdough, old bikes, my dog"><button class="go">Make my video</button></div></form>
       <p class="mute">Free. No sign-up here. Works with the AI you already use.</p>
-      <button type="button" class="quiet" id="m-how">Watch how it works, 1 minute</button></div>
+      <button type="button" class="quiet" id="m-how">Watch how it works, about a minute</button></div>
     <section class="gets" aria-labelledby="h-gets"><h3 id="h-gets">What you walk away with</h3><p class="mute">Example topic: cleaning cars on weekends</p>
       <div class="getsin"><div class="phone" aria-hidden="true"><div id="h-scene"></div><p id="h-cap"></p></div><ol id="h-shots"></ol></div>
       <button type="button" class="sm" id="m-ex"></button></section>
@@ -241,6 +242,7 @@ footer.band{border-top:1px solid var(--line);padding-block:22px 40px}footer .row
         <div id="b-layers" class="layers" role="group" aria-label="Three layers of the opening" hidden></div>
         <div class="bar0"><h3 id="b-say"></h3><button type="button" class="sm" id="b-mix">Surprise me</button></div>
         <div id="b-grid" class="tiles" role="group" aria-labelledby="b-say"></div>
+        <p id="b-swap" role="status"></p>
         <div id="b-more" class="more" hidden></div><div class="bar0 foot"><div class="row"><button type="button" class="go" id="b-next"></button><button type="button" class="sm" id="b-skip">I'm happy, skip ahead</button></div><p>You can even <button type="button" id="b-own">start from a video or link you have</button></p></div>
       </div>
       <div class="bar0" id="m-bar"><button type="button" class="sm" id="b-back">Back to the parts</button><p id="m-say" role="status"></p></div>
@@ -282,7 +284,7 @@ footer.band{border-top:1px solid var(--line);padding-block:22px 40px}footer .row
 </div></section>
 <dialog id="how" aria-labelledby="how-h"><div class="row thead"><h2 id="how-h">How it works</h2><button type="button" class="sm" id="how-x">Close</button></div>
   <video id="how-v" controls playsinline preload="none" width="960" height="960" poster="vvm-how.jpg" aria-describedby="how-t"><source src="vvm-how.mp4" type="video/mp4"></video>
-  <ol class="steps" id="how-t"><li><b>Tap a video</b> you'd stop scrolling for.</li><li><b>Swap any part:</b> opening, story, look, captions, sound or ending. Follow-up choices appear only when they matter. The opening has three layers: stop them, leave something open, show what they get.</li><li><b>Say what yours is about and who it's for.</b> A few words is enough.</li><li><b>Copy the prompt</b> into ChatGPT, Claude, Gemini or any AI, and paste its answer back.</li><li><b>Film it,</b> shot by shot.</li></ol></dialog>
+  <ol class="steps" id="how-t"><li><b>Tap a video</b> you'd stop scrolling for.</li><li><b>Swap any part:</b> look, captions, opening, story, sound or ending. You only see what fits. More options appear depending on what you pick, so play around and try it out. The opening has three layers: stop them, leave something open, show what they get.</li><li><b>Say what yours is about and who it's for.</b> A few words is enough.</li><li><b>Copy the prompt</b> into ChatGPT, Claude, Gemini or any AI, and paste its answer back.</li><li><b>Film it,</b> shot by shot.</li></ol><p>Built with AI from top creators' best practices, to make it easy to find your winning formula.</p></dialog>
 
 <section id="v-plan" class="band" hidden><div class="in">
   <div class="deck">
@@ -772,19 +774,19 @@ const SOURCES = {
   hybrid: "A hybrid that cuts between me and something else",
   ai: "An AI-made character, labeled as AI"
 };
-/* Captions. fit names the looks a choice makes sense for. */
+/* Captions. */
 const CAPS = [
   { id: "big", n: "Big", d: "One to three words at a time", p: "big words, one to three at a time, only the words that matter" },
   { id: "medium", n: "Medium", d: "One short line", p: "one short line per shot, the point of it and not every word" },
   { id: "small", n: "Small", d: "Every word, like subtitles", p: "small subtitles with every spoken word" },
-  { id: "tag", n: "Name the place", d: "Where you are, like in a movie", fit: ["life", "faceless"], p: "a small tag that names the real place, and the time if it matters, whenever the place changes. Use [place] if I didn't say" },
+  { id: "tag", n: "Name the place", d: "Where you are, like in a movie", p: "a small tag that names the real place, and the time if it matters, whenever the place changes. Use [place] if I didn't say" },
   { id: "none", n: "No captions", d: "Only the picture", p: "none" }
 ];
 /* Follow-up choices. Each one shows up only when something already picked makes it matter, and only the ones that show up reach the prompt. of is the part it belongs to. "auto" is first where the answer should come from the person's own story. */
 const AUTO = { id: "auto", n: "Take it from my story" }, HAS = (...l) => j => l.includes(j.style);
 const MORE = [
   { k: "inside", of: "source", when: j => !!INSIDE[j.source], ask: j => INSIDE[j.source][0], list: j => INSIDE[j.source][1] },
-  { k: "spot", of: "caps", when: j => j.caps !== "none", ask: () => "Where should they sit?", list: () => [{ id: "top", n: "Top", p: "near the top" }, { id: "middle", n: "Middle", p: "in the middle" }, { id: "low", n: "Low", p: "low, but above the app's own buttons and text" }, { id: "near", n: "Next to the thing", p: "right next to the thing they're about" }] },
+  { k: "spot", of: "caps", when: j => j.caps !== "none", ask: () => "Where should they sit?", list: j => [{ id: "top", n: "Top", p: "near the top" }, { id: "middle", n: "Middle", p: "in the middle" }, { id: "low", n: "Low", p: "low, but above the app's own buttons and text" }, { id: "near", n: "Next to the thing", p: "right next to the thing they're about" }].filter(x => x.id === "near" ? !["me", "ai"].includes(j.source) : x.id !== "low" || j.source !== "pip") },
   { k: "joint", of: "style", when: HAS("chain"), ask: () => "Right after the first answer?", list: () => [{ id: "but", n: "But then...", p: "right after the first answer, a \"but then\" that changes it" }, { id: "only", n: "Only if...", p: "right after the first answer, an \"only if\": it's true, but only on one condition" }] },
   { k: "stakes", of: "style", when: HAS("chain", "clock", "danger", "mess", "spark", "until"), ask: () => "What's at stake?", list: () => [AUTO, { id: "money", n: "Money", p: "money" }, { id: "time", n: "Time", p: "time they won't get back" }, { id: "pride", n: "Pride", p: "looking foolish in front of people" }, { id: "love", n: "Someone they love", p: "someone they love" }, { id: "safe", n: "Safety", p: "safety" }] },
   { k: "friction", of: "style", when: HAS("chain", "clock", "spark", "until"), ask: () => "What gets in the way?", list: () => [AUTO, { id: "time", n: "No time", p: "not enough time" }, { id: "cash", n: "No money", p: "not enough money" }, { id: "no", n: "People say no", p: "people who say no" }, { id: "broke", n: "It keeps breaking", p: "it keeps breaking" }, { id: "doubt", n: "Self-doubt", p: "self-doubt" }] },
@@ -798,12 +800,26 @@ const INSIDE = {
   hybrid: ["You, and what else?", [{ id: "screen", n: "Your screen", p: "my screen" }, { id: "hands", n: "Close-ups", p: "close-ups of my hands" }, { id: "place", n: "Places", p: "clips of places and things" }]]
 };
 const follow = job => MORE.filter(m => m.when(job)).map(m => { const list = m.list(job); return { k: m.k, of: m.of, ask: m.ask(job), list, pick: list.find(x => x.id === job[m.k]) || list[0] }; });
-const capsFor = job => CAPS.filter(c => !c.fit || c.fit.includes(job.source));
+/* What doesn't fit the look isn't shown at all. Each rule answers: does this choice still make sense? Anything without a rule always fits. */
+const shows = (j, ...l) => l.includes(INSIDE[j.source] ? j.source + "-" + (INSIDE[j.source][1].find(x => x.id === j.inside) || INSIDE[j.source][1][0]).id : j.source);
+const FIT = {
+  caps: { tag: j => shows(j, "life", "faceless-place", "hybrid-place", "pip-place"), none: j => j.source !== "ai" && !shows(j, "faceless-photo") },
+  // Real work has to be on camera to be heard, and to be raced.
+  sound: { room: j => shows(j, "life", "faceless-hands", "faceless-place", "hybrid-hands", "hybrid-place", "pip-place", "split-two", "split-ba", "frame-phone", "frame-door") },
+  // A made-up character has no past, never bought anything and never got a result.
+  style: { race: j => !shows(j, "faceless-photo", "pip-photo", "me", "ai"), mess: j => j.source !== "ai", spark: j => j.source !== "ai" },
+  twist: { been: j => j.source !== "ai" },
+  open: { "o-boughtscam": j => j.source !== "ai", "i-dumbest": j => j.source !== "ai", "o-race": j => !shows(j, "faceless-photo", "pip-photo", "me", "ai") }
+};
+const ALL = { open: OPENS, twist: TWISTS, dream: DREAMS, style: STYLES, keep: KEEPS, caps: CAPS, sound: SOUNDS, end: ENDINGS };
+const options = (k, job) => ALL[k].filter(x => !FIT[k]?.[x.id] || FIT[k][x.id](job)), capsFor = job => options("caps", job);
+/* After the look changes, anything that no longer fits moves to the nearest choice that does. Returns what moved, so the page can say so. */
+const settle = job => Object.keys(ALL).filter(k => { const l = options(k, job); if (l.some(x => x.id === job[k])) return false; job[k] = (k === "caps" && l.find(x => x.id === "medium") || l[0]).id; return true; });
 /* The chain's own beats change with the picks: what follows the first answer, and whether there's a next video to lead into. */
 const beatsOf = job => { const s = STYLES.find(x => x.id === job.style) || STYLES[0]; return s.id !== "chain" ? s.beats : s.beats.map((b, i) => i === 2 ? job.joint === "only" ? "Only if..." : "But then..." : b).slice(0, job.end === "next" ? 9 : 8); };
 /* Looks were named differently before. A tab that's still open keeps its pick. */
 const OLD = { screen: ["faceless", "screen"], hands: ["faceless", "hands"], photo: ["faceless", "photo"], mix: ["hybrid", "screen"], green: ["frame", "behind"] };
-const upgrade = job => { const o = OLD[job.source]; if (o) [job.source, job.inside] = o; if (!SOURCES[job.source]) job.source = "me"; if (!capsFor(job).some(c => c.id === job.caps)) job.caps = "medium"; return job; };
+const upgrade = job => { const o = OLD[job.source]; if (o) [job.source, job.inside] = o; if (!SOURCES[job.source]) job.source = "me"; settle(job); return job; };
 /* Starting points for someone with a blank page. Brackets are theirs to fill, so a starter can't be sent as it is. */
 const IDEAS = [
   { n: "2027 video challenge", type: "series", story: "I'm posting [number] videos in [number] days in 2027 and showing the real numbers every day. Today is day [number]. The hard part is [what might stop you]." },
@@ -889,6 +905,7 @@ function prompt(job, how) {
       ...(!cap ? [] : cap.id === "none" ? ["- Captions: none. Leave text empty, except for a label that keeps the video honest."] : ["- Captions: " + cap.p + ". Put them " + F.spot.p + ". The text field is what's on screen."]),
       "- Sound: " + sound.p + ". Say where it happens in the show fields. I'll find a sound I'm allowed to use.",
       "- Ending: " + end.n + "." + (F.lead ? " Lead in with " + F.lead.p + ". If I didn't say what's next, write [what's next]." : ""));
+    if (job.source === "faceless") L.push("I never appear on camera. No shot may show my face or need me in the frame. My voice is fine.");
     if (job.source === "ai") L.push("The character is made up. Describe it once in the first show field so it can look the same every time. Put \"AI\" on screen in the first shot. It never claims to be a real person, to have used a product, or to have got a result.");
   }
   else if (how === "idea") {
@@ -1043,7 +1060,7 @@ function freeModels(data, needsImage) {
   return (data || []).filter(m => /:free$/.test(m.id) && !/decider|guard|safety|toolcall|embed/i.test(m.id) && (m.architecture?.output_modalities || ["text"]).includes("text") && (!needsImage || (m.architecture?.input_modalities || []).includes("image")) && (m.context_length || 0) >= 16000)
     .sort((x, y) => rank(x) - rank(y) || (y.context_length || 0) - (x.context_length || 0)).map(m => m.id).slice(0, 3);
 }
-if (typeof module !== "undefined") module.exports = { CAPS, MORE, INSIDE, follow, capsFor, beatsOf, upgrade, HOOK_RULE, KEEPS, TWISTS, DREAMS, STUCK, narrow, vague, gap, OPENS, SOUNDS, ENDINGS, MIXES, niche, EXAMPLE, videoLink, BOOK, bookLines, spoken, reopen, review, fixPrompt, IDEAS, STYLES, SOURCES, findCuts, pacing, prompt, parse, copied, freeModels };
+if (typeof module !== "undefined") module.exports = { CAPS, options, settle, MORE, INSIDE, follow, capsFor, beatsOf, upgrade, HOOK_RULE, KEEPS, TWISTS, DREAMS, STUCK, narrow, vague, gap, OPENS, SOUNDS, ENDINGS, MIXES, niche, EXAMPLE, videoLink, BOOK, bookLines, spoken, reopen, review, fixPrompt, IDEAS, STYLES, SOURCES, findCuts, pacing, prompt, parse, copied, freeModels };
 </script>
 <script>
 /* What the parts look and sound like: small drawn scenes and short made-up sounds. No footage, no music, nothing borrowed. */
@@ -1741,17 +1758,18 @@ addEventListener("paste", e => {
 $("m-onlywords").onclick = () => { job.only = true; tidy(); $("m-words").focus(); };
 
 /* ---------- the board: tap parts you recognize, hear them, see them play ---------- */
+// The look comes right after the whole video, because it decides what the later steps show.
 const PARTS = {
-  mix: ["Whole video", "Tap one you'd stop scrolling for", () => MIXES, "Next: the opening"],
-  open: ["Opening", "Which first line would make you stay?", () => OPENS, "Next: leave it open"],
-  twist: ["Left open", "What would you need to find out?", () => TWISTS, "Next: what they get"],
-  dream: ["What they get", "Why is it worth staying for?", () => DREAMS, "Next: the story"],
-  style: ["Story", "How should it unfold?", () => STYLES, "Next: keep them there"],
-  keep: ["The middle", "What keeps you there halfway through?", () => KEEPS, "Next: the look"],
+  mix: ["Whole video", "Tap one you'd stop scrolling for", () => MIXES, "Next: the look"],
   source: ["Look", "What should people see?", () => Object.keys(SOURCES).map(id => ({ id, n: LOOKS[id][0], d: LOOKS[id][1] })), "Next: the captions"],
-  caps: ["Captions", "How much should they read?", () => capsFor(job), "Next: the sound"],
-  sound: ["Sound", "Tap one to hear it", () => SOUNDS, "Next: the ending"],
-  end: ["Ending", "What should they do when it's over?", () => ENDINGS, "Next: make it yours"]
+  caps: ["Captions", "How much should they read?", () => options("caps", job), "Next: the opening"],
+  open: ["Opening", "Which first line would make you stay?", () => options("open", job), "Next: leave it open"],
+  twist: ["Left open", "What would you need to find out?", () => options("twist", job), "Next: what they get"],
+  dream: ["What they get", "Why is it worth staying for?", () => options("dream", job), "Next: the story"],
+  style: ["Story", "How should it unfold?", () => options("style", job), "Next: keep them there"],
+  keep: ["The middle", "What keeps you there halfway through?", () => options("keep", job), "Next: the sound"],
+  sound: ["Sound", "Tap one to hear it", () => options("sound", job), "Next: the ending"],
+  end: ["Ending", "What should they do when it's over?", () => options("end", job), "Next: make it yours"]
 };
 const LOOKS = { me: ["You, straight to camera", ""], life: ["You, out and about", ""], faceless: ["Faceless", "You're never on screen"], pip: ["Picture in picture", "You, small, in the corner"], split: ["Split screen", "Two things at once"], frame: ["Frame in frame", "A picture inside the picture"], hybrid: ["Hybrid", "It cuts between two looks"], ai: ["An AI character", "Always labeled as AI"] };
 const sceneOf = (source, inside) => { const f = follow({ source, inside }).find(x => x.k === "inside"); return scene(f ? source + "-" + f.pick.id : source); };
@@ -1775,11 +1793,13 @@ function tile(k, x) {
   else a = art("line last", "", el("i", { textContent: x.cta }));
   b.append(a, el("b", { textContent: x.n }), d ? el("span", { textContent: d }) : ""); b.onclick = () => choose(k, x); return b;
 }
+const refit = () => { const m = settle(job).map(k => PARTS[k][0].toLowerCase()); $("b-swap").textContent = m.length ? "Changed to fit this look: " + m.join(", ") + "." : ""; };
 function choose(k, x) {
   if (k === "mix") { for (const f of FULL) job[f] = x[f]; job.mix = x.id; } else { job[k] = x.id; job.mix = ""; }
   if (k === "mix" || k === "style") job.type = part(STYLES, job.style).type;
   if (k === "mix" || k === "end") { if (!job.cta.trim() || ENDINGS.some(e => e.cta === job.cta)) job.cta = part(ENDINGS, job.end).cta; }
-  if (k === "source") job.inside = ""; if (!capsFor(job).some(c => c.id === job.caps)) job.caps = "medium";
+  if (k === "source") job.inside = "";
+  refit();
   if (k === "sound") playSound(x.id);
   paint(); tabOf(k).classList.add("done");
 }
@@ -1793,18 +1813,18 @@ function board(fresh) {
   if (fresh) { $("b-say").textContent = PARTS[tab][1]; $("b-next").textContent = PARTS[tab][3]; $("b-grid").replaceChildren(...PARTS[tab][2]().map(x => tile(tab, x))); $("b-grid").scrollLeft = 0; }
   for (const b of $("b-grid").children) b.setAttribute("aria-pressed", String(b.dataset.id === job[tab]));
   const F = follow(job), mine = F.filter(f => f.of === tab); $("b-more").hidden = !mine.length;
-  $("b-more").replaceChildren(...mine.map(f => { const g = el("div", { role: "group", ariaLabel: f.ask }, el("b", { textContent: f.ask })), r = el("div", { className: "opts" }); g.append(r); r.append(...f.list.map(x => { const b = el("button", { type: "button", textContent: x.n }); b.dataset.f = f.k + "-" + x.id; b.setAttribute("aria-pressed", String(x === f.pick)); b.onclick = () => { job[f.k] = x.id; job.mix = ""; paint(); $("b-more").querySelector('[data-f="' + b.dataset.f + '"]')?.focus({ preventScroll: true }); }; return b; })); return g; }));
+  $("b-more").replaceChildren(...mine.map(f => { const g = el("div", { role: "group", ariaLabel: f.ask }, el("b", { textContent: f.ask })), r = el("div", { className: "opts" }); g.append(r); r.append(...f.list.map(x => { const b = el("button", { type: "button", textContent: x.n }); b.dataset.f = f.k + "-" + x.id; b.setAttribute("aria-pressed", String(x === f.pick)); b.onclick = () => { job[f.k] = x.id; job.mix = ""; refit(); paint(); $("b-more").querySelector('[data-f="' + b.dataset.f + '"]')?.focus({ preventScroll: true }); }; return b; })); return g; }));
   if (tab === "source") for (const b of $("b-grid").children) b.querySelector("svg").outerHTML = sceneOf(b.dataset.id, b.dataset.id === job.source ? job.inside : "");
   const got = k => F.find(f => f.k === k)?.pick; now.source += got("inside") ? ", " + got("inside").n.toLowerCase() : ""; now.caps += got("spot") ? ", " + got("spot").n.toLowerCase() : "";
   $("b-cap").dataset.cap = job.caps; $("b-cap").dataset.spot = got("spot")?.id || "";
-  $("b-scene").innerHTML = sceneOf(job.source, job.inside); $("b-list").replaceChildren(...["open", "style", "source", "sound", "end"].map(k => el("li", {}, el("span", { textContent: PARTS[k][0] }), " " + (k === "open" ? LAYER.map(l => now[l]).join(", then ") : k === "style" ? now.style + ". Halfway: " + now.keep : k === "source" ? now.source + ". Captions: " + now.caps.toLowerCase() : now[k]))));
+  $("b-scene").innerHTML = sceneOf(job.source, job.inside); $("b-list").replaceChildren(...["source", "open", "style", "sound", "end"].map(k => el("li", {}, el("span", { textContent: PARTS[k][0] }), " " + (k === "open" ? LAYER.map(l => now[l]).join(", then ") : k === "style" ? now.style + ". Halfway: " + now.keep : k === "source" ? now.source + ". Captions: " + now.caps.toLowerCase() : now[k]))));
   beat = 0; frame();
 }
-function go(k) { tab = k; board(true); }
+function go(k) { tab = k; $("b-swap").textContent = ""; board(true); }
 $("b-tabs").append(...Object.entries(PARTS).filter(([k]) => top(k) === k).map(([k, p]) => { const b = el("button", { type: "button" }, el("small", { textContent: p[0] }), el("b")); b.dataset.k = k; b.onclick = () => go(k); return b; }));
 $("b-skip").onclick = () => { $("m-story").scrollIntoView({ block: "center" }); $("m-story").focus({ preventScroll: true }); };
 $("b-next").onclick = () => { const K = Object.keys(PARTS), i = K.indexOf(tab); tabOf(tab).classList.add("done"); if (i < K.length - 1) { go(K[i + 1]); tabOf(tab).scrollIntoView({ block: "nearest", inline: "center" }); } else { $("m-story").scrollIntoView({ block: "center" }); $("m-story").focus({ preventScroll: true }); } };
-$("b-mix").onclick = () => { const r = l => l[Math.floor(Math.random() * l.length)]; job.open = r(OPENS).id; job.twist = r(TWISTS).id; job.dream = r(DREAMS).id; job.style = r(STYLES).id; job.keep = r(KEEPS).id; job.source = r(Object.keys(SOURCES)); job.inside = r(INSIDE[job.source]?.[1] || [{ id: "" }]).id; job.caps = r(capsFor(job)).id; job.spot = r(["top", "middle", "low"]); job.sound = r(SOUNDS).id; job.mix = ""; choose("end", r(ENDINGS)); job.type = part(STYLES, job.style).type; paint(); };
+$("b-mix").onclick = () => { const r = l => l[Math.floor(Math.random() * l.length)]; job.source = r(Object.keys(SOURCES)); job.inside = r(INSIDE[job.source]?.[1] || [{ id: "" }]).id; for (const k of ["open", "twist", "dream", "style", "keep", "caps", "sound"]) job[k] = r(options(k, job)).id; job.spot = r(["top", "middle", "low"]);  job.mix = ""; choose("end", r(ENDINGS)); job.type = part(STYLES, job.style).type; paint(); };
 $("b-hear").onclick = () => { playSound(job.sound); beat = 0; frame(); };
 $("b-own").onclick = () => mode("video"); $("b-back").onclick = () => mode("mix");
 /* The little phone plays the parts in order: opening, story beats, ending. */

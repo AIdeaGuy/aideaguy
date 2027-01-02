@@ -85,19 +85,19 @@ const SOURCES = {
   hybrid: "A hybrid that cuts between me and something else",
   ai: "An AI-made character, labeled as AI"
 };
-/* Captions. fit names the looks a choice makes sense for. */
+/* Captions. */
 const CAPS = [
   { id: "big", n: "Big", d: "One to three words at a time", p: "big words, one to three at a time, only the words that matter" },
   { id: "medium", n: "Medium", d: "One short line", p: "one short line per shot, the point of it and not every word" },
   { id: "small", n: "Small", d: "Every word, like subtitles", p: "small subtitles with every spoken word" },
-  { id: "tag", n: "Name the place", d: "Where you are, like in a movie", fit: ["life", "faceless"], p: "a small tag that names the real place, and the time if it matters, whenever the place changes. Use [place] if I didn't say" },
+  { id: "tag", n: "Name the place", d: "Where you are, like in a movie", p: "a small tag that names the real place, and the time if it matters, whenever the place changes. Use [place] if I didn't say" },
   { id: "none", n: "No captions", d: "Only the picture", p: "none" }
 ];
 /* Follow-up choices. Each one shows up only when something already picked makes it matter, and only the ones that show up reach the prompt. of is the part it belongs to. "auto" is first where the answer should come from the person's own story. */
 const AUTO = { id: "auto", n: "Take it from my story" }, HAS = (...l) => j => l.includes(j.style);
 const MORE = [
   { k: "inside", of: "source", when: j => !!INSIDE[j.source], ask: j => INSIDE[j.source][0], list: j => INSIDE[j.source][1] },
-  { k: "spot", of: "caps", when: j => j.caps !== "none", ask: () => "Where should they sit?", list: () => [{ id: "top", n: "Top", p: "near the top" }, { id: "middle", n: "Middle", p: "in the middle" }, { id: "low", n: "Low", p: "low, but above the app's own buttons and text" }, { id: "near", n: "Next to the thing", p: "right next to the thing they're about" }] },
+  { k: "spot", of: "caps", when: j => j.caps !== "none", ask: () => "Where should they sit?", list: j => [{ id: "top", n: "Top", p: "near the top" }, { id: "middle", n: "Middle", p: "in the middle" }, { id: "low", n: "Low", p: "low, but above the app's own buttons and text" }, { id: "near", n: "Next to the thing", p: "right next to the thing they're about" }].filter(x => x.id === "near" ? !["me", "ai"].includes(j.source) : x.id !== "low" || j.source !== "pip") },
   { k: "joint", of: "style", when: HAS("chain"), ask: () => "Right after the first answer?", list: () => [{ id: "but", n: "But then...", p: "right after the first answer, a \"but then\" that changes it" }, { id: "only", n: "Only if...", p: "right after the first answer, an \"only if\": it's true, but only on one condition" }] },
   { k: "stakes", of: "style", when: HAS("chain", "clock", "danger", "mess", "spark", "until"), ask: () => "What's at stake?", list: () => [AUTO, { id: "money", n: "Money", p: "money" }, { id: "time", n: "Time", p: "time they won't get back" }, { id: "pride", n: "Pride", p: "looking foolish in front of people" }, { id: "love", n: "Someone they love", p: "someone they love" }, { id: "safe", n: "Safety", p: "safety" }] },
   { k: "friction", of: "style", when: HAS("chain", "clock", "spark", "until"), ask: () => "What gets in the way?", list: () => [AUTO, { id: "time", n: "No time", p: "not enough time" }, { id: "cash", n: "No money", p: "not enough money" }, { id: "no", n: "People say no", p: "people who say no" }, { id: "broke", n: "It keeps breaking", p: "it keeps breaking" }, { id: "doubt", n: "Self-doubt", p: "self-doubt" }] },
@@ -111,12 +111,26 @@ const INSIDE = {
   hybrid: ["You, and what else?", [{ id: "screen", n: "Your screen", p: "my screen" }, { id: "hands", n: "Close-ups", p: "close-ups of my hands" }, { id: "place", n: "Places", p: "clips of places and things" }]]
 };
 const follow = job => MORE.filter(m => m.when(job)).map(m => { const list = m.list(job); return { k: m.k, of: m.of, ask: m.ask(job), list, pick: list.find(x => x.id === job[m.k]) || list[0] }; });
-const capsFor = job => CAPS.filter(c => !c.fit || c.fit.includes(job.source));
+/* What doesn't fit the look isn't shown at all. Each rule answers: does this choice still make sense? Anything without a rule always fits. */
+const shows = (j, ...l) => l.includes(INSIDE[j.source] ? j.source + "-" + (INSIDE[j.source][1].find(x => x.id === j.inside) || INSIDE[j.source][1][0]).id : j.source);
+const FIT = {
+  caps: { tag: j => shows(j, "life", "faceless-place", "hybrid-place", "pip-place"), none: j => j.source !== "ai" && !shows(j, "faceless-photo") },
+  // Real work has to be on camera to be heard, and to be raced.
+  sound: { room: j => shows(j, "life", "faceless-hands", "faceless-place", "hybrid-hands", "hybrid-place", "pip-place", "split-two", "split-ba", "frame-phone", "frame-door") },
+  // A made-up character has no past, never bought anything and never got a result.
+  style: { race: j => !shows(j, "faceless-photo", "pip-photo", "me", "ai"), mess: j => j.source !== "ai", spark: j => j.source !== "ai" },
+  twist: { been: j => j.source !== "ai" },
+  open: { "o-boughtscam": j => j.source !== "ai", "i-dumbest": j => j.source !== "ai", "o-race": j => !shows(j, "faceless-photo", "pip-photo", "me", "ai") }
+};
+const ALL = { open: OPENS, twist: TWISTS, dream: DREAMS, style: STYLES, keep: KEEPS, caps: CAPS, sound: SOUNDS, end: ENDINGS };
+const options = (k, job) => ALL[k].filter(x => !FIT[k]?.[x.id] || FIT[k][x.id](job)), capsFor = job => options("caps", job);
+/* After the look changes, anything that no longer fits moves to the nearest choice that does. Returns what moved, so the page can say so. */
+const settle = job => Object.keys(ALL).filter(k => { const l = options(k, job); if (l.some(x => x.id === job[k])) return false; job[k] = (k === "caps" && l.find(x => x.id === "medium") || l[0]).id; return true; });
 /* The chain's own beats change with the picks: what follows the first answer, and whether there's a next video to lead into. */
 const beatsOf = job => { const s = STYLES.find(x => x.id === job.style) || STYLES[0]; return s.id !== "chain" ? s.beats : s.beats.map((b, i) => i === 2 ? job.joint === "only" ? "Only if..." : "But then..." : b).slice(0, job.end === "next" ? 9 : 8); };
 /* Looks were named differently before. A tab that's still open keeps its pick. */
 const OLD = { screen: ["faceless", "screen"], hands: ["faceless", "hands"], photo: ["faceless", "photo"], mix: ["hybrid", "screen"], green: ["frame", "behind"] };
-const upgrade = job => { const o = OLD[job.source]; if (o) [job.source, job.inside] = o; if (!SOURCES[job.source]) job.source = "me"; if (!capsFor(job).some(c => c.id === job.caps)) job.caps = "medium"; return job; };
+const upgrade = job => { const o = OLD[job.source]; if (o) [job.source, job.inside] = o; if (!SOURCES[job.source]) job.source = "me"; settle(job); return job; };
 /* Starting points for someone with a blank page. Brackets are theirs to fill, so a starter can't be sent as it is. */
 const IDEAS = [
   { n: "2027 video challenge", type: "series", story: "I'm posting [number] videos in [number] days in 2027 and showing the real numbers every day. Today is day [number]. The hard part is [what might stop you]." },
@@ -202,6 +216,7 @@ function prompt(job, how) {
       ...(!cap ? [] : cap.id === "none" ? ["- Captions: none. Leave text empty, except for a label that keeps the video honest."] : ["- Captions: " + cap.p + ". Put them " + F.spot.p + ". The text field is what's on screen."]),
       "- Sound: " + sound.p + ". Say where it happens in the show fields. I'll find a sound I'm allowed to use.",
       "- Ending: " + end.n + "." + (F.lead ? " Lead in with " + F.lead.p + ". If I didn't say what's next, write [what's next]." : ""));
+    if (job.source === "faceless") L.push("I never appear on camera. No shot may show my face or need me in the frame. My voice is fine.");
     if (job.source === "ai") L.push("The character is made up. Describe it once in the first show field so it can look the same every time. Put \"AI\" on screen in the first shot. It never claims to be a real person, to have used a product, or to have got a result.");
   }
   else if (how === "idea") {
@@ -356,4 +371,4 @@ function freeModels(data, needsImage) {
   return (data || []).filter(m => /:free$/.test(m.id) && !/decider|guard|safety|toolcall|embed/i.test(m.id) && (m.architecture?.output_modalities || ["text"]).includes("text") && (!needsImage || (m.architecture?.input_modalities || []).includes("image")) && (m.context_length || 0) >= 16000)
     .sort((x, y) => rank(x) - rank(y) || (y.context_length || 0) - (x.context_length || 0)).map(m => m.id).slice(0, 3);
 }
-if (typeof module !== "undefined") module.exports = { CAPS, MORE, INSIDE, follow, capsFor, beatsOf, upgrade, HOOK_RULE, KEEPS, TWISTS, DREAMS, STUCK, narrow, vague, gap, OPENS, SOUNDS, ENDINGS, MIXES, niche, EXAMPLE, videoLink, BOOK, bookLines, spoken, reopen, review, fixPrompt, IDEAS, STYLES, SOURCES, findCuts, pacing, prompt, parse, copied, freeModels };
+if (typeof module !== "undefined") module.exports = { CAPS, options, settle, MORE, INSIDE, follow, capsFor, beatsOf, upgrade, HOOK_RULE, KEEPS, TWISTS, DREAMS, STUCK, narrow, vague, gap, OPENS, SOUNDS, ENDINGS, MIXES, niche, EXAMPLE, videoLink, BOOK, bookLines, spoken, reopen, review, fixPrompt, IDEAS, STYLES, SOURCES, findCuts, pacing, prompt, parse, copied, freeModels };

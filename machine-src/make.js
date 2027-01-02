@@ -103,17 +103,18 @@ addEventListener("paste", e => {
 $("m-onlywords").onclick = () => { job.only = true; tidy(); $("m-words").focus(); };
 
 /* ---------- the board: tap parts you recognize, hear them, see them play ---------- */
+// The look comes right after the whole video, because it decides what the later steps show.
 const PARTS = {
-  mix: ["Whole video", "Tap one you'd stop scrolling for", () => MIXES, "Next: the opening"],
-  open: ["Opening", "Which first line would make you stay?", () => OPENS, "Next: leave it open"],
-  twist: ["Left open", "What would you need to find out?", () => TWISTS, "Next: what they get"],
-  dream: ["What they get", "Why is it worth staying for?", () => DREAMS, "Next: the story"],
-  style: ["Story", "How should it unfold?", () => STYLES, "Next: keep them there"],
-  keep: ["The middle", "What keeps you there halfway through?", () => KEEPS, "Next: the look"],
+  mix: ["Whole video", "Tap one you'd stop scrolling for", () => MIXES, "Next: the look"],
   source: ["Look", "What should people see?", () => Object.keys(SOURCES).map(id => ({ id, n: LOOKS[id][0], d: LOOKS[id][1] })), "Next: the captions"],
-  caps: ["Captions", "How much should they read?", () => capsFor(job), "Next: the sound"],
-  sound: ["Sound", "Tap one to hear it", () => SOUNDS, "Next: the ending"],
-  end: ["Ending", "What should they do when it's over?", () => ENDINGS, "Next: make it yours"]
+  caps: ["Captions", "How much should they read?", () => options("caps", job), "Next: the opening"],
+  open: ["Opening", "Which first line would make you stay?", () => options("open", job), "Next: leave it open"],
+  twist: ["Left open", "What would you need to find out?", () => options("twist", job), "Next: what they get"],
+  dream: ["What they get", "Why is it worth staying for?", () => options("dream", job), "Next: the story"],
+  style: ["Story", "How should it unfold?", () => options("style", job), "Next: keep them there"],
+  keep: ["The middle", "What keeps you there halfway through?", () => options("keep", job), "Next: the sound"],
+  sound: ["Sound", "Tap one to hear it", () => options("sound", job), "Next: the ending"],
+  end: ["Ending", "What should they do when it's over?", () => options("end", job), "Next: make it yours"]
 };
 const LOOKS = { me: ["You, straight to camera", ""], life: ["You, out and about", ""], faceless: ["Faceless", "You're never on screen"], pip: ["Picture in picture", "You, small, in the corner"], split: ["Split screen", "Two things at once"], frame: ["Frame in frame", "A picture inside the picture"], hybrid: ["Hybrid", "It cuts between two looks"], ai: ["An AI character", "Always labeled as AI"] };
 const sceneOf = (source, inside) => { const f = follow({ source, inside }).find(x => x.k === "inside"); return scene(f ? source + "-" + f.pick.id : source); };
@@ -137,11 +138,13 @@ function tile(k, x) {
   else a = art("line last", "", el("i", { textContent: x.cta }));
   b.append(a, el("b", { textContent: x.n }), d ? el("span", { textContent: d }) : ""); b.onclick = () => choose(k, x); return b;
 }
+const refit = () => { const m = settle(job).map(k => PARTS[k][0].toLowerCase()); $("b-swap").textContent = m.length ? "Changed to fit this look: " + m.join(", ") + "." : ""; };
 function choose(k, x) {
   if (k === "mix") { for (const f of FULL) job[f] = x[f]; job.mix = x.id; } else { job[k] = x.id; job.mix = ""; }
   if (k === "mix" || k === "style") job.type = part(STYLES, job.style).type;
   if (k === "mix" || k === "end") { if (!job.cta.trim() || ENDINGS.some(e => e.cta === job.cta)) job.cta = part(ENDINGS, job.end).cta; }
-  if (k === "source") job.inside = ""; if (!capsFor(job).some(c => c.id === job.caps)) job.caps = "medium";
+  if (k === "source") job.inside = "";
+  refit();
   if (k === "sound") playSound(x.id);
   paint(); tabOf(k).classList.add("done");
 }
@@ -155,18 +158,18 @@ function board(fresh) {
   if (fresh) { $("b-say").textContent = PARTS[tab][1]; $("b-next").textContent = PARTS[tab][3]; $("b-grid").replaceChildren(...PARTS[tab][2]().map(x => tile(tab, x))); $("b-grid").scrollLeft = 0; }
   for (const b of $("b-grid").children) b.setAttribute("aria-pressed", String(b.dataset.id === job[tab]));
   const F = follow(job), mine = F.filter(f => f.of === tab); $("b-more").hidden = !mine.length;
-  $("b-more").replaceChildren(...mine.map(f => { const g = el("div", { role: "group", ariaLabel: f.ask }, el("b", { textContent: f.ask })), r = el("div", { className: "opts" }); g.append(r); r.append(...f.list.map(x => { const b = el("button", { type: "button", textContent: x.n }); b.dataset.f = f.k + "-" + x.id; b.setAttribute("aria-pressed", String(x === f.pick)); b.onclick = () => { job[f.k] = x.id; job.mix = ""; paint(); $("b-more").querySelector('[data-f="' + b.dataset.f + '"]')?.focus({ preventScroll: true }); }; return b; })); return g; }));
+  $("b-more").replaceChildren(...mine.map(f => { const g = el("div", { role: "group", ariaLabel: f.ask }, el("b", { textContent: f.ask })), r = el("div", { className: "opts" }); g.append(r); r.append(...f.list.map(x => { const b = el("button", { type: "button", textContent: x.n }); b.dataset.f = f.k + "-" + x.id; b.setAttribute("aria-pressed", String(x === f.pick)); b.onclick = () => { job[f.k] = x.id; job.mix = ""; refit(); paint(); $("b-more").querySelector('[data-f="' + b.dataset.f + '"]')?.focus({ preventScroll: true }); }; return b; })); return g; }));
   if (tab === "source") for (const b of $("b-grid").children) b.querySelector("svg").outerHTML = sceneOf(b.dataset.id, b.dataset.id === job.source ? job.inside : "");
   const got = k => F.find(f => f.k === k)?.pick; now.source += got("inside") ? ", " + got("inside").n.toLowerCase() : ""; now.caps += got("spot") ? ", " + got("spot").n.toLowerCase() : "";
   $("b-cap").dataset.cap = job.caps; $("b-cap").dataset.spot = got("spot")?.id || "";
-  $("b-scene").innerHTML = sceneOf(job.source, job.inside); $("b-list").replaceChildren(...["open", "style", "source", "sound", "end"].map(k => el("li", {}, el("span", { textContent: PARTS[k][0] }), " " + (k === "open" ? LAYER.map(l => now[l]).join(", then ") : k === "style" ? now.style + ". Halfway: " + now.keep : k === "source" ? now.source + ". Captions: " + now.caps.toLowerCase() : now[k]))));
+  $("b-scene").innerHTML = sceneOf(job.source, job.inside); $("b-list").replaceChildren(...["source", "open", "style", "sound", "end"].map(k => el("li", {}, el("span", { textContent: PARTS[k][0] }), " " + (k === "open" ? LAYER.map(l => now[l]).join(", then ") : k === "style" ? now.style + ". Halfway: " + now.keep : k === "source" ? now.source + ". Captions: " + now.caps.toLowerCase() : now[k]))));
   beat = 0; frame();
 }
-function go(k) { tab = k; board(true); }
+function go(k) { tab = k; $("b-swap").textContent = ""; board(true); }
 $("b-tabs").append(...Object.entries(PARTS).filter(([k]) => top(k) === k).map(([k, p]) => { const b = el("button", { type: "button" }, el("small", { textContent: p[0] }), el("b")); b.dataset.k = k; b.onclick = () => go(k); return b; }));
 $("b-skip").onclick = () => { $("m-story").scrollIntoView({ block: "center" }); $("m-story").focus({ preventScroll: true }); };
 $("b-next").onclick = () => { const K = Object.keys(PARTS), i = K.indexOf(tab); tabOf(tab).classList.add("done"); if (i < K.length - 1) { go(K[i + 1]); tabOf(tab).scrollIntoView({ block: "nearest", inline: "center" }); } else { $("m-story").scrollIntoView({ block: "center" }); $("m-story").focus({ preventScroll: true }); } };
-$("b-mix").onclick = () => { const r = l => l[Math.floor(Math.random() * l.length)]; job.open = r(OPENS).id; job.twist = r(TWISTS).id; job.dream = r(DREAMS).id; job.style = r(STYLES).id; job.keep = r(KEEPS).id; job.source = r(Object.keys(SOURCES)); job.inside = r(INSIDE[job.source]?.[1] || [{ id: "" }]).id; job.caps = r(capsFor(job)).id; job.spot = r(["top", "middle", "low"]); job.sound = r(SOUNDS).id; job.mix = ""; choose("end", r(ENDINGS)); job.type = part(STYLES, job.style).type; paint(); };
+$("b-mix").onclick = () => { const r = l => l[Math.floor(Math.random() * l.length)]; job.source = r(Object.keys(SOURCES)); job.inside = r(INSIDE[job.source]?.[1] || [{ id: "" }]).id; for (const k of ["open", "twist", "dream", "style", "keep", "caps", "sound"]) job[k] = r(options(k, job)).id; job.spot = r(["top", "middle", "low"]);  job.mix = ""; choose("end", r(ENDINGS)); job.type = part(STYLES, job.style).type; paint(); };
 $("b-hear").onclick = () => { playSound(job.sound); beat = 0; frame(); };
 $("b-own").onclick = () => mode("video"); $("b-back").onclick = () => mode("mix");
 /* The little phone plays the parts in order: opening, story beats, ending. */

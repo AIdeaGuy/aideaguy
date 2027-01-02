@@ -124,3 +124,12 @@ t("follow-up choices show only when they matter, and hidden ones never reach the
 });
 t("looks with an old name keep the same pick", () => { for (const [o, s, i] of [["hands", "faceless", "hands"], ["mix", "hybrid", "screen"], ["green", "frame", "behind"]]) { const j = C.upgrade({ source: o, caps: "big" }); A.deepEqual([j.source, j.inside], [s, i]); } A.equal(C.upgrade({ source: "x", caps: "tag" }).caps, "medium"); });
 t("every look has a drawing", () => { const S = new Function(readFileSync(__dirname + "/parts.js", "utf8") + ";return SCENES")(); for (const s in C.SOURCES) for (const x of C.INSIDE[s]?.[1] || [null]) A.ok(S[x ? s + "-" + x.id : s], s + (x?.id || "")); });
+t("choices that don't fit the look aren't offered, and a pick that stops fitting moves", () => {
+  const ids = (k, source, inside) => C.options(k, { source, inside }).map(x => x.id), no = (k, id, ...l) => A.ok(!ids(k, ...l).includes(id), id + " " + l);
+  no("style", "race", "faceless", "photo"); no("sound", "room", "faceless", "screen"); no("caps", "tag", "faceless", "hands"); no("caps", "none", "faceless", "photo"); no("twist", "been", "ai"); no("style", "mess", "ai");
+  A.ok(ids("sound", "faceless", "hands").includes("room") && ids("caps", "faceless", "place").includes("tag"));
+  const j = { ...C.MIXES.find(m => m.id === "hands"), source: "faceless", inside: "photo" }; A.deepEqual(C.settle(j), ["caps", "sound"]); A.deepEqual(C.settle(j), []);
+  for (const m of C.MIXES) A.deepEqual(C.settle({ ...m }), [], m.id);
+  for (const s in C.SOURCES) for (const x of C.INSIDE[s]?.[1] || [{}]) for (const k of ["open", "twist", "dream", "style", "keep", "caps", "sound", "end"]) A.ok(ids(k, s, x.id).length >= 3, s + k);
+  const parts = { open: { t: "x" }, twist: C.TWISTS[0], dream: C.DREAMS[0], keep: C.KEEPS[0], sound: C.SOUNDS[0], end: C.ENDINGS[1] }; A.ok(C.prompt({ ...job, parts, source: "faceless", caps: "big" }, "mix").includes("I never appear on camera")); A.ok(!C.prompt({ ...job, parts, source: "me", caps: "big" }, "mix").includes("I never appear"));
+});
