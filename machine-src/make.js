@@ -14,7 +14,7 @@ async function study(file) {
   const mine = ++studying, say = t => { if (mine === studying) $("m-say").textContent = t; };
   if (!file) return;
   if (!/^video\//.test(file.type) && !/\.(mp4|mov|webm|m4v)$/i.test(file.name)) return say("That isn't a video. Try an MP4, MOV or WebM file.");
-  say("Opening the video"); $("m-stills").replaceChildren(); $("m-pace").textContent = ""; job.pace = null; job.sheet = ""; ready();
+  say("Opening the video"); $("m-stills").replaceChildren(); $("m-pace").textContent = ""; job.pace = null; job.sheet = ""; job.cuts = []; $("m-video").classList.remove("got"); model(); ready();
   const v = el("video", { muted: true, playsInline: true, preload: "auto" }), url = URL.createObjectURL(file);
   try {
     const open = wait(v, "loadeddata", 20000); v.src = url; v.load(); await open;
@@ -43,7 +43,7 @@ async function study(file) {
       if (i % 6 === 0) say("Studying it: " + Math.round(100 * i / n) + "%");
     }
     const cuts = findCuts(at, diff);
-    job.pace = pacing(T, cuts); job.sheet = sheet.toDataURL("image/jpeg", .72);
+    job.pace = pacing(T, cuts); job.cuts = cuts; job.shape = v.videoWidth / v.videoHeight; job.sheet = sheet.toDataURL("image/jpeg", .72);
     stills(); say(D > 180 ? "Done. Only the first 3 minutes were studied." : "Done. The video itself stays on this device."); hold(); ready();
   } catch (e) {
     say(e.message === "slow" ? "The video took too long to read. Try a shorter copy." : "This browser can't read that video. iPhone videos often need the \"Most Compatible\" camera setting. An MP4 works best.");
@@ -51,8 +51,20 @@ async function study(file) {
 }
 function stills() {
   const p = job.pace; if (!p) return;
-  $("m-stills").replaceChildren(el("img", { src: job.sheet, alt: "Twelve stills from your video, in order, each with its time" }));
+  /* The sheet is a 4 by 3 grid with a 30px label strip above each still. */
+  const cw = job.shape >= 1 ? 380 : 270, ch = Math.round(cw / (job.shape || .5625));
+  $("m-stills").replaceChildren(...Array.from({ length: 12 }, (_, i) => { const f = el("figure", { role: "img", ariaLabel: "Still " + (i + 1) + " of 12" }); f.style.aspectRatio = cw + "/" + (ch + 30); f.style.backgroundImage = "url(" + job.sheet + ")"; f.style.backgroundPosition = i % 4 / 3 * 100 + "% " + Math.floor(i / 4) / 2 * 100 + "%"; return f; }));
+  $("m-video").classList.add("got"); model();
+}
+function pace(p) {
   $("m-pace").textContent = p.secs + " seconds, about " + p.shots + (p.shots === 1 ? " shot" : " shots, a new one every " + p.each + " seconds") + ". " + (p.early ? p.early + (p.early === 1 ? " cut" : " cuts") + " in the first 3 seconds." : "No cut in the first 3 seconds.");
+}
+/* The model's timeline: real cuts when there's a video, the named beats when it's a style. */
+function strip(box, parts) { box.replaceChildren(...parts.map(([n, size, t]) => { const i = el("i", { title: t, textContent: n }); i.style.flex = size + " 1 0"; return i; })); }
+function model() {
+  if (job.mode === "style") { const s = STYLES.find(x => x.id === job.style); strip($("m-model"), s.beats.map(b => ["", 1, b])); $("m-pace").textContent = s.beats.join(". ") + "."; return; }
+  const p = job.pace; if (!p) { $("m-model").replaceChildren(); $("m-pace").textContent = "Every cut in your video shows up here."; return; }
+  const at = [0, ...(job.cuts || []), p.secs]; strip($("m-model"), at.slice(1).map((t, i) => ["", Math.max(.2, t - at[i]), clock(at[i]) + " to " + clock(t)])); pace(p);
 }
 const drop = $("m-drop"), file = $("m-file");
 file.onchange = () => { study(file.files[0]); file.value = ""; };
@@ -62,9 +74,9 @@ drop.addEventListener("drop", e => study(e.dataTransfer.files[0]));
 for (const ev of ["dragover", "drop"]) addEventListener(ev, e => e.preventDefault());
 
 /* ---------- choices ---------- */
-function mode(m) { job.mode = m; for (const b of $("m-mode").children) b.setAttribute("aria-pressed", String(b.dataset.m === m)); $("m-video").hidden = m !== "video"; $("m-style").hidden = m !== "style"; hold(); ready(); }
+function mode(m) { job.mode = m; for (const b of $("m-mode").children) b.setAttribute("aria-pressed", String(b.dataset.m === m)); $("m-video").hidden = m !== "video"; $("m-style").hidden = m !== "style"; $("m-said").hidden = m !== "video"; model(); hold(); ready(); }
 for (const b of $("m-mode").children) b.onclick = () => mode(b.dataset.m);
-$("m-style").replaceChildren(...STYLES.map(s => { const b = el("button", { type: "button" }, el("b", { textContent: s.n }), el("span", { textContent: s.d })); b.dataset.s = s.id; b.onclick = () => { job.style = s.id; job.type = s.type; pick(); hold(); ready(); }; return b; }));
+$("m-style").replaceChildren(...STYLES.map(s => { const b = el("button", { type: "button" }, el("b", { textContent: s.n }), el("span", { textContent: s.d })); b.dataset.s = s.id; b.onclick = () => { job.style = s.id; job.type = s.type; pick(); model(); hold(); ready(); }; return b; }));
 function pick() { for (const b of $("m-style").children) b.setAttribute("aria-pressed", String(b.dataset.s === job.style)); $("m-type").value = job.type; }
 for (const k in TYPES) $("m-type").append(new Option(TYPES[k], k));
 for (const k in SOURCES) $("m-source").append(new Option(SOURCES[k], k));
@@ -113,6 +125,7 @@ function link() {
   const on = !!box(localStorage, KEY);
   $("m-connect").textContent = on ? "Disconnect" : "Connect OpenRouter, free"; $("m-go").hidden = !on && !claude;
   $("m-connect").className = on || claude ? "sm" : "go";
+  $("s-ai").className = "ai" + (on || claude ? " on" : ""); $("s-ai").lastElementChild.textContent = claude ? "Using your Claude" : on ? "OpenRouter connected" : "AI not connected";
   $("m-ai").textContent = claude ? "Preview: using your own Claude plan." : on ? "Connected to your OpenRouter account. Only free models are used." : "A free OpenRouter account gives you 50 free requests a day.";
 }
 $("m-connect").onclick = () => { if (box(localStorage, KEY)) { box(localStorage, KEY, null); link(); $("m-ai").textContent = "Disconnected here. To cancel the key for good, delete it in your OpenRouter settings."; } else connect(); };

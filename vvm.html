@@ -5,7 +5,7 @@
 <title>Viral Video Machine</title>
 <meta name="description" content="Drop in a short video and see why it works, then get a new script and shot list about your own story. Free, and it runs on your own AI account.">
 <meta name="robots" content="noindex"><meta property="og:title" content="Viral Video Machine"><meta property="og:description" content="Drop in a video. Make it your own. Free."><meta property="og:type" content="website"><meta property="og:url" content="https://aideaguy.dev/vvm"><meta property="og:image" content="https://aideaguy.dev/machine-card.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
-<meta name="claude:search" content="Viral Video Machine: drop in a short video, see its pace and stills, take three decisions, and get a new script and shot list. Also has a video planner, a hook bank, opening tests and results. Silver page with a black panel and orange accents.">
+<meta name="claude:search" content="Viral Video Machine: drop in a short video, see its pace and stills, take three decisions, and get a new script and shot list. Also has a video planner, a hook bank, opening tests and results. Looks like an editing app: black sidebar, dark stage with timelines, and a side panel for the three decisions. Orange accents.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap">
 <style>
@@ -15,7 +15,7 @@
 [hidden]{display:none!important}
 html{scroll-padding-top:16px}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Geist,"Helvetica Neue",Arial,sans-serif;overflow-x:clip}
-.band{padding:0 max(4vw,16px)}.in{max-width:1240px;margin:0 auto}
+.band{padding:0 clamp(16px,2.6vw,36px)}.in{max-width:1240px;margin:0 auto}
 h1,h2,h3{font-weight:500;line-height:1.1;margin:0;text-wrap:balance}
 h1{font-size:clamp(24px,3.4vw,34px)}h2{font-size:clamp(24px,3vw,32px)}h3{font-size:19px;line-height:1.25}
 p{margin:0;max-width:68ch}
@@ -28,11 +28,6 @@ input,textarea,select{width:100%;min-height:44px;padding:9px 11px;border:1px sol
 textarea{resize:vertical;field-sizing:content;line-height:1.4}
 .mute{color:var(--mute);font-size:15px}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-header.band{padding-block:20px 14px}
-header .in{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center;justify-content:space-between}
-nav{display:flex;flex-wrap:wrap;gap:4px}
-nav a{display:flex;align-items:center;min-height:44px;padding:0 13px;border-radius:6px;color:inherit;text-decoration:none;font-weight:500}
-nav a[aria-current]{background:var(--ink);color:var(--bg)}
 .care{background:var(--panel);border-radius:12px;padding:clamp(16px,2.4vw,24px);margin:20px 0 10px}
 .ends{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 44px;margin-top:14px}
 .ends button{display:block;width:100%;border:0;border-bottom:2px dashed var(--line);border-radius:0;padding:4px 0 8px;margin-bottom:8px;text-align:left;font-size:19px;line-height:1.3}
@@ -117,55 +112,86 @@ input[type=checkbox]{width:22px;height:22px;min-height:0;margin:1px 0;accent-col
 .try{border-top:1px solid var(--line)}.try summary{list-style:none;cursor:pointer;padding:13px 0;min-height:44px}.try summary::-webkit-details-marker{display:none}.try summary>span{display:grid;grid-template-columns:1.6em 1fr;gap:0 6px}.try summary b{font-weight:600;grid-row:span 2}.try small{font-size:14px;color:var(--mute)}.try summary>span small{grid-column:2}.try.off{opacity:.55}.try summary div small{display:block;margin-top:5px}
 form.add{background:var(--panel);border-radius:12px;padding:18px;margin-top:18px}
 @media(max-width:860px){.cols,.two,.rules,.kinds{grid-template-columns:minmax(0,1fr)}.brief{position:static;max-height:none}.setup{grid-template-columns:1fr 1fr}.setup>:first-child{grid-column:1/-1}.filters{grid-template-columns:1fr 1fr}.two{gap:30px}}
-@media(max-width:560px){.deck button{padding:8px 11px;font-size:15px}.deck .row,.deck .row .pair{gap:8px}.vs th:first-child{width:37%}.today li{flex-direction:column;align-items:stretch}.pickrow,.tset{grid-template-columns:1fr}.tset{gap:5px}.lad{grid-template-columns:1fr;gap:9px}.try summary div{padding-left:1.9em}.key>span{display:none}.key .track{margin-left:1.9em}.vs td{font-size:16px}.vs th{font-size:14px}.vs th,.vs td{padding-right:5px}.hook{grid-template-columns:minmax(0,1fr) 128px}.hook>div{grid-column:1/-1;grid-row:2}.bar{grid-template-columns:1fr}.ask,.ends{grid-template-columns:1fr}nav{gap:0}nav a{padding:0 6px;font-size:14px}.tick:nth-of-type(2){display:none}.deck{border-radius:10px;margin-inline:-6px}}
-.big{font-size:clamp(30px,5.4vw,56px);max-width:17ch}
-.mk{margin-top:22px;display:grid;gap:18px}.mk label{color:var(--slabmute);font-weight:400}.mk textarea{background:#24272b;border-color:#4b4f56;color:var(--slabink)}.mk textarea::placeholder{color:var(--slabmute)}
-.mk .chips{margin:0;justify-content:flex-start}.mk .chips button[aria-pressed=true]{background:var(--slabink);color:#101113;border-color:var(--slabink)}
-.drop{display:grid;gap:6px;place-content:center;text-align:center;min-height:180px;padding:20px;border:2px dashed #6b7078;border-radius:10px;cursor:pointer;position:relative;margin:0}.drop b{font-weight:500;font-size:clamp(20px,3vw,28px);line-height:1.2;color:var(--slabink)}.drop span{max-width:46ch;margin:auto}.drop:hover,.drop.over{border-color:var(--hot)}.drop input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}.drop:focus-within{outline:3px solid var(--hot);outline-offset:3px}
-#m-video{display:grid;gap:10px}#m-story{min-height:8.5em}.seen{display:grid;gap:22px}.seen:has(img){grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}.seen:has(img) textarea{min-height:12em}#m-say{color:var(--slabmute);min-height:1.5em}#m-pace{font-size:19px;font-weight:500}#m-pace:empty{display:none}#m-stills img{display:block;width:100%;max-width:640px;border-radius:6px}
-.styles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.styles button{text-align:left;padding:14px 16px;display:grid;gap:4px;align-content:start}.styles b{font-weight:500;font-size:19px;line-height:1.2}.styles span{color:var(--slabmute);font-weight:400;font-size:15px}.styles button[aria-pressed=true]{border-color:var(--hot);box-shadow:inset 0 0 0 1px var(--hot)}
-.three{display:grid;grid-template-columns:1.35fr 1fr 1fr;gap:28px;margin-top:30px}.three h3{font-size:22px;padding-bottom:10px;border-bottom:3px solid var(--line)}.three .done h3{border-color:var(--hot)}.three label{margin-top:12px}
-.run{margin-top:28px}.need{font-weight:500;margin-top:12px;font-size:17px}.run .mute{margin-top:4px}.run textarea{margin-bottom:10px}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-.out{background:var(--panel);border-radius:12px;padding:clamp(16px,2.6vw,30px);margin-top:32px}.out .cols{padding-bottom:0}.out section+section{margin-top:26px}
-.line{display:flex;gap:3px;height:22px;margin-top:16px}.line i{background:var(--ink);border-radius:2px}.line i:first-child{background:var(--hot)}
-.shots{list-style:none;margin:0;padding:0}.shots li{display:grid;grid-template-columns:3.2em minmax(0,1fr);gap:12px;padding:14px 0;border-top:1px solid var(--line)}.shots b{font-weight:500;font-variant-numeric:tabular-nums}.shots .say{font-size:19px;line-height:1.35}.shots .mute{margin-top:4px}
+@media(max-width:560px){.deck button{padding:8px 11px;font-size:15px}.deck .row,.deck .row .pair{gap:8px}.vs th:first-child{width:37%}.today li{flex-direction:column;align-items:stretch}.pickrow,.tset{grid-template-columns:1fr}.tset{gap:5px}.lad{grid-template-columns:1fr;gap:9px}.try summary div{padding-left:1.9em}.key>span{display:none}.key .track{margin-left:1.9em}.vs td{font-size:16px}.vs th{font-size:14px}.vs th,.vs td{padding-right:5px}.hook{grid-template-columns:minmax(0,1fr) 128px}.hook>div{grid-column:1/-1;grid-row:2}.bar{grid-template-columns:1fr}.ask,.ends{grid-template-columns:1fr}.tick:nth-of-type(2){display:none}.deck{border-radius:10px;margin-inline:-6px}}
+/* the app frame */
+.app{display:grid;grid-template-columns:212px minmax(0,1fr);min-height:100vh}
+.side{background:#101113;color:#f1f2f3;padding:22px 14px;display:flex;flex-direction:column;gap:26px;position:sticky;top:0;height:100vh;overflow:auto}
+.side h1{font-size:18px;line-height:1.15;display:flex;gap:12px;align-items:center;padding:0 8px}.side h1 svg{width:36px;flex:none;fill:#f1f2f3}
+.side nav{display:grid;gap:3px}.side nav a{display:flex;align-items:center;gap:12px;min-height:44px;padding:0 10px;border-radius:7px;color:#b1b5bb;text-decoration:none;font-weight:500}
+.side nav svg{width:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.side nav a:hover{color:#fff}.side nav a[aria-current]{background:#2a2d32;color:#fff}.side nav a[aria-current] svg{color:var(--hot)}
+.ai{margin-top:auto;display:flex;align-items:center;gap:10px;min-height:44px;padding:0 10px;color:#b1b5bb;text-decoration:none;font-size:14px;line-height:1.25}.ai i{width:9px;height:9px;border-radius:50%;border:2px solid #7c8189;flex:none}.ai.on i{background:#3ccf7a;border-color:#3ccf7a}.ai.on{color:#f1f2f3}
+.body>footer{margin-top:0}
+/* make yours */
+.top h2{font-size:clamp(25px,2.7vw,34px)}.top p{margin-top:5px}
+.bench{display:grid;grid-template-columns:minmax(0,1fr) minmax(290px,340px);gap:16px;margin-top:18px;align-items:start}
+.stage{background:#101113;color:#f1f2f3;border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:14px;position:sticky;top:12px;color-scheme:dark;border:1px solid light-dark(#101113,#33363b)}
+.stage label{color:var(--slabmute);font-weight:400}.stage textarea{background:#1d1f23;border-color:#3f4349;color:#f1f2f3}.stage textarea::placeholder{color:#9a9fa7}
+.bar0{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between}.bar0 p{font-size:14px;color:var(--slabmute)}
+.bar0 .chips{margin:0;gap:0;background:#24272b;border-radius:8px;padding:3px}.bar0 button{border:0;border-radius:6px;min-height:44px;color:#b1b5bb}.bar0 button[aria-pressed=true]{background:#f1f2f3;color:#101113}
+#m-video{flex:1;display:flex;flex-direction:column;gap:12px}
+.drop{flex:1;display:grid;gap:6px;place-content:center;justify-items:center;text-align:center;min-height:clamp(220px,40vh,420px);padding:20px;border:1.5px dashed #5a5f67;border-radius:8px;background:#1a1c1f;cursor:pointer;position:relative;margin:0}
+.drop svg{width:38px;fill:none;stroke:var(--hot);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;margin-bottom:6px}.drop b{font-weight:500;font-size:clamp(19px,2.2vw,25px);line-height:1.2;color:#f1f2f3}.drop span{max-width:44ch;font-size:15px}.drop:hover,.drop.over{border-color:var(--hot);background:#202226}
+.drop input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}.drop:focus-within{outline:3px solid var(--hot);outline-offset:3px}
+.got .drop{flex:none;min-height:48px;padding:6px 14px;grid-auto-flow:column;gap:10px}.got .drop svg{width:20px;margin:0}.got .drop b{font-size:0}.got .drop b::after{content:"Use a different video";font-size:15px}.got .drop span{display:none}
+#m-stills:empty{display:none}#m-stills{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}#m-stills figure{margin:0;position:relative;background-size:400% 300%;border-radius:3px}
+.styles{flex:1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-content:stretch}.styles button{text-align:left;padding:14px 16px;display:grid;gap:3px;align-content:center;border:1px solid #3f4349;border-radius:8px;background:#1a1c1f}.styles button:hover{border-color:#8d929a}.styles b{font-weight:500;font-size:18px;line-height:1.2}.styles span{color:var(--slabmute);font-weight:400;font-size:15px;line-height:1.35}.styles button[aria-pressed=true]{border-color:var(--hot);box-shadow:inset 0 0 0 1px var(--hot);background:#2a1a12}
+.tl{display:grid;gap:8px;border-top:1px solid #33363b;padding-top:14px}.lane{display:grid;grid-template-columns:3.4em minmax(0,1fr);gap:10px;align-items:center}.lane b{font-weight:500;font-size:14px;color:var(--slabmute)}
+.line{display:flex;gap:2px;height:34px}.line i{font-style:normal;background:#d5d8dc;color:#101113;border-radius:3px;font-size:13px;line-height:1.1;display:flex;align-items:center;padding:0 7px;overflow:hidden;white-space:nowrap}.line i:first-child{background:var(--hot)}.line:empty{border:1.5px dashed #4b4f56;border-radius:4px}#m-model i{background:#4b4f56;color:#f1f2f3}#m-model i:first-child{background:#a63a08}
+#m-pace{font-size:15px;color:#d5d8dc;min-height:1.5em;max-width:none}
+.desk{background:var(--panel);border-radius:12px;padding:4px 18px 18px;border:1px solid var(--line)}
+.desk section{padding:16px 0 18px;border-bottom:1px solid var(--line)}.desk h3{font-size:18px;display:flex;align-items:center;justify-content:space-between}.desk h3::after{content:"";width:18px;height:18px;border-radius:50%;border:2px solid var(--line);flex:none}.desk .done h3::after{border:0;background:var(--hot) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23101113' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5l4 4L18 8'/%3E%3C/svg%3E") center/14px no-repeat}
+.desk label{font-size:14px;margin:10px 0 4px}.pairs{display:grid;grid-template-columns:minmax(0,1fr) 84px;gap:10px}
+.ideas{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.ideas button{font-size:14px;padding:4px 11px;border-color:var(--line);font-weight:400}.ideas button:hover{border-color:var(--ink)}#m-idea-h{margin-top:10px;font-size:14px}
+.run{display:grid;gap:9px;padding-top:16px}.run button{width:100%}.run .row button{width:auto}.need{font-weight:500}.run .mute{font-size:14px}.run textarea{margin-bottom:10px}.run .gate{margin-top:0}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.out{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:clamp(16px,2.4vw,28px);margin-top:16px}.out .cols{padding-bottom:0}.out section+section{margin-top:26px}
+.shots{list-style:none;margin:0;padding:0}.shots li{display:grid;grid-template-columns:3.2em minmax(0,1fr);gap:12px;padding:14px 0;border-top:1px solid var(--line)}.shots b{font-weight:500;font-variant-numeric:tabular-nums;color:var(--hotink)}.shots .say{font-size:19px;line-height:1.35}.shots .mute{margin-top:4px}
 mark{background:color-mix(in srgb,var(--hot) 24%,transparent);color:inherit;border-radius:3px;padding:0 2px}
 footer.band{border-top:1px solid var(--line);padding-block:22px 40px}footer .row{justify-content:space-between}footer a{color:inherit;display:inline-block;padding:10px 0}footer .file{position:relative;display:inline-flex;align-items:center;min-height:44px;padding:8px 12px;border:1px solid var(--ink);border-radius:6px;cursor:pointer;margin:0;overflow:hidden}.file input{position:absolute;inset:0;opacity:0;height:100%;cursor:pointer}.file:focus-within{outline:3px solid var(--hot);outline-offset:2px}
-@media(max-width:860px){.three{grid-template-columns:minmax(0,1fr);gap:22px}.styles{grid-template-columns:1fr 1fr}}
-@media(max-width:560px){.seen:has(img){grid-template-columns:minmax(0,1fr)}.styles{grid-template-columns:minmax(0,1fr)}.run button{flex:1 1 100%}}
-.ideas{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}#m-idea-h{margin-top:12px}
+@media(max-width:1180px){.app{grid-template-columns:84px minmax(0,1fr)}.side{padding:18px 8px;align-items:stretch}.side h1{justify-content:center;padding:0}.side h1 span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.side nav a{flex-direction:column;justify-content:center;gap:4px;padding:8px 2px;font-size:13px;line-height:1.1;text-align:center}.ai{flex-direction:column;text-align:center;font-size:13px;padding:0}}
+@media(max-width:820px){.bench{grid-template-columns:minmax(0,1fr)}.stage{position:static}}
+@media(max-height:760px){.stage{position:static}}
+@media(max-width:640px){.app{display:block}.side{position:static;height:auto;padding:14px 12px 8px;gap:10px}.side h1{justify-content:flex-start;padding:0 4px}.side h1 span{position:static;width:auto;height:auto;clip-path:none}.side nav{display:flex;flex-wrap:wrap}.side nav svg{display:none}.side nav a{min-height:44px;padding:0 9px;font-size:14px}.ai{display:none}#m-stills{grid-template-columns:repeat(4,minmax(0,1fr))}.stage{padding:12px}.line i{padding:0 4px}.drop{min-height:200px}}
+@media(max-width:440px){.styles{grid-template-columns:minmax(0,1fr)}}
 
 </style>
 </head>
 <body>
-<header class="band"><div class="in"><h1>Viral Video Machine</h1>
-<nav aria-label="Sections"><a href="#make">Make yours</a><a href="#plan">Plan</a><a href="#hooks">Hook bank</a><a href="#test">Test</a><a href="#results">Results</a><a href="#works">What works</a></nav></div></header>
-
+<div class="app">
+<header class="side"><h1><svg viewBox="0 0 40 28" aria-hidden="true"><rect width="7" height="28" rx="2" fill="#ff4f00"/><rect x="10" y="6" width="13" height="16" rx="2"/><rect x="26" y="0" width="5" height="28" rx="2"/><rect x="34" y="9" width="6" height="10" rx="2"/></svg><span>Viral Video Machine</span></h1>
+<nav aria-label="Sections"><a href="#make"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9.5v5l4.5-2.5z"/></svg><span>Make yours</span></a><a href="#plan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h10M4 18h13"/></svg><span>Plan</span></a><a href="#hooks"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11a4 4 0 1 1-4-4"/><path d="M9 3h6"/></svg><span>Hook bank</span></a><a href="#test"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/></svg><span>Test</span></a><a href="#results"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l6-6 4 4 8-9"/><path d="M15 6h6v6"/></svg><span>Results</span></a><a href="#works"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg><span>What works</span></a></nav>
+<a class="ai" href="#make" id="s-ai"><i></i><span>AI not connected</span></a></header>
+<div class="body">
 <main>
+
 <section id="v-make" class="band view"><div class="in">
-  <h2 class="big">Drop in a video. Make it your own.</h2>
-  <p>It studies how a good video is built, then writes a new one about your story. You make three decisions. Your own AI does the rest.</p>
-  <div class="deck mk">
-    <div class="row chips" id="m-mode" role="group" aria-label="What to model"><button type="button" data-m="video" aria-pressed="true">Model a video</button><button type="button" data-m="style" aria-pressed="false">Pick a style</button></div>
-    <div id="m-video">
-      <label class="drop" id="m-drop" for="m-file"><b>Drop a video here, or tap to choose one</b><span>Up to 3 minutes. It's read on your device. Only 12 small stills go to the AI you connect.</span><input type="file" id="m-file" accept="video/*,.mp4,.mov,.webm,.m4v"></label>
-      <p id="m-say" role="status"></p><p id="m-pace"></p><div class="seen"><div id="m-stills"></div><div><label for="m-words">What's said in it, if you have the words</label><textarea id="m-words" rows="2" placeholder="Paste the captions or transcript. The stills have no sound, so this helps a lot."></textarea></div></div>
+  <div class="top"><h2>Drop in a video. Make it your own.</h2><p class="mute">It studies how a good video is built, then writes a new one about your story.</p></div>
+  <div class="bench">
+    <div class="stage">
+      <div class="bar0"><div class="row chips" id="m-mode" role="group" aria-label="What to model"><button type="button" data-m="video" aria-pressed="true">Model a video</button><button type="button" data-m="style" aria-pressed="false">Pick a style</button></div><p id="m-say" role="status"></p></div>
+      <div id="m-video">
+        <label class="drop" id="m-drop" for="m-file"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></svg><b>Drop a video here, or tap to choose one</b><span>Up to 3 minutes. It's read on your device. Only 12 small stills go to the AI you connect.</span><input type="file" id="m-file" accept="video/*,.mp4,.mov,.webm,.m4v"></label>
+        <div id="m-stills"></div>
+      </div>
+      <div id="m-style" class="styles" role="group" aria-label="Styles" hidden></div>
+      <div class="tl"><div class="lane"><b>Model</b><div class="line" id="m-model" aria-hidden="true"></div></div><div class="lane"><b>Yours</b><div class="line" id="m-line" aria-hidden="true"></div></div><p id="m-pace"></p></div>
+      <div id="m-said"><label for="m-words">What's said in it, if you have the words</label><textarea id="m-words" rows="2" placeholder="Paste the captions or transcript. The stills have no sound, so this helps a lot."></textarea></div>
     </div>
-    <div id="m-style" class="styles" role="group" aria-label="Styles" hidden></div>
-  </div>
-  <div class="three">
-    <section id="m-d1"><h3>1. Your story</h3><label for="m-story">What happened, or what are you showing?</label><textarea id="m-story" rows="5" placeholder="A few plain sentences. Include real numbers and names, because nothing gets made up for you."></textarea><p class="mute" id="m-idea-h">Stuck? Start with one of these.</p><div class="ideas" id="m-ideas" role="group" aria-labelledby="m-idea-h"></div></section>
-    <section id="m-d2"><h3>2. The video</h3><label for="m-type">Kind of video</label><select id="m-type"></select><label for="m-source">How you'll film it</label><select id="m-source"></select><label for="m-secs">Length in seconds</label><input id="m-secs" type="number" inputmode="numeric" min="8" max="180"></section>
-    <section id="m-d3"><h3>3. Who it's for</h3><label for="m-who">One person, not a crowd</label><input id="m-who" autocomplete="off" placeholder="A nurse who wants a side income"><label for="m-cta">What should they do next?</label><input id="m-cta" autocomplete="off" placeholder="Comment the one thing they'd sell"></section>
-  </div>
-  <div class="run">
-    <div class="row"><button type="button" class="go" id="m-go" hidden>Make it mine</button><button type="button" class="go" id="m-connect">Connect OpenRouter, free</button><button type="button" id="m-copy">Copy the prompt for any AI</button></div>
-    <p id="m-need" class="need" role="status"></p><p class="mute" id="m-ai"></p>
-    <details class="gate" id="m-paste"><summary>Paste your AI's answer</summary><label for="m-back" class="sr">Your AI's answer</label><textarea id="m-back" rows="4"></textarea><div class="row"><button type="button" class="sm" id="m-use">Use this answer</button></div></details>
+    <div class="desk">
+      <section id="m-d1"><h3>1. Your story</h3><label for="m-story">What happened, or what are you showing?</label><textarea id="m-story" rows="4" placeholder="A few plain sentences. Include real numbers and names, because nothing gets made up for you."></textarea><p class="mute" id="m-idea-h">Stuck? Start with one of these.</p><div class="ideas" id="m-ideas" role="group" aria-labelledby="m-idea-h"></div></section>
+      <section id="m-d2"><h3>2. The video</h3><div class="pairs"><div><label for="m-type">Kind of video</label><select id="m-type"></select></div><div><label for="m-secs">Seconds</label><input id="m-secs" type="number" inputmode="numeric" min="8" max="180"></div></div><label for="m-source">How you'll film it</label><select id="m-source"></select></section>
+      <section id="m-d3"><h3>3. Who it's for</h3><label for="m-who">One person, not a crowd</label><input id="m-who" autocomplete="off" placeholder="A nurse who wants a side income"><label for="m-cta">What should they do next?</label><input id="m-cta" autocomplete="off" placeholder="Comment the one thing they'd sell"></section>
+      <div class="run">
+        <p id="m-need" class="need" role="status"></p>
+        <button type="button" class="go" id="m-go" hidden>Make it mine</button><button type="button" class="go" id="m-connect">Connect OpenRouter, free</button><button type="button" id="m-copy">Copy the prompt for any AI</button>
+        <p class="mute" id="m-ai"></p>
+        <details class="gate" id="m-paste"><summary>Paste your AI's answer</summary><label for="m-back" class="sr">Your AI's answer</label><textarea id="m-back" rows="4"></textarea><div class="row"><button type="button" class="sm" id="m-use">Use this answer</button></div></details>
+      </div>
+    </div>
   </div>
   <article id="m-out" class="out" hidden>
     <div class="row thead"><h2 id="m-title"></h2><div class="row"><button type="button" class="go" id="m-plan">Open in Plan</button><button type="button" id="m-all">Copy script and shots</button></div></div>
-    <p class="mute" id="m-by"></p><div class="line" id="m-line" aria-hidden="true"></div><p class="mute" id="m-len"></p><p id="m-same" hidden></p>
+    <p class="mute"><span id="m-len"></span>. <span id="m-by"></span></p><p id="m-same" hidden></p>
     <div class="cols"><ol id="m-shots" class="shots"></ol>
       <div><section><h3>Why the model works</h3><ul id="m-why" class="steps"></ul></section><section><h3>Openings to test</h3><ol id="m-open" class="steps"></ol></section><section><h3>Check before you film</h3><ul id="m-check" class="steps"></ul></section></div></div>
   </article>
@@ -273,6 +299,7 @@ footer.band{border-top:1px solid var(--line);padding-block:22px 40px}footer .row
 </div></section>
 </main>
 <footer class="band"><div class="in"><div class="row"><p class="mute">Your plans and results stay in this browser. Nobody else can see them, and clearing your browser deletes them.</p><div class="row"><button type="button" class="sm" id="b-save">Save a backup</button><label class="file">Load a backup<input type="file" id="b-load" accept=".json,application/json"></label></div></div><p class="mute" id="b-note" role="status"></p><p class="mute">No tool can promise views. Model the structure, never someone's words, face, voice or music.</p><a href="https://aideaguy.dev">Made by AIdeaGuy</a></div></footer>
+</div></div>
 <script>
 /* A visitor's plans and results, kept in their own browser. Nothing here is sent anywhere.
    Same calls and the same shapes (videos, tests, tries, hooks, state) as the original tool's database. */
@@ -581,7 +608,7 @@ const IDEAS = [
   { n: "Blood vs. Rust", type: "test", story: "I gave the same small job to Blood, a new coding language, and to Rust. The job was [the job]. I timed both on camera. The result was [what happened]." },
   { n: "Ultimate side hustle in 2027", type: "howto", story: "I'm testing [side hustle] with [amount] to start and [hours] a week. So far I've made [real amount, even if it's zero]. What surprised me was [what you learned]." },
   { n: "Does this AI tool work?", type: "test", story: "I tried [tool] on a real job: [the job]. I'll show it live, mistakes included. The verdict is [green check or red X] because [reason]." },
-  { n: "I gave AI my worst chore", type: "story", story: "I hate [chore]. It takes me [time] every week. I gave it to [AI tool] and filmed what happened, which was [what happened]." }
+  { n: "Video scenes for $0", type: "howto", story: "I needed [number] video scenes and paid nothing. I made them with [tool], and here is the exact prompt: [prompt]. The catch was [what went wrong or what the limit is]." }
 ];
 /* Cuts: a frame that differs a lot from the one before it, and a lot more than its neighbours do. diffs[i] compares sample i with i-1, 0 to 1. */
 function findCuts(times, diffs, floor = .12) {
@@ -1223,7 +1250,7 @@ async function study(file) {
   const mine = ++studying, say = t => { if (mine === studying) $("m-say").textContent = t; };
   if (!file) return;
   if (!/^video\//.test(file.type) && !/\.(mp4|mov|webm|m4v)$/i.test(file.name)) return say("That isn't a video. Try an MP4, MOV or WebM file.");
-  say("Opening the video"); $("m-stills").replaceChildren(); $("m-pace").textContent = ""; job.pace = null; job.sheet = ""; ready();
+  say("Opening the video"); $("m-stills").replaceChildren(); $("m-pace").textContent = ""; job.pace = null; job.sheet = ""; job.cuts = []; $("m-video").classList.remove("got"); model(); ready();
   const v = el("video", { muted: true, playsInline: true, preload: "auto" }), url = URL.createObjectURL(file);
   try {
     const open = wait(v, "loadeddata", 20000); v.src = url; v.load(); await open;
@@ -1252,7 +1279,7 @@ async function study(file) {
       if (i % 6 === 0) say("Studying it: " + Math.round(100 * i / n) + "%");
     }
     const cuts = findCuts(at, diff);
-    job.pace = pacing(T, cuts); job.sheet = sheet.toDataURL("image/jpeg", .72);
+    job.pace = pacing(T, cuts); job.cuts = cuts; job.shape = v.videoWidth / v.videoHeight; job.sheet = sheet.toDataURL("image/jpeg", .72);
     stills(); say(D > 180 ? "Done. Only the first 3 minutes were studied." : "Done. The video itself stays on this device."); hold(); ready();
   } catch (e) {
     say(e.message === "slow" ? "The video took too long to read. Try a shorter copy." : "This browser can't read that video. iPhone videos often need the \"Most Compatible\" camera setting. An MP4 works best.");
@@ -1260,8 +1287,20 @@ async function study(file) {
 }
 function stills() {
   const p = job.pace; if (!p) return;
-  $("m-stills").replaceChildren(el("img", { src: job.sheet, alt: "Twelve stills from your video, in order, each with its time" }));
+  /* The sheet is a 4 by 3 grid with a 30px label strip above each still. */
+  const cw = job.shape >= 1 ? 380 : 270, ch = Math.round(cw / (job.shape || .5625));
+  $("m-stills").replaceChildren(...Array.from({ length: 12 }, (_, i) => { const f = el("figure", { role: "img", ariaLabel: "Still " + (i + 1) + " of 12" }); f.style.aspectRatio = cw + "/" + (ch + 30); f.style.backgroundImage = "url(" + job.sheet + ")"; f.style.backgroundPosition = i % 4 / 3 * 100 + "% " + Math.floor(i / 4) / 2 * 100 + "%"; return f; }));
+  $("m-video").classList.add("got"); model();
+}
+function pace(p) {
   $("m-pace").textContent = p.secs + " seconds, about " + p.shots + (p.shots === 1 ? " shot" : " shots, a new one every " + p.each + " seconds") + ". " + (p.early ? p.early + (p.early === 1 ? " cut" : " cuts") + " in the first 3 seconds." : "No cut in the first 3 seconds.");
+}
+/* The model's timeline: real cuts when there's a video, the named beats when it's a style. */
+function strip(box, parts) { box.replaceChildren(...parts.map(([n, size, t]) => { const i = el("i", { title: t, textContent: n }); i.style.flex = size + " 1 0"; return i; })); }
+function model() {
+  if (job.mode === "style") { const s = STYLES.find(x => x.id === job.style); strip($("m-model"), s.beats.map(b => ["", 1, b])); $("m-pace").textContent = s.beats.join(". ") + "."; return; }
+  const p = job.pace; if (!p) { $("m-model").replaceChildren(); $("m-pace").textContent = "Every cut in your video shows up here."; return; }
+  const at = [0, ...(job.cuts || []), p.secs]; strip($("m-model"), at.slice(1).map((t, i) => ["", Math.max(.2, t - at[i]), clock(at[i]) + " to " + clock(t)])); pace(p);
 }
 const drop = $("m-drop"), file = $("m-file");
 file.onchange = () => { study(file.files[0]); file.value = ""; };
@@ -1271,9 +1310,9 @@ drop.addEventListener("drop", e => study(e.dataTransfer.files[0]));
 for (const ev of ["dragover", "drop"]) addEventListener(ev, e => e.preventDefault());
 
 /* ---------- choices ---------- */
-function mode(m) { job.mode = m; for (const b of $("m-mode").children) b.setAttribute("aria-pressed", String(b.dataset.m === m)); $("m-video").hidden = m !== "video"; $("m-style").hidden = m !== "style"; hold(); ready(); }
+function mode(m) { job.mode = m; for (const b of $("m-mode").children) b.setAttribute("aria-pressed", String(b.dataset.m === m)); $("m-video").hidden = m !== "video"; $("m-style").hidden = m !== "style"; $("m-said").hidden = m !== "video"; model(); hold(); ready(); }
 for (const b of $("m-mode").children) b.onclick = () => mode(b.dataset.m);
-$("m-style").replaceChildren(...STYLES.map(s => { const b = el("button", { type: "button" }, el("b", { textContent: s.n }), el("span", { textContent: s.d })); b.dataset.s = s.id; b.onclick = () => { job.style = s.id; job.type = s.type; pick(); hold(); ready(); }; return b; }));
+$("m-style").replaceChildren(...STYLES.map(s => { const b = el("button", { type: "button" }, el("b", { textContent: s.n }), el("span", { textContent: s.d })); b.dataset.s = s.id; b.onclick = () => { job.style = s.id; job.type = s.type; pick(); model(); hold(); ready(); }; return b; }));
 function pick() { for (const b of $("m-style").children) b.setAttribute("aria-pressed", String(b.dataset.s === job.style)); $("m-type").value = job.type; }
 for (const k in TYPES) $("m-type").append(new Option(TYPES[k], k));
 for (const k in SOURCES) $("m-source").append(new Option(SOURCES[k], k));
@@ -1322,6 +1361,7 @@ function link() {
   const on = !!box(localStorage, KEY);
   $("m-connect").textContent = on ? "Disconnect" : "Connect OpenRouter, free"; $("m-go").hidden = !on && !claude;
   $("m-connect").className = on || claude ? "sm" : "go";
+  $("s-ai").className = "ai" + (on || claude ? " on" : ""); $("s-ai").lastElementChild.textContent = claude ? "Using your Claude" : on ? "OpenRouter connected" : "AI not connected";
   $("m-ai").textContent = claude ? "Preview: using your own Claude plan." : on ? "Connected to your OpenRouter account. Only free models are used." : "A free OpenRouter account gives you 50 free requests a day.";
 }
 $("m-connect").onclick = () => { if (box(localStorage, KEY)) { box(localStorage, KEY, null); link(); $("m-ai").textContent = "Disconnected here. To cancel the key for good, delete it in your OpenRouter settings."; } else connect(); };

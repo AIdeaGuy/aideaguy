@@ -21,7 +21,7 @@ const IDEAS = [
   { n: "Blood vs. Rust", type: "test", story: "I gave the same small job to Blood, a new coding language, and to Rust. The job was [the job]. I timed both on camera. The result was [what happened]." },
   { n: "Ultimate side hustle in 2027", type: "howto", story: "I'm testing [side hustle] with [amount] to start and [hours] a week. So far I've made [real amount, even if it's zero]. What surprised me was [what you learned]." },
   { n: "Does this AI tool work?", type: "test", story: "I tried [tool] on a real job: [the job]. I'll show it live, mistakes included. The verdict is [green check or red X] because [reason]." },
-  { n: "I gave AI my worst chore", type: "story", story: "I hate [chore]. It takes me [time] every week. I gave it to [AI tool] and filmed what happened, which was [what happened]." }
+  { n: "Video scenes for $0", type: "howto", story: "I needed [number] video scenes and paid nothing. I made them with [tool], and here is the exact prompt: [prompt]. The catch was [what went wrong or what the limit is]." }
 ];
 /* Cuts: a frame that differs a lot from the one before it, and a lot more than its neighbours do. diffs[i] compares sample i with i-1, 0 to 1. */
 function findCuts(times, diffs, floor = .12) {

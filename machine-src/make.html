@@ -1,27 +1,32 @@
+
 <section id="v-make" class="band view"><div class="in">
-  <h2 class="big">Drop in a video. Make it your own.</h2>
-  <p>It studies how a good video is built, then writes a new one about your story. You make three decisions. Your own AI does the rest.</p>
-  <div class="deck mk">
-    <div class="row chips" id="m-mode" role="group" aria-label="What to model"><button type="button" data-m="video" aria-pressed="true">Model a video</button><button type="button" data-m="style" aria-pressed="false">Pick a style</button></div>
-    <div id="m-video">
-      <label class="drop" id="m-drop" for="m-file"><b>Drop a video here, or tap to choose one</b><span>Up to 3 minutes. It's read on your device. Only 12 small stills go to the AI you connect.</span><input type="file" id="m-file" accept="video/*,.mp4,.mov,.webm,.m4v"></label>
-      <p id="m-say" role="status"></p><p id="m-pace"></p><div class="seen"><div id="m-stills"></div><div><label for="m-words">What's said in it, if you have the words</label><textarea id="m-words" rows="2" placeholder="Paste the captions or transcript. The stills have no sound, so this helps a lot."></textarea></div></div>
+  <div class="top"><h2>Drop in a video. Make it your own.</h2><p class="mute">It studies how a good video is built, then writes a new one about your story.</p></div>
+  <div class="bench">
+    <div class="stage">
+      <div class="bar0"><div class="row chips" id="m-mode" role="group" aria-label="What to model"><button type="button" data-m="video" aria-pressed="true">Model a video</button><button type="button" data-m="style" aria-pressed="false">Pick a style</button></div><p id="m-say" role="status"></p></div>
+      <div id="m-video">
+        <label class="drop" id="m-drop" for="m-file"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></svg><b>Drop a video here, or tap to choose one</b><span>Up to 3 minutes. It's read on your device. Only 12 small stills go to the AI you connect.</span><input type="file" id="m-file" accept="video/*,.mp4,.mov,.webm,.m4v"></label>
+        <div id="m-stills"></div>
+      </div>
+      <div id="m-style" class="styles" role="group" aria-label="Styles" hidden></div>
+      <div class="tl"><div class="lane"><b>Model</b><div class="line" id="m-model" aria-hidden="true"></div></div><div class="lane"><b>Yours</b><div class="line" id="m-line" aria-hidden="true"></div></div><p id="m-pace"></p></div>
+      <div id="m-said"><label for="m-words">What's said in it, if you have the words</label><textarea id="m-words" rows="2" placeholder="Paste the captions or transcript. The stills have no sound, so this helps a lot."></textarea></div>
     </div>
-    <div id="m-style" class="styles" role="group" aria-label="Styles" hidden></div>
-  </div>
-  <div class="three">
-    <section id="m-d1"><h3>1. Your story</h3><label for="m-story">What happened, or what are you showing?</label><textarea id="m-story" rows="5" placeholder="A few plain sentences. Include real numbers and names, because nothing gets made up for you."></textarea><p class="mute" id="m-idea-h">Stuck? Start with one of these.</p><div class="ideas" id="m-ideas" role="group" aria-labelledby="m-idea-h"></div></section>
-    <section id="m-d2"><h3>2. The video</h3><label for="m-type">Kind of video</label><select id="m-type"></select><label for="m-source">How you'll film it</label><select id="m-source"></select><label for="m-secs">Length in seconds</label><input id="m-secs" type="number" inputmode="numeric" min="8" max="180"></section>
-    <section id="m-d3"><h3>3. Who it's for</h3><label for="m-who">One person, not a crowd</label><input id="m-who" autocomplete="off" placeholder="A nurse who wants a side income"><label for="m-cta">What should they do next?</label><input id="m-cta" autocomplete="off" placeholder="Comment the one thing they'd sell"></section>
-  </div>
-  <div class="run">
-    <div class="row"><button type="button" class="go" id="m-go" hidden>Make it mine</button><button type="button" class="go" id="m-connect">Connect OpenRouter, free</button><button type="button" id="m-copy">Copy the prompt for any AI</button></div>
-    <p id="m-need" class="need" role="status"></p><p class="mute" id="m-ai"></p>
-    <details class="gate" id="m-paste"><summary>Paste your AI's answer</summary><label for="m-back" class="sr">Your AI's answer</label><textarea id="m-back" rows="4"></textarea><div class="row"><button type="button" class="sm" id="m-use">Use this answer</button></div></details>
+    <div class="desk">
+      <section id="m-d1"><h3>1. Your story</h3><label for="m-story">What happened, or what are you showing?</label><textarea id="m-story" rows="4" placeholder="A few plain sentences. Include real numbers and names, because nothing gets made up for you."></textarea><p class="mute" id="m-idea-h">Stuck? Start with one of these.</p><div class="ideas" id="m-ideas" role="group" aria-labelledby="m-idea-h"></div></section>
+      <section id="m-d2"><h3>2. The video</h3><div class="pairs"><div><label for="m-type">Kind of video</label><select id="m-type"></select></div><div><label for="m-secs">Seconds</label><input id="m-secs" type="number" inputmode="numeric" min="8" max="180"></div></div><label for="m-source">How you'll film it</label><select id="m-source"></select></section>
+      <section id="m-d3"><h3>3. Who it's for</h3><label for="m-who">One person, not a crowd</label><input id="m-who" autocomplete="off" placeholder="A nurse who wants a side income"><label for="m-cta">What should they do next?</label><input id="m-cta" autocomplete="off" placeholder="Comment the one thing they'd sell"></section>
+      <div class="run">
+        <p id="m-need" class="need" role="status"></p>
+        <button type="button" class="go" id="m-go" hidden>Make it mine</button><button type="button" class="go" id="m-connect">Connect OpenRouter, free</button><button type="button" id="m-copy">Copy the prompt for any AI</button>
+        <p class="mute" id="m-ai"></p>
+        <details class="gate" id="m-paste"><summary>Paste your AI's answer</summary><label for="m-back" class="sr">Your AI's answer</label><textarea id="m-back" rows="4"></textarea><div class="row"><button type="button" class="sm" id="m-use">Use this answer</button></div></details>
+      </div>
+    </div>
   </div>
   <article id="m-out" class="out" hidden>
     <div class="row thead"><h2 id="m-title"></h2><div class="row"><button type="button" class="go" id="m-plan">Open in Plan</button><button type="button" id="m-all">Copy script and shots</button></div></div>
-    <p class="mute" id="m-by"></p><div class="line" id="m-line" aria-hidden="true"></div><p class="mute" id="m-len"></p><p id="m-same" hidden></p>
+    <p class="mute"><span id="m-len"></span>. <span id="m-by"></span></p><p id="m-same" hidden></p>
     <div class="cols"><ol id="m-shots" class="shots"></ol>
       <div><section><h3>Why the model works</h3><ul id="m-why" class="steps"></ul></section><section><h3>Openings to test</h3><ol id="m-open" class="steps"></ol></section><section><h3>Check before you film</h3><ul id="m-check" class="steps"></ul></section></div></div>
   </article>

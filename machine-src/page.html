@@ -5,7 +5,7 @@
 <title>Viral Video Machine</title>
 <meta name="description" content="Drop in a short video and see why it works, then get a new script and shot list about your own story. Free, and it runs on your own AI account.">
 <meta name="robots" content="noindex"><meta property="og:title" content="Viral Video Machine"><meta property="og:description" content="Drop in a video. Make it your own. Free."><meta property="og:type" content="website"><meta property="og:url" content="https://aideaguy.dev/vvm"><meta property="og:image" content="https://aideaguy.dev/machine-card.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
-<meta name="claude:search" content="Viral Video Machine: drop in a short video, see its pace and stills, take three decisions, and get a new script and shot list. Also has a video planner, a hook bank, opening tests and results. Silver page with a black panel and orange accents.">
+<meta name="claude:search" content="Viral Video Machine: drop in a short video, see its pace and stills, take three decisions, and get a new script and shot list. Also has a video planner, a hook bank, opening tests and results. Looks like an editing app: black sidebar, dark stage with timelines, and a side panel for the three decisions. Orange accents.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap">
 <style>
@@ -15,7 +15,7 @@
 [hidden]{display:none!important}
 html{scroll-padding-top:16px}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Geist,"Helvetica Neue",Arial,sans-serif;overflow-x:clip}
-.band{padding:0 max(4vw,16px)}.in{max-width:1240px;margin:0 auto}
+.band{padding:0 clamp(16px,2.6vw,36px)}.in{max-width:1240px;margin:0 auto}
 h1,h2,h3{font-weight:500;line-height:1.1;margin:0;text-wrap:balance}
 h1{font-size:clamp(24px,3.4vw,34px)}h2{font-size:clamp(24px,3vw,32px)}h3{font-size:19px;line-height:1.25}
 p{margin:0;max-width:68ch}
@@ -28,11 +28,6 @@ input,textarea,select{width:100%;min-height:44px;padding:9px 11px;border:1px sol
 textarea{resize:vertical;field-sizing:content;line-height:1.4}
 .mute{color:var(--mute);font-size:15px}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-header.band{padding-block:20px 14px}
-header .in{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center;justify-content:space-between}
-nav{display:flex;flex-wrap:wrap;gap:4px}
-nav a{display:flex;align-items:center;min-height:44px;padding:0 13px;border-radius:6px;color:inherit;text-decoration:none;font-weight:500}
-nav a[aria-current]{background:var(--ink);color:var(--bg)}
 .care{background:var(--panel);border-radius:12px;padding:clamp(16px,2.4vw,24px);margin:20px 0 10px}
 .ends{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 44px;margin-top:14px}
 .ends button{display:block;width:100%;border:0;border-bottom:2px dashed var(--line);border-radius:0;padding:4px 0 8px;margin-bottom:8px;text-align:left;font-size:19px;line-height:1.3}
@@ -117,14 +112,16 @@ input[type=checkbox]{width:22px;height:22px;min-height:0;margin:1px 0;accent-col
 .try{border-top:1px solid var(--line)}.try summary{list-style:none;cursor:pointer;padding:13px 0;min-height:44px}.try summary::-webkit-details-marker{display:none}.try summary>span{display:grid;grid-template-columns:1.6em 1fr;gap:0 6px}.try summary b{font-weight:600;grid-row:span 2}.try small{font-size:14px;color:var(--mute)}.try summary>span small{grid-column:2}.try.off{opacity:.55}.try summary div small{display:block;margin-top:5px}
 form.add{background:var(--panel);border-radius:12px;padding:18px;margin-top:18px}
 @media(max-width:860px){.cols,.two,.rules,.kinds{grid-template-columns:minmax(0,1fr)}.brief{position:static;max-height:none}.setup{grid-template-columns:1fr 1fr}.setup>:first-child{grid-column:1/-1}.filters{grid-template-columns:1fr 1fr}.two{gap:30px}}
-@media(max-width:560px){.deck button{padding:8px 11px;font-size:15px}.deck .row,.deck .row .pair{gap:8px}.vs th:first-child{width:37%}.today li{flex-direction:column;align-items:stretch}.pickrow,.tset{grid-template-columns:1fr}.tset{gap:5px}.lad{grid-template-columns:1fr;gap:9px}.try summary div{padding-left:1.9em}.key>span{display:none}.key .track{margin-left:1.9em}.vs td{font-size:16px}.vs th{font-size:14px}.vs th,.vs td{padding-right:5px}.hook{grid-template-columns:minmax(0,1fr) 128px}.hook>div{grid-column:1/-1;grid-row:2}.bar{grid-template-columns:1fr}.ask,.ends{grid-template-columns:1fr}nav{gap:0}nav a{padding:0 6px;font-size:14px}.tick:nth-of-type(2){display:none}.deck{border-radius:10px;margin-inline:-6px}}
+@media(max-width:560px){.deck button{padding:8px 11px;font-size:15px}.deck .row,.deck .row .pair{gap:8px}.vs th:first-child{width:37%}.today li{flex-direction:column;align-items:stretch}.pickrow,.tset{grid-template-columns:1fr}.tset{gap:5px}.lad{grid-template-columns:1fr;gap:9px}.try summary div{padding-left:1.9em}.key>span{display:none}.key .track{margin-left:1.9em}.vs td{font-size:16px}.vs th{font-size:14px}.vs th,.vs td{padding-right:5px}.hook{grid-template-columns:minmax(0,1fr) 128px}.hook>div{grid-column:1/-1;grid-row:2}.bar{grid-template-columns:1fr}.ask,.ends{grid-template-columns:1fr}.tick:nth-of-type(2){display:none}.deck{border-radius:10px;margin-inline:-6px}}
 /*MAKE_CSS*/
 </style>
 </head>
 <body>
-<header class="band"><div class="in"><h1>Viral Video Machine</h1>
-<nav aria-label="Sections"><a href="#make">Make yours</a><a href="#plan">Plan</a><a href="#hooks">Hook bank</a><a href="#test">Test</a><a href="#results">Results</a><a href="#works">What works</a></nav></div></header>
-
+<div class="app">
+<header class="side"><h1><svg viewBox="0 0 40 28" aria-hidden="true"><rect width="7" height="28" rx="2" fill="#ff4f00"/><rect x="10" y="6" width="13" height="16" rx="2"/><rect x="26" y="0" width="5" height="28" rx="2"/><rect x="34" y="9" width="6" height="10" rx="2"/></svg><span>Viral Video Machine</span></h1>
+<nav aria-label="Sections"><a href="#make"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9.5v5l4.5-2.5z"/></svg><span>Make yours</span></a><a href="#plan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h10M4 18h13"/></svg><span>Plan</span></a><a href="#hooks"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11a4 4 0 1 1-4-4"/><path d="M9 3h6"/></svg><span>Hook bank</span></a><a href="#test"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/></svg><span>Test</span></a><a href="#results"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l6-6 4 4 8-9"/><path d="M15 6h6v6"/></svg><span>Results</span></a><a href="#works"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg><span>What works</span></a></nav>
+<a class="ai" href="#make" id="s-ai"><i></i><span>AI not connected</span></a></header>
+<div class="body">
 <main>
 <!--MAKE-->
 <section id="v-plan" class="band" hidden><div class="in">
@@ -229,6 +226,7 @@ form.add{background:var(--panel);border-radius:12px;padding:18px;margin-top:18px
 </div></section>
 </main>
 <footer class="band"><div class="in"><div class="row"><p class="mute">Your plans and results stay in this browser. Nobody else can see them, and clearing your browser deletes them.</p><div class="row"><button type="button" class="sm" id="b-save">Save a backup</button><label class="file">Load a backup<input type="file" id="b-load" accept=".json,application/json"></label></div></div><p class="mute" id="b-note" role="status"></p><p class="mute">No tool can promise views. Model the structure, never someone's words, face, voice or music.</p><a href="https://aideaguy.dev">Made by AIdeaGuy</a></div></footer>
+</div></div>
 <!--SCRIPTS-->
 </body>
 </html>
