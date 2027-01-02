@@ -1,0 +1,63 @@
+
+<section id="v-make" class="band view"><div class="in">
+  <div class="hero">
+    <div class="pitch"><h2>You have taste. You know a good video when you see it.</h2>
+      <p class="job">Now get what to film and how to film it, in minutes.</p>
+      <p>Skip the blank page and the hours of research. Tap the parts you'd stop scrolling for, add your topic, and your AI writes what to say and what to shoot.</p>
+      <form id="m-start"><label for="m-into">What are you into?</label><div><input id="m-into" autocomplete="off" maxlength="300" placeholder="Sourdough, old bikes, my dog"><button class="go">Make my video</button></div></form>
+      <p class="mute">Free. No sign-up here. Works with the AI you already use.</p>
+      <button type="button" class="quiet" id="m-how">Watch how it works, about a minute</button></div>
+    <section class="gets" aria-labelledby="h-gets"><h3 id="h-gets">What you walk away with</h3><p class="mute">Example topic: cleaning cars on weekends</p>
+      <div class="getsin"><div class="phone" aria-hidden="true"><div id="h-scene"></div><p id="h-cap"></p></div><ol id="h-shots"></ol></div>
+      <button type="button" class="sm" id="m-ex"></button></section>
+  </div>
+  <div class="bench">
+    <div class="stage">
+      <div id="b-board">
+        <div id="b-tabs" class="parts" role="group" aria-label="Parts of your video"></div>
+        <div id="b-layers" class="layers" role="group" aria-label="Three layers of the opening" hidden></div>
+        <div class="bar0"><h3 id="b-say"></h3><button type="button" class="sm" id="b-mix">Surprise me</button></div>
+        <div id="b-grid" class="tiles" role="group" aria-labelledby="b-say"></div>
+        <p id="b-swap" role="status"></p>
+        <div id="b-more" class="more" hidden></div><div class="bar0 foot"><div class="row"><button type="button" class="go" id="b-next"></button><button type="button" class="sm" id="b-skip">I'm happy, skip ahead</button></div><p>You can even <button type="button" id="b-own">start from a video or link you have</button></p></div>
+      </div>
+      <div class="bar0" id="m-bar"><button type="button" class="sm" id="b-back">Back to the parts</button><p id="m-say" role="status"></p></div>
+      <div id="m-video">
+        <label class="drop" id="m-drop" for="m-file"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></svg><b>Drop in a video you love</b><span>Or tap to choose one, up to 3 minutes. It stays on your device.</span><input type="file" id="m-file" accept="video/*,.mp4,.mov,.webm,.m4v"></label>
+        <div class="linkrow"><label for="m-url" class="sr">Video link</label><input id="m-url" type="text" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Or paste a TikTok, YouTube or Instagram link"></div>
+        <div id="m-link" class="linked" hidden><div id="m-player"></div><div><h3 id="m-linkh"></h3><ol id="m-linkdo" class="steps"></ol><div class="row"><label class="btn" for="m-file" id="m-saved">Add the saved video</label><button type="button" class="sm" id="m-unlink">Remove the link</button></div></div></div>
+        <p class="skip" id="m-skip">No video? That's fine. Tell your story and your AI picks a shape that fits. <button type="button" id="m-onlywords">I only have the words</button></p>
+        <div id="m-stills"></div>
+      </div>
+      <div class="tl" id="m-tl"><div class="lane"><b>Theirs</b><div class="line" id="m-model" aria-hidden="true"></div></div><div class="lane"><b>Yours</b><div class="line" id="m-line" aria-hidden="true"></div></div><p id="m-pace"></p></div>
+      <div id="m-said"><label for="m-words">What's said in it, if you have the words</label><textarea id="m-words" rows="2" placeholder="Paste the captions or transcript. This helps a lot, because your AI can't hear the video."></textarea></div>
+    </div>
+    <div class="desk">
+      <div class="pv" id="b-pv"><div class="phone" id="b-phone" aria-hidden="true"><div id="b-scene"></div><div class="segs2" id="b-segs"></div><p id="b-cap"></p><span id="b-topic"></span></div><div><h3>Your video so far</h3><ul id="b-list"></ul><button type="button" class="sm" id="b-hear">Hear it</button></div></div>
+      <section id="m-d1"><h3>Make it yours</h3><label for="m-story">What's it about?</label><textarea id="m-story" rows="2" placeholder="Anything you're into. Sourdough. Fixing old bikes. My dog's first week."></textarea><p class="mute" id="m-idea-h">Nothing in mind? Try one of these.</p><div class="ideas" id="m-ideas" role="group" aria-labelledby="m-idea-h"></div>
+        <label for="m-who">Who's it for? Be specific</label><input id="m-who" autocomplete="off"><div class="ideas" id="m-stuck" role="group" aria-label="Make it specific"></div><p class="mute" id="m-whotip" role="status"></p>
+        <details class="gate" id="m-gap"><summary>See what people are searching for</summary><p class="mute">Find what's trending and what's missing, then paste it here. Your script will answer it.</p><div class="row"><button type="button" class="sm" id="m-ask">Copy a question for your AI</button></div><p class="mute" id="m-asknote">Works best with an AI that can search the web.</p><p class="mute">Or look yourself:</p><ul class="links" id="m-look"></ul><label for="m-trend">What did you find?</label><textarea id="m-trend" rows="3" placeholder="Paste your AI's answer, or type a search you saw"></textarea></details>
+        <details class="gate" id="m-v"><summary id="m-vsum"></summary><label for="m-cta">What should they do at the end?</label><input id="m-cta" autocomplete="off"><div class="pairs"><div><label for="m-type">Kind of video</label><select id="m-type"></select></div><div><label for="m-secs">Seconds</label><input id="m-secs" type="number" inputmode="numeric" min="8" max="180"></div></div><label for="m-source">How you'll film it</label><select id="m-source"></select></details></section>
+      <div class="run">
+        <div class="usebook" id="m-book"><label class="tick2"><input type="checkbox" id="m-usebook"><span></span></label><a href="#playbook"></a></div>
+        <p id="m-need" class="need" role="status"></p>
+        <button type="button" class="go" id="m-go" hidden>Make it mine</button><button type="button" class="go" id="m-copy">Copy the prompt for any AI</button>
+        <div id="m-next" class="next" hidden><p><b>1.</b> Paste it into your AI<span id="m-also"></span>.</p><div class="row"><a href="https://chatgpt.com/" target="_blank" rel="noopener">ChatGPT</a><a href="https://claude.ai/new" target="_blank" rel="noopener">Claude</a><a href="https://gemini.google.com/app" target="_blank" rel="noopener">Gemini</a></div><p><b>2.</b> Copy its whole answer, then come back.</p><button type="button" class="go" id="m-pasteit">Paste the answer</button></div>
+        <details class="gate" id="m-paste"><summary>Paste an answer by hand</summary><label for="m-back" class="sr">Your AI's answer</label><textarea id="m-back" rows="4"></textarea><div class="row"><button type="button" class="sm" id="m-use">Use this answer</button></div></details>
+        <div class="or"><button type="button" class="sm" id="m-connect"></button><p class="mute" id="m-ai"></p></div>
+      </div>
+    </div>
+  </div>
+  <article id="m-out" class="out" hidden>
+    <div class="row thead"><div><p class="mute" id="m-top">Your video is ready</p><h2 id="m-title"></h2></div><div class="row"><button type="button" class="go" id="m-script">Copy script</button><button type="button" id="m-all">Copy shot list</button><button type="button" id="m-plan">Save and open plan</button><button type="button" class="go" id="m-mine" hidden>Make my own</button></div></div>
+    <p class="mute"><span id="m-len"></span>. <span id="m-by"></span></p>
+    <section><h3>Pick your opening</h3><div id="m-open" class="opens" role="radiogroup" aria-label="Openings"></div><ol id="m-stack" class="stack"></ol><p class="mute" id="m-more"></p></section>
+    <div class="cols"><section><h3>Film this</h3><ol id="m-shots" class="shots"></ol></section>
+      <div><section class="rev"><h3>Quick review</h3><ul id="m-rev" class="checks"></ul><button type="button" class="sm" id="m-fix" hidden>Fix these</button></section><section><h3>What keeps them watching</h3><ul id="m-loops" class="steps"></ul></section><section><h3>Comments this should earn</h3><ul id="m-hopes" class="steps"></ul></section><section><h3>Before you film</h3><ul id="m-check" class="steps"></ul></section><section><h3>Why it's built this way</h3><ul id="m-why" class="steps"></ul></section></div></div>
+    <section id="m-diff" class="diff"><div class="row thead"><h3>What your Playbook changes</h3><button type="button" class="sm" id="m-swap"></button></div><p class="mute" id="m-diffnote"></p><div class="two" id="m-two" hidden><div><span class="chip">Without my Playbook</span><div id="m-bare"></div></div><div><span class="chip on">With my Playbook</span><div id="m-own"></div></div></div><ul id="m-used" class="steps"></ul></section>
+    <section id="m-up" class="up"><div><h3>Want more than one good video?</h3><p>Turning something you love into a business takes research: the right niche, what people there already buy, and what to post next. That's a job for a Personal AI. You can start one free on TrustShell and give it this as its first question.</p><p class="mute">TrustShell is a separate site. Its Personal AI advises and drafts, and you make the decisions.</p></div><div class="row"><button type="button" id="m-niche">Copy my first question</button><a class="btn" href="https://www.trustshell.dev/welcome?ref=aideaguy" target="_blank" rel="noopener">Open TrustShell</a></div></section>
+  </article>
+</div></section>
+<dialog id="how" aria-labelledby="how-h"><div class="row thead"><h2 id="how-h">How it works</h2><button type="button" class="sm" id="how-x">Close</button></div>
+  <video id="how-v" controls playsinline preload="none" width="960" height="960" poster="vvm-how.jpg" aria-describedby="how-t"><source src="vvm-how.mp4" type="video/mp4"></video>
+  <ol class="steps" id="how-t"><li><b>Tap a video</b> you'd stop scrolling for.</li><li><b>Swap any part:</b> look, captions, opening, story, sound or ending. You only see what fits. More options appear depending on what you pick, so play around and try it out. The opening has three layers: stop them, leave something open, show what they get.</li><li><b>Say what yours is about and who it's for.</b> A few words is enough.</li><li><b>Copy the prompt</b> into ChatGPT, Claude, Gemini or any AI, and paste its answer back.</li><li><b>Film it,</b> shot by shot.</li></ol><p>Built with AI from top creators' best practices, to make it easy to find your winning formula.</p></dialog>

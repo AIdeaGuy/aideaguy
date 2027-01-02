@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Viral Video Machine</title>
+<meta name="description" content="Get what to film and how to film it, in minutes. Tap the parts of videos you love, add your topic, and get a script and shot list. Free, with the AI you already use.">
+<meta name="robots" content="noindex"><meta property="og:title" content="Viral Video Machine"><meta property="og:description" content="You have taste. You know a good video when you see it. Now get what to film and how to film it, in minutes. Free."><meta property="og:type" content="website"><meta property="og:url" content="https://aideaguy.dev/vvm"><meta property="og:image" content="https://aideaguy.dev/machine-card.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<meta name="claude:search" content="Viral Video Machine: tap parts of videos you would stop for (whole video, opening, story, look, sound, ending), see them play in a small phone, add your topic, and get a script and shot list. Also has a planner, a hook bank, opening tests and results. Black sidebar, dark board of animated tiles, orange accents.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e9eaec,#141517);--panel:light-dark(#fff,#1f2124);--ink:light-dark(#101113,#f1f2f3);--mute:light-dark(#55585e,#a9adb4);--line:light-dark(#c6c9ce,#3a3d42);--hot:#ff4f00;--hotink:light-dark(#b83a00,#ff8a52);--slab:light-dark(#101113,#000);--slabink:#f1f2f3;--slabmute:#b1b5bb}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Geist,"Helvetica Neue",Arial,sans-serif;overflow-x:clip}
+.band{padding:0 clamp(16px,2.6vw,36px)}.in{max-width:1240px;margin:0 auto}
+h1,h2,h3{font-weight:500;line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(24px,3.4vw,34px)}h2{font-size:clamp(24px,3vw,32px)}h3{font-size:19px;line-height:1.25}
+p{margin:0;max-width:68ch}
+button,select,input,textarea{font:inherit;color:inherit}
+button{min-height:44px;padding:8px 16px;border:1px solid var(--ink);border-radius:6px;background:none;cursor:pointer;font-weight:500}
+button.go{background:var(--hot);border-color:var(--hot);color:#101113}
+button.sm{padding:8px 12px;font-size:15px}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+input,textarea,select{width:100%;min-height:44px;padding:9px 11px;border:1px solid var(--line);border-radius:6px;background:var(--panel);font-size:16px}
+textarea{resize:vertical;field-sizing:content;line-height:1.4}
+.mute{color:var(--mute);font-size:15px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.care{background:var(--panel);border-radius:12px;padding:clamp(16px,2.4vw,24px);margin:20px 0 10px}
+.ends{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 44px;margin-top:14px}
+.ends button{display:block;width:100%;border:0;border-bottom:2px dashed var(--line);border-radius:0;padding:4px 0 8px;margin-bottom:8px;text-align:left;font-size:19px;line-height:1.3}
+.ends label{display:grid;grid-template-columns:26px 1fr;gap:8px;padding:10px 0;margin:0;font-weight:400;font-size:16px;cursor:pointer}
+/* the timeline */
+.deck{background:var(--slab);color:var(--slabink);border-radius:12px;padding:clamp(18px,3vw,34px)}
+.read{display:grid;grid-template-columns:auto 1fr;gap:4px 20px;align-items:baseline;align-content:start}
+.read b{font-weight:500;font-size:clamp(30px,5vw,52px);line-height:1;font-variant-numeric:tabular-nums;color:var(--hot)}
+.read label{font-size:16px;font-weight:400;color:var(--slabmute);margin:0}.read span{grid-column:1/-1;font-size:14px;color:var(--slabmute)}
+.read textarea{grid-column:1/-1;background:none;color:var(--slabink);border:0;border-bottom:2px dashed #6b7078;border-radius:0;padding:4px 0 8px;font-size:clamp(21px,3vw,34px);line-height:1.2;font-weight:500;resize:none;min-height:2.9em}
+.read textarea:hover{border-bottom-color:var(--slabink)}.read textarea:focus{border-bottom:2px solid var(--hot);outline:0}.read textarea::placeholder{color:var(--slabmute)}
+.ask{grid-column:1/-1;display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 14px;align-items:center;margin-top:10px}
+.ask label{color:var(--hot);font-size:15px}
+.ask input{background:#24272b;border-color:#4b4f56;color:var(--slabink)}.ask input::placeholder{color:var(--slabmute)}
+.ten{display:flex;flex-direction:column-reverse;gap:6px;margin-top:18px}.ten i{display:block;height:5px;border-radius:3px;border:1px dashed #6b7078}.ten i.on{background:var(--hot);border-color:var(--hot)}.ten span{font-size:14px;color:var(--slabmute)}
+.deck .row .pair{margin:0;gap:10px}
+.scale{position:relative;margin-top:2px;height:56px}
+.segs{position:absolute;inset:8px 0 20px;display:flex;gap:2px}
+.segs i{display:block;background:#4b4f56;border-radius:2px}.segs i.on{background:var(--slabink)}.segs i.asks{box-shadow:inset 0 -5px var(--hot)}
+.tick{position:absolute;bottom:-4px;font-size:13px;color:var(--slabmute);transform:translateX(-50%);font-variant-numeric:tabular-nums}
+.tick:first-of-type{transform:none!important}.tick.end{transform:translateX(-100%)}
+.scale input{position:absolute;inset:0 0 12px;width:100%;height:44px;min-height:0;margin:0;padding:0;border:0;background:none;-webkit-appearance:none;appearance:none;cursor:ew-resize}
+.scale input::-webkit-slider-thumb{-webkit-appearance:none;width:8px;height:44px;border-radius:3px;background:var(--hot);border:0}
+.scale input::-moz-range-thumb{width:8px;height:44px;border-radius:3px;background:var(--hot);border:0}
+.deck .row{margin-top:16px;justify-content:space-between}
+.deck button{border-color:#6b7078}
+.deck button.go{border-color:var(--hot)}
+.setup{display:grid;grid-template-columns:2fr 1.3fr 1fr;gap:12px;margin:18px 0}
+label{display:block;font-weight:500;font-size:15px;margin-bottom:5px}
+.cols{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:28px;align-items:start;padding-block:10px 56px}
+details.q{border-top:1px solid var(--line)}details.q:last-of-type{border-bottom:1px solid var(--line)}
+.q summary{list-style:none;display:grid;grid-template-columns:1fr auto;gap:2px 14px;padding:15px 0;cursor:pointer}
+.q summary::-webkit-details-marker{display:none}
+.q summary::after{content:attr(data-n);grid-row:1;grid-column:2;color:var(--mute);font-weight:500;font-size:15px}.q summary.gap::after{color:var(--hotink)}
+.q[open] summary::after{content:"Done"}
+.q summary span{grid-column:1/-1;color:var(--mute);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.q[open] summary span{display:none}
+.fld{padding-bottom:18px}
+.fld select{margin-top:6px;background:none;color:var(--mute);border-style:dashed}
+.ev{font-size:14px;color:var(--mute);margin-top:6px}.ev b{color:var(--hotink);font-weight:500}
+.brief{background:var(--panel);border-radius:12px;padding:20px;position:sticky;top:16px;max-height:calc(100vh - 32px);overflow:auto}
+.brief pre{white-space:pre-wrap;overflow-wrap:anywhere;font:15px/1.5 Geist,Arial,sans-serif;margin:14px 0 0}
+.brief .row{margin-top:12px}
+.warnl{margin-top:10px;font-size:15px;color:var(--hotink);font-weight:500}
+.gate{margin-top:18px}.gate summary{list-style:none}.gate summary::-webkit-details-marker{display:none}.gate summary::after{content:"Open";margin-left:auto;color:var(--hotink);font-size:15px}.gate[open] summary::after{content:"Close"}.gate summary{min-height:44px;display:flex;align-items:center;font-weight:500;cursor:pointer}
+.gate label{display:grid;grid-template-columns:26px 1fr;gap:8px;padding:9px 0;margin:0;font-weight:400;cursor:pointer}
+input[type=checkbox]{width:22px;height:22px;min-height:0;margin:1px 0;accent-color:var(--hot)}
+.view{padding-block:18px 64px}
+.view>.in>p{margin-top:10px}
+.filters{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:12px;margin:20px 0}
+.grp{margin-top:34px}.grp>div:first-child{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline;padding-bottom:10px;border-bottom:3px solid var(--ink)}
+.grp.y>div:first-child{border-color:var(--hot)}.grp.i>div:first-child{border-bottom-style:dashed;border-bottom-width:2px}
+.hook{display:grid;grid-template-columns:120px minmax(0,1fr) auto;gap:4px 18px;padding:15px 0;border-bottom:1px solid var(--line);align-items:start}
+.hook>b{font-weight:500;font-size:24px;line-height:1.1;font-variant-numeric:tabular-nums}.hook>b small{display:block;font-size:14px;font-weight:400;color:var(--mute);line-height:1.3;margin-top:3px}
+.hook h3{font-weight:500}.hook p{font-size:15px;color:var(--mute);margin-top:3px;overflow-wrap:anywhere}
+.hook select{width:128px}
+.bar{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr);gap:2px 14px;align-items:center;margin-top:9px;font-size:15px}
+.bar div{display:flex;align-items:center;gap:8px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.bar i{display:block;height:14px;background:var(--ink);border-radius:2px;min-width:2px;flex:none}.bar:first-of-type i,.bar i.hot{background:var(--hot)}
+.bar em{font-style:normal;color:var(--mute);font-size:14px;overflow:hidden;text-overflow:ellipsis}
+.rules{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 44px;margin-top:18px}
+.rule{border-top:1px solid var(--line);padding:22px 0 28px}.rule h3{font-size:22px}.rule>p{margin-top:13px}.rule .mute{margin-top:6px;font-size:14px}
+.posts details{border-bottom:1px solid var(--line)}
+.posts summary{list-style:none;cursor:pointer;padding:11px 0;display:grid;grid-template-columns:minmax(0,1fr) minmax(90px,38%);gap:14px;align-items:center}
+.posts summary::-webkit-details-marker{display:none}
+.posts summary div{display:flex;align-items:center;gap:8px;font-variant-numeric:tabular-nums}
+.posts summary i{height:14px;background:var(--ink);border-radius:2px;min-width:2px;flex:none}.posts .plan i{display:none}
+.vs{width:100%;table-layout:fixed;border-collapse:collapse;margin-top:16px;font-variant-numeric:tabular-nums}.vs th,.vs td{padding:11px 8px 11px 0;border-bottom:1px solid var(--line);text-align:right;font-weight:400}.vs th:first-child{text-align:left;padding-right:14px;width:40%}.vs thead th{font-weight:500;border-bottom:2px solid var(--ink);vertical-align:bottom}.vs td{font-size:20px;font-weight:500}.vs td:nth-child(2),.vs thead th:nth-child(2){color:var(--hotink)}
+.chips{margin-top:14px}.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.kinds{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 44px;margin-top:6px}.kinds>div{padding:14px 0;border-bottom:1px solid var(--line)}.kinds h4{margin:0;font-weight:500;font-size:17px}
+.kinds .bar{grid-template-columns:7.5em minmax(0,1fr);margin-top:5px}.kinds .bar i,.kinds .bar:first-of-type i{background:var(--mute)}.kinds .bar.me i{background:var(--hot)}
+.tops{list-style:none;padding:0;margin:8px 0 0}.tops li{display:grid;grid-template-columns:4.6em minmax(0,1fr);gap:2px 12px;padding:12px 0;border-bottom:1px solid var(--line)}.tops b{font-weight:500;font-size:21px;line-height:1.2}.tops a{color:inherit;text-underline-offset:3px;display:inline-block;padding:2px 0}.tops span{grid-column:2;font-size:14px;color:var(--mute)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;padding:6px 0 12px}
+.wide{grid-column:1/-1}.two2{grid-column:span 2}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:44px;margin-top:26px}
+.today{list-style:none;margin:14px 0 0;padding:0}.today li{display:flex;gap:14px 24px;justify-content:space-between;align-items:center;padding:16px 0;border-top:1px solid #4b4f56}.today li>div{flex:1}.today span{color:var(--slabmute);font-size:15px}.today b{display:block;font-weight:500;font-size:clamp(20px,2.6vw,28px);line-height:1.2;margin:2px 0 4px;text-wrap:balance}.today p{color:var(--slabmute);font-size:15px}.today button{flex:none}.dmute{color:var(--slabmute);font-size:14px;padding-top:14px;border-top:1px solid #4b4f56;max-width:none}
+.first{margin-top:16px}.steps{margin:10px 0 0;padding-left:20px}.steps li{padding:4px 0;max-width:62ch}.steps b{font-weight:600}.pickrow{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:end;margin-top:12px}button:disabled{opacity:.45;cursor:default}
+.test{background:var(--panel);border-radius:12px;padding:clamp(16px,2.4vw,26px);margin-top:26px}.thead{justify-content:space-between}.thead h3{font-size:24px}.chip{border:1px solid var(--ink);border-radius:99px;padding:3px 12px;font-size:14px}.chip.on{background:var(--hot);border-color:var(--hot);color:#101113}
+.tset{display:grid;grid-template-columns:auto minmax(0,20em);gap:12px;align-items:center;margin:14px 0 18px}.tset label{margin:0}
+.lad{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:center}.lad.key{font-size:14px;color:var(--mute);padding-bottom:22px}
+.track{position:relative;height:16px;background:light-dark(#e2e4e7,#33363b);border-radius:3px}.track i{display:block;height:100%;border-radius:3px;background:var(--mute)}.track i.holds{background:var(--hot)}.track i.few{opacity:.45}.track s{position:absolute;top:-4px;bottom:-4px;border-left:2px solid var(--ink);text-decoration:none}.key .track{height:4px}.key .track s{white-space:nowrap;padding:12px 0 0;border-left:0;transform:translateX(-50%)}.key .track s:first-child{transform:translateX(-92%)}.key .track s:last-child{transform:translateX(-10%)}
+.try{border-top:1px solid var(--line)}.try summary{list-style:none;cursor:pointer;padding:13px 0;min-height:44px}.try summary::-webkit-details-marker{display:none}.try summary>span{display:grid;grid-template-columns:1.6em 1fr;gap:0 6px}.try summary b{font-weight:600;grid-row:span 2}.try small{font-size:14px;color:var(--mute)}.try summary>span small{grid-column:2}.try.off{opacity:.55}.try summary div small{display:block;margin-top:5px}
+form.add{background:var(--panel);border-radius:12px;padding:18px;margin-top:18px}
+@media(max-width:860px){.cols,.two,.rules,.kinds{grid-template-columns:minmax(0,1fr)}.brief{position:static;max-height:none}.setup{grid-template-columns:1fr 1fr}.setup>:first-child{grid-column:1/-1}.filters{grid-template-columns:1fr 1fr}.two{gap:30px}}
+@media(max-width:560px){.deck button{padding:8px 11px;font-size:15px}.deck .row,.deck .row .pair{gap:8px}.vs th:first-child{width:37%}.today li{flex-direction:column;align-items:stretch}.pickrow,.tset{grid-template-columns:1fr}.tset{gap:5px}.lad{grid-template-columns:1fr;gap:9px}.try summary div{padding-left:1.9em}.key>span{display:none}.key .track{margin-left:1.9em}.vs td{font-size:16px}.vs th{font-size:14px}.vs th,.vs td{padding-right:5px}.hook{grid-template-columns:minmax(0,1fr) 128px}.hook>div{grid-column:1/-1;grid-row:2}.bar{grid-template-columns:1fr}.ask,.ends{grid-template-columns:1fr}.tick:nth-of-type(2){display:none}.deck{border-radius:10px;margin-inline:-6px}}
+/*MAKE_CSS*/
+</style>
+</head>
+<body>
+<div class="app">
+<header class="side"><h1><svg viewBox="0 0 40 28" aria-hidden="true"><rect width="7" height="28" rx="2" fill="#ff4f00"/><rect x="10" y="6" width="13" height="16" rx="2"/><rect x="26" y="0" width="5" height="28" rx="2"/><rect x="34" y="9" width="6" height="10" rx="2"/></svg><span>Viral Video Machine</span></h1>
+<nav aria-label="Sections"><a href="#make"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9.5v5l4.5-2.5z"/></svg><span>Create</span></a><a href="#test"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></svg><span>Publish</span></a><a href="#results"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l6-6 4 4 8-9"/><path d="M15 6h6v6"/></svg><span>Improve</span></a><a href="#playbook"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M9 9h6M9 13h6"/></svg><span>My Playbook</span></a></nav>
+<a class="ai" href="#make" id="s-ai"><i></i><span>AI not connected</span></a></header>
+<div class="body">
+<nav class="sub band" id="sub" aria-label="In this section"><div class="in"></div></nav>
+<main>
+<!--MAKE-->
+<section id="v-plan" class="band" hidden><div class="in">
+  <div class="deck">
+    <div class="read"><b id="rt">0:00</b><label for="rx" id="rn">Hook 1</label><textarea id="rx" rows="2" aria-describedby="rhelp" placeholder="Not answered yet. Write it here"></textarea><span id="rhelp">Tap the words to change them</span>
+      <div class="ask"><label for="rq" id="rql">Leaves them asking</label><input id="rq" autocomplete="off"></div></div>
+    <div class="ten"><i id="arc"></i><span id="loops"></span></div>
+    <div class="scale"><div class="segs" id="segs"></div><div id="ticks"></div><input type="range" id="scrub" min="0" max="80" value="0" step="1" aria-label="Move through the video"></div>
+    <div class="row"><span class="row pair"><button type="button" id="prevbeat">Previous</button><button type="button" id="nextbeat">Next beat</button></span><button type="button" class="go" id="copy1">Fill next blank</button></div>
+  </div>
+  <div class="setup">
+    <div><label for="f-topic">This video</label><input id="f-topic" autocomplete="off" placeholder="Give it a short name"></div>
+    <div><label for="f-type">Kind of video</label><select id="f-type"></select></div>
+    <div><label for="f-secs">Length in seconds</label><input id="f-secs" type="number" inputmode="numeric" min="8" max="180"></div>
+  </div>
+  <div class="row"><button type="button" class="sm" id="filltype">Fill with what fits this kind</button><button type="button" class="sm" id="fresh">Start the next video</button><button type="button" class="sm" id="undo" hidden>Undo</button><span class="mute" id="saved" role="status">Loading your last answers</span></div>
+  <section class="care" aria-labelledby="care-t0"><div class="row thead"><h2 id="care-t0">Would anyone care?</h2><span class="chip" id="care-n">0 of 4</span></div>
+    <div class="ends">
+      <div><span class="mute">The first line</span><button type="button" id="care-h"></button><div id="care-a"></div><p class="warnl" id="worn" hidden>People have heard this shape a lot. Make the details very specific.</p></div>
+      <div><span class="mute">What they leave with</span><button type="button" id="care-t"></button><div id="care-b"></div></div>
+    </div></section>
+  <div class="cols">
+    <div id="qs"></div>
+    <aside class="brief"><h2>Your brief</h2>
+      <p class="warnl" id="blanks"></p>
+      <div class="row"><button type="button" class="go" id="copy2">Copy the brief</button><button type="button" id="keep">Save this plan</button></div>
+      <p class="ev" id="note" role="status"></p>
+      <details class="gate"><summary id="gatehead">Story check before you film</summary><div id="gate"></div></details>
+      <details class="gate" id="full"><summary>Full brief</summary><pre id="out"></pre></details>
+    </aside>
+  </div>
+</div></section>
+
+<section id="v-hooks" class="band view" hidden><div class="in">
+  <h2>Hook bank</h2>
+  <p>Three kinds of evidence, kept apart. Square brackets are the parts you fill in.</p>
+  <div class="filters">
+    <div><label for="b-find">Search</label><input id="b-find" type="search" autocomplete="off"></div>
+    <div><label for="b-type">Kind of video</label><select id="b-type"></select></div>
+    <div><label for="b-slot">Job</label><select id="b-slot"><option value="">Any hook</option><option value="1">Hook 1: the threat</option><option value="2">Hook 2: the cost</option><option value="3">Hook 3: the payoff</option></select></div>
+    <div><label for="b-sort">Sort by</label><select id="b-sort"><option value="v">Most views</option><option value="r">Views per follower</option></select></div>
+  </div>
+  <div id="bank"></div>
+  <form class="add" id="addhook"><h3>Add a hook you spotted</h3>
+    <div class="grid"><div class="wide"><label for="a-t">The line</label><textarea id="a-t" rows="2" required></textarea></div>
+    <div><label for="a-k">What it does</label><select id="a-k"></select></div>
+    <div><label for="a-ty">Works for</label><select id="a-ty"></select></div>
+    <div><label for="a-v">Views, if you saw a number</label><input id="a-v" type="number" inputmode="numeric" min="0"></div>
+    <div><label for="a-by">Where you saw it, and when</label><input id="a-by"></div></div>
+    <div class="row"><button class="go">Add to the bank</button><span class="mute" id="a-note" role="status"></span></div></form>
+</div></section>
+
+<section id="v-test" class="band view" hidden><div class="in">
+  <div class="deck">
+    <h2>Today's tests</h2>
+    <ul class="today" id="t-today"></ul>
+    <p class="dmute" id="t-daily"></p>
+  </div>
+  <p class="mute" id="t-note" role="status" style="margin-top:10px"></p>
+  <div class="two first">
+    <div><h3>How a round works</h3><ol class="steps"><li><b>Openings:</b> five first lines, one a day, same video after that.</li><li><b>Format:</b> film the winner a different way, same words.</li><li><b>Edit:</b> fix the second where people leave, then test again.</li><li><b>Main feed:</b> share the winning trial once edits stop helping.</li></ol></div>
+    <div><h3>Start a round</h3><div class="pickrow"><div><label for="t-pick">Saved plan</label><select id="t-pick"></select></div><button type="button" id="t-go">Draft five openings</button></div>
+      <details class="gate"><summary id="t-ighead">Before the first trial reel</summary><div id="t-ig"></div></details></div>
+  </div>
+  <div id="t-list"></div>
+  <div id="t-learn" hidden style="margin-top:38px"><h3>Which openings hold people</h3><p class="mute" style="margin-top:6px">Share who left in the first 3 seconds, from your own trials. Lower is better.</p><div id="t-kinds"></div></div>
+  <div class="two" style="margin-top:44px">
+    <div><h3>Why 65% is the line to beat</h3><p class="mute" style="margin-top:6px">Share of trials that passed 1,000 views, by how many people left in the first 3 seconds.</p><div id="t-proof"></div>
+      <p class="mute" style="margin-top:14px">99 trial reels on two accounts, Nov 19 to Dec 23, 2026, from a company that sells a posting tool (Pozy). It's a starting guess. Move it once you have your own trials.</p>
+      <details class="gate"><summary>Change the limits</summary><div class="grid">
+        <div><label for="u-min">Fewest views to judge</label><input id="u-min" type="number" min="0"></div><div><label for="u-good">Opening holds under, %</label><input id="u-good" type="number" min="1" max="100"></div><div><label for="u-bad">Opening fails at, %</label><input id="u-bad" type="number" min="1" max="100"></div><div><label for="u-gain">Better means by, points</label><input id="u-gain" type="number" min="0"></div><div><label for="u-perVideo">Versions a day, each video</label><input id="u-perVideo" type="number" min="1"></div><div><label for="u-perDay">Trials a day, all videos</label><input id="u-perDay" type="number" min="1"></div></div></details></div>
+    <div><h3>What to watch out for</h3><ul class="steps"><li><b>Copies:</b> Instagram says a trial may get less reach if it spots content you've shared before. It doesn't say how different is different enough, so film each opening fresh.</li><li><b>Order:</b> one creator's repeat posts fell from 20,300 views to 1,753. Trust skip rate over views, since later versions may start behind.</li><li><b>Small numbers:</b> at 200 views a skip rate can be off by 7 points either way. Close results get called a tie.</li><li><b>Daily cap:</b> Instagram doesn't give the number. Going over can block trials for more than a day.</li></ul>
+      <h3 style="margin-top:28px">While Instagram isn't ready</h3><ul class="steps"><li><b>TikTok:</b> post each opening as a photo with just the words. It tests interest in the line. It can't test the first 3 seconds of a video, and followers see it too.</li><li><b>YouTube Shorts:</b> post one version only. "Stayed to watch" and the retention graph show where it loses people. Five near-copies would be public on your channel, and YouTube won't pay channels for near-identical videos.</li></ul></div>
+  </div>
+</div></section>
+
+<section id="v-results" class="band view" hidden><div class="in">
+  <h2>Your results</h2>
+  <p id="r-sum" class="mute"></p>
+  <div id="vs" hidden>
+    <h3 style="margin-top:34px">Next to creators you picked</h3>
+    <div class="row chips" id="vs-pick" role="group" aria-label="Show or hide a creator"></div>
+    <table class="vs"><thead id="vs-head"></thead><tbody id="vs-body"></tbody></table>
+    <p class="mute" id="vs-note" style="margin-top:12px"></p>
+  </div>
+  <h3 style="margin-top:38px">Which openings beat the usual</h3>
+  <p class="mute" style="margin-top:6px">1 is that account's typical post, so a small account and a huge one can sit side by side. Openings were sorted from captions. Under five posts is too few to lean on.</p>
+  <div class="kinds" id="r-kinds"></div>
+  <div class="two" id="vs-tops"></div>
+  <div class="two">
+    <div><h3>Photos against videos</h3><div id="r-form"></div><p class="mute" style="margin-top:14px">When you log a post, copy its average watch time from the app you posted it on.</p></div>
+  </div>
+  <div class="row" style="margin-top:34px;justify-content:space-between"><h2>Every post</h2><button type="button" id="newpost" class="go">Log a post</button></div>
+  <p class="mute" style="margin-top:6px">Open one to add its numbers. Plans you saved wait at the top.</p>
+  <div class="posts" id="posts" style="margin-top:14px"></div>
+</div></section>
+
+<!--BOOK-->
+
+<section id="v-works" class="band view" hidden><div class="in">
+  <h2>What worked, October to December 2026</h2>
+  <p>These came from searching for videos that did well. The ones that opened the same way and flopped don't show up in a search, so use these as bets to test.</p>
+  <div class="rules" id="rules"></div>
+</div></section>
+</main>
+<footer class="band"><div class="in"><div class="row"><p class="mute"><b>Where your stuff goes.</b> Your plans, results and Playbook are saved in this browser, not on our server. Clearing your browser deletes them. When you press Make it mine, your answers, your Playbook (if it's switched on) and any stills from a video you added go to OpenRouter and the free AI model that answers, which may keep them or train on them. If you copy the prompt, they go to the AI you paste it into. If you paste a link, its player loads from YouTube or TikTok.</p><div class="row"><button type="button" class="sm" id="b-save">Save a backup</button><label class="file">Load a backup<input type="file" id="b-load" accept=".json,application/json"></label></div></div><p class="mute" id="b-note" role="status"></p><p class="mute">No tool can promise views. Model the structure, never someone's words, face, voice or music.</p><a href="https://aideaguy.dev">Made by AIdeaGuy</a></div></footer>
+</div></div>
+<!--SCRIPTS-->
+</body>
+</html>
