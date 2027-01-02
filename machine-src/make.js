@@ -1,12 +1,12 @@
 {
-/* The Make yours tab: study a video on this device, take three decisions, ask an AI the visitor chose, show the result. */
+/* The Create tab: study a video on this device, take three decisions, ask an AI the visitor chose, show the result. */
 const $ = id => document.getElementById(id);
 const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids.filter(k => k != null)); return e; };
 const OR = "https://openrouter.ai", KEY = "vvm-openrouter", HOLD = "vvm-make", LAST = "vvm-last";
 const box = (s, k, v) => { try { return v === undefined ? s.getItem(k) : v === null ? s.removeItem(k) : (s.setItem(k, v), true); } catch (e) { return null; } };
 const clock = s => Math.floor(s / 60) + ":" + String(Math.floor(s % 60)).padStart(2, "0");
-let job = { mode: "video", style: "clock", source: "me", type: "howto", secs: 45, story: "", who: "", cta: "", words: "", pace: null, sheet: "" };
-let plan = null, running = null, studying = 0, claude = null;
+let job = { mode: "video", style: "clock", source: "me", type: "howto", secs: 45, story: "", who: "", cta: "", words: "", pace: null, sheet: "", unread: false, useBook: true };
+let book = {}, pair = {}, sent = null, plan = null, running = null, studying = 0, claude = null;
 
 /* ---------- 1. study the video, on this device ---------- */
 const wait = (v, ev, ms) => new Promise((ok, no) => { const t = setTimeout(() => done(no, new Error("slow")), ms), a = () => done(ok), b = () => done(no, new Error("unreadable")); function done(f, x) { clearTimeout(t); v.removeEventListener(ev, a); v.removeEventListener("error", b); f(x); } v.addEventListener(ev, a); v.addEventListener("error", b); });
@@ -14,7 +14,7 @@ async function study(file) {
   const mine = ++studying, say = t => { if (mine === studying) $("m-say").textContent = t; };
   if (!file) return;
   if (!/^video\//.test(file.type) && !/\.(mp4|mov|webm|m4v)$/i.test(file.name)) return say("That isn't a video. Try an MP4, MOV or WebM file.");
-  say("Opening the video"); $("m-stills").replaceChildren(); $("m-pace").textContent = ""; job.pace = null; job.sheet = ""; job.cuts = []; $("m-video").classList.remove("got"); model(); ready();
+  say("Opening the video"); $("m-stills").replaceChildren(); $("m-pace").textContent = ""; job.pace = null; job.sheet = ""; job.cuts = []; job.unread = false; $("m-video").classList.remove("got"); model(); ready();
   const v = el("video", { muted: true, playsInline: true, preload: "auto" }), url = URL.createObjectURL(file);
   try {
     const open = wait(v, "loadeddata", 20000); v.src = url; v.load(); await open;
@@ -46,6 +46,7 @@ async function study(file) {
     job.pace = pacing(T, cuts); job.cuts = cuts; job.shape = v.videoWidth / v.videoHeight; job.sheet = sheet.toDataURL("image/jpeg", .72);
     stills(); say(D > 180 ? "Done. Only the first 3 minutes were studied." : "Done. The video itself stays on this device."); hold(); ready();
   } catch (e) {
+    job.unread = true; hold();
     say(e.message === "slow" ? "The video took too long to read. Try a shorter copy." : "This browser can't read that video. iPhone videos often need the \"Most Compatible\" camera setting. An MP4 works best.");
   } finally { v.removeAttribute("src"); v.load(); URL.revokeObjectURL(url); }
 }
@@ -62,8 +63,8 @@ function pace(p) {
 /* The model's timeline: real cuts when there's a video, the named beats when it's a style. */
 function strip(box, parts) { box.replaceChildren(...parts.map(([n, size, t]) => { const i = el("i", { title: t, textContent: n }); i.style.flex = size + " 1 0"; return i; })); }
 function model() {
-  if (job.mode === "style") { const s = STYLES.find(x => x.id === job.style); strip($("m-model"), s.beats.map(b => ["", 1, b])); $("m-pace").textContent = s.beats.join(". ") + "."; return; }
-  const p = job.pace; if (!p) { $("m-model").replaceChildren(); $("m-pace").textContent = "Every cut in your video shows up here."; return; }
+  if (job.mode === "style") { const s = STYLES.find(x => x.id === job.style); strip($("m-model"), s.beats.map(b => ["", 1, b])); $("m-pace").textContent = s.beats.map(b => /[?!.]$/.test(b) ? b : b + ".").join(" "); return; }
+  const p = job.pace; if (!p) { $("m-model").replaceChildren(); $("m-pace").textContent = "Every cut in the video you drop in shows up here."; return; }
   const at = [0, ...(job.cuts || []), p.secs]; strip($("m-model"), at.slice(1).map((t, i) => ["", Math.max(.2, t - at[i]), clock(at[i]) + " to " + clock(t)])); pace(p);
 }
 const drop = $("m-drop"), file = $("m-file");
@@ -90,16 +91,18 @@ function paint() { for (const k in FIELDS) $(FIELDS[k]).value = job[k]; pick(); 
 let t0 = 0; function hold() { clearTimeout(t0); t0 = setTimeout(keep, 300); }
 function keep() { box(sessionStorage, HOLD, JSON.stringify(job)); }
 function missing() {
-  if (job.mode === "video" && !job.pace) return ["Drop in a video first, or pick a style", "m-drop"];
   if (job.story.trim().length < 15) return ["Decision 1: say what your video is about", "m-story"];
   if (IDEAS.some(i => i.story === job.story)) return ["Decision 1: fill in the [brackets] with what really happened", "m-story"];
-  if (!job.who.trim()) return ["Decision 3: say who it's for", "m-who"];
+  if (!job.who.trim() && !(job.useBook && book.who?.trim())) return ["Decision 3: say who it's for", "m-who"];
   if (!job.cta.trim()) return ["Decision 3: say what they should do next", "m-cta"];
   return null;
 }
-function ready() { const m = missing(), d = [job.story.trim().length >= 15 && !IDEAS.some(i => i.story === job.story), true, !!(job.who.trim() && job.cta.trim())]; ["m-d1", "m-d2", "m-d3"].forEach((id, i) => $(id).classList.toggle("done", d[i])); $("m-need").textContent = m ? m[0] : "Ready when you are"; }
-const stop = () => { const m = missing(); if (!m) return false; $("m-need").textContent = m[0]; const f = $(m[1]); f.scrollIntoView({ block: "center" }); (f.matches("textarea,input") ? f : file).focus({ preventScroll: true }); return true; };
-const full = () => ({ ...job, typeName: TYPES[job.type] });
+function ready() { const m = missing(), d = [job.story.trim().length >= 15 && !IDEAS.some(i => i.story === job.story), true, !!((job.who.trim() || job.useBook && book.who?.trim()) && job.cta.trim())]; ["m-d1", "m-d2", "m-d3"].forEach((id, i) => $(id).classList.toggle("done", d[i])); $("m-need").textContent = m ? m[0] : "Ready when you are"; }
+const stop = () => { const m = missing(); if (!m) return false; $("m-need").textContent = m[0]; const f = $(m[1]); f.scrollIntoView({ block: "center" }); f.focus({ preventScroll: true }); return true; };
+const noted = () => job.useBook && bookLines(book).length > 0;
+const full = () => ({ ...job, typeName: TYPES[job.type], book: noted() ? book : null, who: job.who.trim() || (noted() ? book.who : "") || "" });
+const how = copying => job.mode === "style" ? "style" : job.pace ? copying ? "video" : "sheet" : copying && job.unread ? "video" : "idea";
+const mark = () => ({ book: noted(), for: JSON.stringify([job.story.trim(), job.mode, job.style, job.type, job.cta.trim(), job.secs]) });
 
 /* ---------- 2. the visitor's own AI ---------- */
 const b64 = b => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
@@ -144,58 +147,101 @@ async function viaClaude(text, image, signal) {
   const r = await claude(text, { signal, images }); return { text: r.text, by: "Claude" };
 }
 const blob = u => { const s = atob(u.split(",")[1]), a = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) a[i] = s.charCodeAt(i); return new Blob([a], { type: "image/jpeg" }); };
-$("m-go").onclick = async () => {
-  if (running) { running.abort(); return; }
-  if (stop()) return;
-  const sheet = job.mode === "video" ? job.sheet : "", text = prompt(full(), sheet ? "sheet" : "style"), c = running = new AbortController(), began = Date.now();
+$("m-go").onclick = () => { if (running) return running.abort(); if (!stop()) { const h = how(); run(prompt(full(), h), h === "sheet" ? job.sheet : "", mark()); } };
+async function run(text, sheet, tag) {
+  if (running) return;
+  sent = tag; $("m-need").scrollIntoView({ block: "nearest" });
+  const c = running = new AbortController(), began = Date.now();
   const tick = setInterval(() => { $("m-need").textContent = "Writing your version, " + Math.round((Date.now() - began) / 1000) + " seconds"; }, 1000), limit = setTimeout(() => c.abort("slow"), 180000);
   $("m-go").textContent = "Stop"; $("m-need").textContent = "Writing your version";
   let end = "Done. It's below.";
-  try { const r = await (claude ? viaClaude : openrouter)(text, sheet, c.signal); show(parse(r.text), r.by); }
+  try { const r = await (claude ? viaClaude : openrouter)(text, sheet, c.signal); show(parse(r.text), r.by, false, tag); }
   catch (e) { end = c.signal.aborted ? c.signal.reason === "slow" ? "That took over 3 minutes, so it was stopped. Try again." : "Stopped." : e instanceof TypeError ? "Couldn't reach OpenRouter. Check your connection." : e.message || "That didn't work. Try again."; }
   clearInterval(tick); clearTimeout(limit); running = null; $("m-go").textContent = "Make it mine"; $("m-need").textContent = end;
-};
+}
 const say = (b, t) => { const was = b.dataset.t ||= b.textContent; b.textContent = t; setTimeout(() => { b.textContent = was; }, 1800); };
 $("m-copy").onclick = e => {
-  if (stop()) return; const b = e.currentTarget, t = prompt(full(), job.mode === "video" ? "video" : "style");
-  navigator.clipboard.writeText(t).then(() => { say(b, "Copied"); $("m-paste").open = true; $("m-need").textContent = job.mode === "video" ? "Paste it into your AI and attach the same video. Gemini can watch video. If yours can't, attach screenshots." : "Paste it into your AI, then bring the answer back here."; })
-    .catch(() => { $("m-paste").open = true; $("m-back").value = t; $("m-need").textContent = "Copying was blocked. The prompt is in the box below to copy by hand."; });
+  if (stop()) return; const h = how(true); copyOut(prompt(full(), h), h === "video", mark());
 };
-$("m-use").onclick = () => { try { show(parse($("m-back").value), "your AI"); $("m-need").textContent = "Done. It's below."; $("m-back").value = ""; } catch (e) { $("m-need").textContent = e.message + " Copy the whole answer, brackets included."; } };
+function copyOut(t, video, tag) {
+  const b = $("m-copy"); sent = tag;
+  navigator.clipboard.writeText(t).then(() => { say(b, "Copied"); $("m-paste").open = true; $("m-paste").scrollIntoView({ block: "center" }); $("m-need").textContent = video ? "Paste it into your AI and attach the same video. Gemini can watch video. If yours can't, attach screenshots." : "Paste it into your AI, then bring the answer back here."; })
+    .catch(() => { $("m-paste").open = true; $("m-back").value = t; $("m-need").textContent = "Copying was blocked. The prompt is in the box below to copy by hand."; });
+}
+$("m-use").onclick = () => { try { show(parse($("m-back").value), "your AI", false, sent || mark()); $("m-need").textContent = "Done. It's below."; $("m-back").value = ""; } catch (e) { $("m-need").textContent = e.message + " Copy the whole answer, brackets included."; } };
 
 /* ---------- 3. the result ---------- */
-function script(p) { return p.shots.map(s => s.say).filter(Boolean).join("\n"); }
+const script = spoken;
 function sheetText(p) { return [p.title, "", "SCRIPT", script(p), "", "SHOTS", ...p.shots.map(s => clock(s.from) + " to " + clock(s.to) + "  SHOW: " + s.show + (s.text ? "  ON SCREEN: " + s.text : "") + (s.say ? "  SAY: " + s.say : "")), "", "OPENINGS TO TEST", ...p.openings.map((o, i) => i + 1 + ". " + o), "", "CHECK BEFORE FILMING", ...(p.check.length ? p.check : ["Nothing listed. Check every fact yourself."])].join("\n"); }
-function show(p, by, quiet) {
-  plan = p; box(localStorage, LAST, JSON.stringify({ p, by }));
+const gaps = t => el("span", {}, ...String(t).split(/(\[[^\]]+\])/).map(x => /^\[/.test(x) ? el("mark", { textContent: x }) : x));
+function show(p, by, quiet, tag) {
+  plan = p; if (tag) { if (pair.for !== tag.for) pair = { for: tag.for }; pair[tag.book ? "own" : "bare"] = p; pair.last = tag.book ? "own" : "bare"; }
+  box(localStorage, LAST, JSON.stringify({ p, by, pair }));
   $("m-out").hidden = false; $("m-title").textContent = p.title || "Your version"; $("m-by").textContent = "Written by " + by + ". Check it before you film.";
   const end = Math.max(...p.shots.map(s => s.to), 1);
   $("m-line").replaceChildren(...p.shots.map(s => { const i = el("i", { title: clock(s.from) + " " + s.show }); i.style.flex = Math.max(.5, s.to - s.from) + " 1 0"; return i; }));
   $("m-len").textContent = p.shots.length + " shots in " + Math.round(end) + " seconds";
-  const fill = t => el("span", {}, ...String(t).split(/(\[[^\]]+\])/).map(x => /^\[/.test(x) ? el("mark", { textContent: x }) : x));
-  $("m-shots").replaceChildren(...p.shots.map(s => el("li", {}, el("b", { textContent: clock(s.from) }), el("div", {}, s.say ? el("p", { className: "say" }, fill(s.say)) : null, el("p", { className: "mute" }, fill(s.show)), s.text ? el("p", { className: "mute" }, "On screen: ", fill(s.text)) : null))));
-  const list = (id, l) => { $(id).replaceChildren(...l.map(x => el("li", {}, fill(x)))); $(id).parentElement.hidden = !l.length; };
-  list("m-why", p.why); list("m-open", p.openings); list("m-check", p.check);
-  const same = job.words ? copied(job.words, script(p) + "\n" + p.openings.join("\n")) : [];
-  $("m-same").hidden = !job.words; $("m-same").className = same.length ? "warnl" : "mute";
-  $("m-same").textContent = same.length ? "Too close to the original. Reword: \"" + same.slice(0, 3).join("\", \"") + "\"" : "No run of 6 words matches the original you pasted.";
-  if (!quiet) $("m-out").scrollIntoView({ block: "start" });
+  const all = p.openings.includes(p.hook1) ? p.openings : [p.hook1, ...p.openings], top = all.slice(0, 3);
+  if (!top.includes(p.hook1)) top[2] = p.hook1;
+  $("m-open").replaceChildren(...top.map((o, i) => { const kind = p.kinds?.[p.openings.indexOf(o)], r = el("input", { type: "radio", name: "m-o", checked: o === p.hook1 }); r.onchange = () => { const q = { ...reopen(p, o), done: false, openings: all, kinds: all.map(x => p.kinds?.[p.openings.indexOf(x)] || "") }; if (pair.last) pair[pair.last] = q; show(q, by, true); $("m-open").querySelector("input:checked")?.focus({ preventScroll: true }); }; return el("label", {}, r, el("span", {}, kind ? el("small", { textContent: kind }) : null, gaps(o))); }));
+  $("m-more").textContent = all.length > 3 ? (all.length - 3) + " more to test go into Publish when you save the plan." : ""; 
+  $("m-shots").replaceChildren(...p.shots.map(s => el("li", {}, el("b", { textContent: clock(s.from) + "–" + clock(s.to) }), el("div", {}, s.say ? el("p", { className: "say" }, gaps(s.say)) : null, el("p", { className: "mute" }, el("b", { textContent: "Show " }), gaps(s.show)), s.text ? el("p", { className: "mute" }, el("b", { textContent: "On screen " }), gaps(s.text)) : null))));
+  const list = (id, l) => { $(id).replaceChildren(...l.map(x => el("li", {}, gaps(x)))); $(id).parentElement.hidden = !l.length; };
+  list("m-why", p.why); list("m-check", p.check);
+  const R = review(p, full(), WORN), bad = R.filter(x => x.ai);
+  $("m-rev").replaceChildren(...[...R].sort((x, y) => x.ok - y.ok).map(x => el("li", { className: x.ok ? "ok" : "no" }, el("span", { className: "sr", textContent: x.ok ? "Good: " : "Fix: " }), x.t)));
+  $("m-fix").hidden = !bad.length; $("m-fix").onclick = () => { const t = fixPrompt(p, bad, full()), tag = pair.last ? { for: pair.for, book: pair.last === "own" } : mark(); claude || box(localStorage, KEY) ? run(t, "", tag) : copyOut(t, false, tag); };
+  $("m-plan").textContent = p.done ? "Open plan" : "Save and open plan";
+  differ(); if (!quiet) $("m-out").scrollIntoView({ block: "start" });
 }
+/* Two real answers to the same three decisions, one with the Playbook and one without. Nothing here is staged. */
+function differ() {
+  const has = bookLines(book).length > 0, both = pair.own && pair.bare, next = pair.last === "own" ? "bare" : "own";
+  $("m-two").hidden = !both; $("m-swap").hidden = both || !pair.last && has;
+  $("m-swap").textContent = !has ? "Start my Playbook" : next === "own" ? "Now make it with my Playbook" : "Now make it without my Playbook";
+  $("m-diffnote").textContent = both ? "Same story and decisions, asked twice." : !has ? "Tell your AI who you are and how you talk, then see the same video written for you." : "Ask for the same video again and compare the two side by side. It uses one more request.";
+  const lines = p => p.shots.filter(s => s.say).slice(0, 4).map(s => el("p", {}, gaps(s.say)));
+  if (both) { $("m-bare").replaceChildren(...lines(pair.bare)); $("m-own").replaceChildren(...lines(pair.own)); }
+  const used = both && pair.own.used || []; $("m-used").replaceChildren(...used.map(x => el("li", { textContent: x })));
+}
+$("m-swap").onclick = () => { if (!bookLines(book).length) { location.hash = "playbook"; return; } job.useBook = pair.last !== "own"; usebook(); hold(); claude || box(localStorage, KEY) ? $("m-go").onclick() : $("m-copy").onclick(); };
 const fields = p => ({ topic: p.title, type: job.type, secs: Math.min(180, Math.max(8, Math.round(Math.max(...p.shots.map(s => s.to)) || job.secs))), who: job.who, h1: p.hook1, h2: p.hook2, h3: p.hook3, about: p.about, obstacle: p.obstacle, turn: p.turn, reveal: p.reveal, proof: p.proof, frame: p.frame, tip: p.tip, cta: p.ask || job.cta, format: SOURCES[job.source],
   made: { shots: p.shots, openings: p.openings, check: p.check }, decisions: { story: job.story, video: TYPES[job.type] + ", " + SOURCES[job.source], audience: job.who + " / " + job.cta } });
-$("m-plan").onclick = () => window.VVMPlan.open(fields(plan));
-$("m-all").onclick = e => navigator.clipboard.writeText(sheetText(plan)).then(() => say($("m-all"), "Copied")).catch(() => say($("m-all"), "Copying was blocked"));
+$("m-plan").onclick = () => { if (plan.done) { location.hash = "plan"; return; } plan.done = true; $("m-plan").textContent = "Open plan"; window.VVMPlan.open(fields(plan)); window.VVMPlan.save(); };
+$("m-script").onclick = () => navigator.clipboard.writeText(script(plan)).then(() => say($("m-script"), "Copied")).catch(() => say($("m-script"), "Copying was blocked"));
+$("m-all").onclick = () => navigator.clipboard.writeText(sheetText(plan)).then(() => say($("m-all"), "Copied")).catch(() => say($("m-all"), "Copying was blocked"));
+
+/* ---------- My Playbook ---------- */
+const db = window.VVMStore; let t1 = 0;
+function usebook() {
+  const n = bookLines(book).length; $("m-usebook").checked = $("k-on").checked = job.useBook;
+  $("m-book").firstElementChild.hidden = !n; $("m-book").firstElementChild.lastElementChild.textContent = "Use My Playbook, " + n + (n === 1 ? " note" : " notes");
+  $("m-book").lastElementChild.textContent = n ? "See what's sent" : "Want it to sound like you? Start My Playbook";
+  $("m-who").placeholder = job.useBook && book.who?.trim() ? "From My Playbook: " + book.who : "A nurse who wants a side income";
+  $("k-list").replaceChildren(...bookLines(book).map(x => el("li", { textContent: x }))); $("k-none").hidden = n > 0;
+  for (const id of ["k-copy", "k-save", "k-del"]) $(id).disabled = !n;
+  ready(); if (plan) differ();
+}
+for (const id of ["m-usebook", "k-on"]) $(id).onchange = e => { job.useBook = e.target.checked; usebook(); hold(); };
+$("k-fields").append(...Object.entries(BOOK).map(([k, [n, like]]) => { const t = el("textarea", { id: "k-" + k, rows: 1, maxLength: 400, placeholder: "Like: " + like }); t.oninput = () => { book[k] = t.value; usebook(); clearTimeout(t1); t1 = setTimeout(saveBook, 400); }; return el("div", {}, el("label", { htmlFor: "k-" + k, textContent: n }), t); }));
+function saveBook() { if (!db) { $("k-note").textContent = "Your browser is blocking saving, so this lasts until you close the page."; return; } const any = bookLines(book).length; (any ? db.doc("state/playbook").set(book) : db.doc("state/playbook").delete()).then(() => { $("k-note").textContent = any ? "Saved in this browser" : ""; }).catch(() => { $("k-note").textContent = "Couldn't save. Export it to be safe."; }); }
+$("k-copy").onclick = () => navigator.clipboard.writeText("About me, so your answers fit:\n" + bookLines(book).map(x => "- " + x).join("\n")).then(() => say($("k-copy"), "Copied")).catch(() => { $("k-note").textContent = "Copying was blocked. Select the list above instead."; });
+$("k-save").onclick = () => { file_("my-playbook.json", { app: "viral-video-machine", v: 1, at: new Date().toISOString(), docs: { "state/playbook": book } }); $("k-note").textContent = "Saved to your downloads. Use Load a backup, below, to bring it back."; };
+/* Two taps to delete, without a pop-up. */
+$("k-del").onclick = () => { const b = $("k-del"); if (b.dataset.sure !== "1") { b.dataset.sure = "1"; b.textContent = "Tap again to delete"; setTimeout(() => { b.dataset.sure = ""; b.textContent = "Delete it all"; }, 4000); return; } b.dataset.sure = ""; b.textContent = "Delete it all"; clearTimeout(t1); book = {}; for (const k in BOOK) $("k-" + k).value = ""; pair.own = null; if (pair.last === "own") pair.last = null; try { const l = JSON.parse(box(localStorage, LAST) || "null"); if (l) box(localStorage, LAST, JSON.stringify({ ...l, pair })); } catch (e) {} saveBook(); usebook(); $("k-note").textContent = "Deleted from this browser."; };
+function file_(name, data) { const a = el("a", { href: URL.createObjectURL(new Blob([JSON.stringify(data, null, 1)], { type: "application/json" })), download: name }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); }
+$("m-asks").append(...["Follow me", "Message me", "Buy it", "Comment one word"].map(t => { const b = el("button", { type: "button", className: "sm", textContent: t }); b.onclick = () => { job.cta = $("m-cta").value = t; hold(); ready(); }; return b; }));
 
 /* ---------- backup, because browsers clear saved data ---------- */
 $("b-save").onclick = () => {
-  const s = window.VVMStore; if (!s) return; const a = el("a", { href: URL.createObjectURL(new Blob([JSON.stringify(s.dump(), null, 1)], { type: "application/json" })), download: "viral-video-machine-backup.json" });
-  a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); $("b-note").textContent = "Backup saved to your downloads.";
+  if (!db) return; file_("viral-video-machine-backup.json", db.dump()); $("b-note").textContent = "Backup saved to your downloads.";
 };
 $("b-load").onchange = async e => { const f = e.target.files[0]; e.target.value = ""; if (!f) return; try { const n = window.VVMStore.restore(JSON.parse(await f.text())); $("b-note").textContent = n + " items loaded. Reloading"; setTimeout(() => location.reload(), 700); } catch (x) { $("b-note").textContent = x instanceof SyntaxError ? "That file isn't a backup from this page." : x.message; } };
 
 /* ---------- start ---------- */
 try { const s = JSON.parse(box(sessionStorage, HOLD) || "null"); if (s) job = { ...job, ...s }; } catch (e) {}
-paint(); link(); comeBack();
-try { const l = JSON.parse(box(localStorage, LAST) || "null"); if (l?.p?.shots) show(l.p, l.by, true); } catch (e) {}
+paint(); link(); comeBack(); usebook();
+db?.doc("state/playbook").get().then(s => { if (!s.exists) return; for (const k in BOOK) if (typeof s.data()[k] === "string") $("k-" + k).value = book[k] = s.data()[k]; usebook(); });
+try { const l = JSON.parse(box(localStorage, LAST) || "null"); if (l?.p?.shots) { pair = l.pair || {}; show(l.p, l.by, true); } } catch (e) {}
 window.claude?.use?.("sample").then(s => { if (s) { claude = s; link(); } }).catch(() => {});
 }

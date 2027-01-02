@@ -232,7 +232,7 @@ $("keep").onclick = async () => {
   const { id: _, ...prev } = had || {};
   try {
     await db.doc("videos/" + id).set({ ...prev, title: a.topic.trim(), type: a.type, kind: hookById(a.h1id)?.k || prev.kind || "threat", hook: a.h1, form: a.type === "photo" ? "photo" : "video", a, planned: prev.planned || today(), at: Date.now() });
-    planId = id; dirty = true; push(); $("note").textContent = "Saved. Next, open Test to try five openings on strangers.";
+    planId = id; dirty = true; push(); $("note").textContent = "Saved. Next, open Publish to try five openings on strangers.";
   } catch (e) { $("note").textContent = "Couldn't save the plan. Copy the brief to be safe."; }
   b.disabled = false;
 };
@@ -495,8 +495,11 @@ setInterval(() => { if (!$("v-test").hidden) tests_(); }, 60000);
 $("rules").append(...RULES.map(r => { const b = el("div"); bars(b, r.b, r.unit); return el("div", { className: "rule" }, el("h3", { textContent: r.h }), b, r.unit && r.unit !== "%" ? el("p", { className: "mute", textContent: "Measured in " + r.unit.replace(/^% of/, "share of") + "." }) : null, el("p", { textContent: r.p }), el("p", { className: "mute", textContent: r.s }), el("p", { className: "mute", textContent: "Where it's used: " + r.u })); }));
 
 /* ---------- views ---------- */
-const VIEWS = ["make", "plan", "hooks", "test", "results", "works"];
-function route() { const h = location.hash.slice(1), v = VIEWS.includes(h) ? h : "make"; for (const s of VIEWS) $("v-" + s).hidden = s !== v; for (const l of document.querySelectorAll("nav a")) l.hash === "#" + v ? l.setAttribute("aria-current", "page") : l.removeAttribute("aria-current"); if (h) scrollTo(0, 0); }
+const GROUPS = { make: [["make", "Make a video"], ["plan", "Detailed plan"], ["hooks", "Hook bank"]], test: [["test", "Test openings"]], results: [["results", "Your results"], ["works", "What works"]], playbook: [["playbook", "My Playbook"]] };
+const VIEWS = Object.values(GROUPS).flat().map(x => x[0]);
+function route() { const h = location.hash.slice(1), v = VIEWS.includes(h) ? h : "make"; for (const s of VIEWS) $("v-" + s).hidden = s !== v; const g = Object.keys(GROUPS).find(k => GROUPS[k].some(x => x[0] === v)), tabs = GROUPS[g];
+  $("sub").hidden = tabs.length < 2; $("sub").firstElementChild.replaceChildren(...tabs.map(([id, n]) => el("a", { href: "#" + id, textContent: n })));
+  for (const l of document.querySelectorAll(".side nav a,.sub a")) l.hash === "#" + (l.closest(".sub") ? v : g) ? l.setAttribute("aria-current", "page") : l.removeAttribute("aria-current"); if (h) scrollTo(0, 0); }
 addEventListener("hashchange", route);
 
 if (matchMedia("(min-width:861px)").matches) $("full").open = true;
@@ -521,7 +524,7 @@ async function start(kept) {
   db.doc("state/me").get().then(s => { if (s.exists) { me = s.data(); results(); } }).catch(() => {});
   db.collection("hooks").onSnapshot(q => { mine = q.docs.map(d => ({ slot: [1], ty: [], ...d.data(), id: d.id, own: true })); menus(); bank(); paint(); }, lost);
 }
-/* The Make yours tab hands a finished draft over here, so there is one plan, not two. */
+/* The Create tab hands a finished draft over here, so there is one plan, not two. */
 window.VVMPlan = {
   open(fields, go = true) {
     keepUndo();
