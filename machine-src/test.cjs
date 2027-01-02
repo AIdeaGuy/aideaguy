@@ -80,7 +80,7 @@ t("the example passes the tool's own review", () => A.deepEqual(C.review(C.parse
 
 t("every whole video is made of real parts, and every opening is in the hook bank", () => {
   const types = new Function(readFileSync(__dirname + "/data.js", "utf8") + ";return { TYPES, BANK }")(), has = (l, id) => l.some(x => x.id === id);
-  for (const m of C.MIXES) A.ok(has(C.OPENS, m.open) && has(C.TWISTS, m.twist) && has(C.DREAMS, m.dream) && has(C.STYLES, m.style) && has(C.KEEPS, m.keep) && C.SOURCES[m.source] && has(C.SOUNDS, m.sound) && has(C.ENDINGS, m.end), m.id);
+  for (const m of C.MIXES) A.ok(has(C.OPENS, m.open) && has(C.TWISTS, m.twist) && has(C.DREAMS, m.dream) && has(C.STYLES, m.style) && has(C.KEEPS, m.keep) && C.SOURCES[m.source] && C.capsFor(m).some(c => c.id === m.caps) && C.follow(m).every(f => !["inside", "spot"].includes(f.k) || f.pick.id === m[f.k]) && has(C.SOUNDS, m.sound) && has(C.ENDINGS, m.end), m.id);
   for (const o of C.OPENS) A.ok(has(types.BANK, o.id), o.id); for (const s of C.STYLES) A.ok(types.TYPES[s.type]);
 });
 t("picked parts all reach the prompt, and a topic alone is enough", () => {
@@ -114,3 +114,13 @@ t("every way in gets the whole hook rule, and the shared file matches it", () =>
   const f = readFileSync(__dirname + "/HOOK-RULE.md", "utf8"), p = C.prompt(job, "idea"); for (const r of C.HOOK_RULE) A.ok(f.includes(r) && p.includes(r), r);
   A.ok(C.prompt({ ...job, style: "until" }, "style").includes("Until one day"));
 });
+t("follow-up choices show only when they matter, and hidden ones never reach the prompt", () => {
+  const keys = j => C.follow({ caps: "none", end: "ask", ...j }).map(f => f.k).join();
+  A.equal(keys({ source: "me", style: "race" }), ""); A.equal(keys({ source: "pip", style: "race" }), "inside"); A.equal(keys({ source: "me", style: "race", caps: "big" }), "spot"); A.equal(keys({ source: "me", style: "race", end: "next" }), "lead"); A.equal(keys({ source: "me", style: "chain" }), "joint,stakes,friction"); A.equal(keys({ source: "me", style: "danger" }), "stakes");
+  const parts = { open: { t: "x" }, twist: C.TWISTS[0], dream: C.DREAMS[0], keep: C.KEEPS[0], sound: C.SOUNDS[0], end: C.ENDINGS[1] }, base = { ...job, parts, inside: "photo", spot: "near", joint: "only", stakes: "money", friction: "no", lead: "peek" };
+  const all = C.prompt({ ...base, style: "chain", source: "pip", caps: "big", end: "next" }, "mix"); for (const s of ["fills the screen", "here: photos", "one to three at a time", "right next to", "Only if", "only on one condition", "at stake: money", "people who say no", "one-second peek", "What's next"]) A.ok(all.includes(s), s);
+  const few = C.prompt({ ...base, style: "race", source: "me", caps: "none", end: "ask" }, "mix"); for (const s of ["What that means here", "right next to", "only on one condition", "at stake", "gets in the way", "one-second peek"]) A.ok(!few.includes(s), s); A.ok(few.includes("Captions: none"));
+  A.ok(!C.beatsOf({ style: "chain", end: "ask" }).includes("What's next")); A.ok(!C.capsFor({ source: "me" }).some(c => c.id === "tag"));
+});
+t("looks with an old name keep the same pick", () => { for (const [o, s, i] of [["hands", "faceless", "hands"], ["mix", "hybrid", "screen"], ["green", "frame", "behind"]]) { const j = C.upgrade({ source: o, caps: "big" }); A.deepEqual([j.source, j.inside], [s, i]); } A.equal(C.upgrade({ source: "x", caps: "tag" }).caps, "medium"); });
+t("every look has a drawing", () => { const S = new Function(readFileSync(__dirname + "/parts.js", "utf8") + ";return SCENES")(); for (const s in C.SOURCES) for (const x of C.INSIDE[s]?.[1] || [null]) A.ok(S[x ? s + "-" + x.id : s], s + (x?.id || "")); });

@@ -7,7 +7,8 @@ const STYLES = [
   { id: "catch", n: "Great, but here's the catch", d: "Real excitement, then the honest bad news", type: "explain", beats: ["The exciting result", "What it is, in one line", "It working, on screen", "The catch", "Who should still try it", "What would you use it for?"] },
   { id: "mess", n: "I got this wrong", d: "A mistake with a price, and what it taught", type: "story", beats: ["The mistake in one line", "What I believed", "The moment I knew", "What it cost", "What I do now", "What was yours?"] },
   { id: "spark", n: "SPARK", d: "Situation, problem, action, result, key takeaway", type: "story", beats: ["Situation: where it starts", "Problem: what goes wrong", "Action: what you did", "Result: what changed", "Key takeaway: what they can use"] },
-  { id: "until", n: "Until one day", d: "One person, one ordinary life, and the day it changed", type: "story", beats: ["Someone worth caring about", "What every day looked like", "Until one day", "Because of that", "And because of that", "Until finally"], note: "Make people feel the problem. Don't name a product, a price or a feature anywhere in the story. If the person or events are made up, say so on screen." }
+  { id: "until", n: "Until one day", d: "One person, one ordinary life, and the day it changed", type: "story", beats: ["Someone worth caring about", "What every day looked like", "Until one day", "Because of that", "And because of that", "Until finally"], note: "Make people feel the problem. Don't name a product, a price or a feature anywhere in the story. If the person or events are made up, say so on screen." },
+  { id: "chain", n: "One question after another", d: "Every answer opens the next question", type: "story", beats: ["Open a question", "Answer it", "But then...", "What's at stake", "What gets in the way", "The turn", "Ask again", "Until finally", "What's next"], note: "The halfway line goes where it says Ask again." }
 ];
 /* The parts on the board. Openings point at real examples in the hook bank (data.js) by id. t is the shape, never to be used with someone else's words. */
 const OPENS = [
@@ -41,7 +42,7 @@ const HOOK_RULE = [
   "Right after that, leave ONE specific thing unanswered. Hint at it, don't name it.",
   "Each time you answer a question, open a new one in the same line or the next. Something is always unanswered until the last answer.",
   "In the middle, say one line that renews it: a piece is missing, something bigger is coming, or here's how it really works. Use fresh words about this topic, never a stock phrase.",
-  "Answer the last question near the end, just before the ask. Never leave a promise unanswered.",
+  "Answer the last question near the end, just before the ask. Never leave a promise unanswered. Only a lead-in to a real next video may stay open.",
   "Every surprise has to be one the person can back up. No made-up stakes, and no promise of views or money."
 ];
 const SOUNDS = [
@@ -62,28 +63,60 @@ const ENDINGS = [
 ];
 /* Whole videos to start from. Every part is already picked, so one tap is enough. */
 const MIXES = [
-  { id: "day", c: "Day 1. Can I do it?", n: "The day-one challenge", d: "You can't look away until the number moves", open: "o-clock7", twist: "fail", dream: "see", style: "clock", keep: "bigger", source: "life", sound: "beat", end: "next" },
-  { id: "race", c: "Which one wins?", n: "Two things, one winner", d: "You pick a side before you know it", open: "o-race", twist: "wrong", dream: "pick", style: "race", keep: "bigger", source: "split", sound: "tick", end: "side" },
-  { id: "hands", c: "Wait for it", n: "No face, just hands", d: "You could watch it ten times", open: "o-noface", twist: "wrong", dream: "easy", style: "flip", keep: "how", source: "hands", sound: "room", end: "loop" },
-  { id: "tried", c: "I bought it. Is it any good?", n: "I tried it so you don't have to", d: "You want the verdict", open: "o-boughtscam", twist: "cost", dream: "pick", style: "catch", keep: "missing", source: "mix", sound: "stop", end: "ask" },
-  { id: "host", c: "Hi, I'm AI. Let's cook", n: "The AI host", d: "A character who shows up every day", open: "o-suck", twist: "wrong", dream: "copy", style: "catch", keep: "how", source: "ai", sound: "beat", end: "word" },
-  { id: "warn", c: "Stop trusting this", n: "The thing you trusted", d: "Your stomach drops, then there's a fix", open: "o-nevertrust", twist: "late", dream: "one", style: "danger", keep: "missing", source: "green", sound: "stop", end: "send" },
-  { id: "oops", c: "I messed this up", n: "I got this wrong", d: "You lean in because it's honest", open: "i-dumbest", twist: "cost", dream: "one", style: "mess", keep: "missing", source: "me", sound: "voice", end: "ask" },
-  { id: "words", c: "What would you do?", n: "Pictures with words", d: "You read it twice", open: "o-1000", twist: "late", dream: "easy", style: "flip", keep: "missing", source: "photo", sound: "build", end: "send" },
-  { id: "fix", c: "I finally fixed it", n: "The problem I solved", d: "You've had that exact problem", open: "i-callout", twist: "been", dream: "copy", style: "spark", keep: "how", source: "life", sound: "voice", end: "send" },
-  { id: "until", c: "Then one day...", n: "The day it changed", d: "You feel it before you know why", open: "i-dumbest", twist: "been", dream: "see", style: "until", keep: "missing", source: "life", sound: "build", end: "ask" }
+  { id: "day", c: "Day 1. Can I do it?", n: "The day-one challenge", d: "You can't look away until the number moves", open: "o-clock7", twist: "fail", dream: "see", style: "clock", keep: "bigger", source: "life", inside: "", caps: "big", spot: "top", sound: "beat", end: "next" },
+  { id: "race", c: "Which one wins?", n: "Two things, one winner", d: "You pick a side before you know it", open: "o-race", twist: "wrong", dream: "pick", style: "race", keep: "bigger", source: "split", inside: "two", caps: "big", spot: "middle", sound: "tick", end: "side" },
+  { id: "hands", c: "Wait for it", n: "No face, just hands", d: "You could watch it ten times", open: "o-noface", twist: "wrong", dream: "easy", style: "flip", keep: "how", source: "faceless", inside: "hands", caps: "none", spot: "top", sound: "room", end: "loop" },
+  { id: "tried", c: "I bought it. Is it any good?", n: "I tried it so you don't have to", d: "You want the verdict", open: "o-boughtscam", twist: "cost", dream: "pick", style: "catch", keep: "missing", source: "hybrid", inside: "screen", caps: "medium", spot: "top", sound: "stop", end: "ask" },
+  { id: "host", c: "Hi, I'm AI. Let's cook", n: "The AI host", d: "A character who shows up every day", open: "o-suck", twist: "wrong", dream: "copy", style: "catch", keep: "how", source: "ai", inside: "", caps: "medium", spot: "low", sound: "beat", end: "word" },
+  { id: "warn", c: "Stop trusting this", n: "The thing you trusted", d: "Your stomach drops, then there's a fix", open: "o-nevertrust", twist: "late", dream: "one", style: "danger", keep: "missing", source: "frame", inside: "behind", caps: "big", spot: "top", sound: "stop", end: "send" },
+  { id: "oops", c: "I messed this up", n: "I got this wrong", d: "You lean in because it's honest", open: "i-dumbest", twist: "cost", dream: "one", style: "mess", keep: "missing", source: "me", inside: "", caps: "small", spot: "low", sound: "voice", end: "ask" },
+  { id: "words", c: "What would you do?", n: "Pictures with words", d: "You read it twice", open: "o-1000", twist: "late", dream: "easy", style: "flip", keep: "missing", source: "faceless", inside: "photo", caps: "medium", spot: "middle", sound: "build", end: "send" },
+  { id: "fix", c: "I finally fixed it", n: "The problem I solved", d: "You've had that exact problem", open: "i-callout", twist: "been", dream: "copy", style: "spark", keep: "how", source: "life", inside: "", caps: "small", spot: "low", sound: "voice", end: "send" },
+  { id: "until", c: "Then one day...", n: "The day it changed", d: "You feel it before you know why", open: "i-dumbest", twist: "been", dream: "see", style: "until", keep: "missing", source: "life", inside: "", caps: "tag", spot: "low", sound: "build", end: "ask" },
+  { id: "chain", c: "Wait, what?", n: "The rabbit hole", d: "You keep needing one more answer", open: "o-17agents", twist: "late", dream: "one", style: "chain", keep: "bigger", source: "pip", inside: "screen", caps: "medium", spot: "top", sound: "tick", end: "next" }
 ];
 const SOURCES = {
   me: "Me, talking to camera",
-  screen: "Screen recording with my voice",
-  life: "Real clips I film around me",
-  mix: "Me and my screen, back and forth",
+  life: "Real clips of me, out and about",
+  faceless: "Faceless, so I'm never on screen",
+  pip: "Picture in picture: something fills the screen and I'm in a small corner",
   split: "Split screen, two things at once",
-  hands: "Close-ups of my hands, no face",
-  green: "Me in front of a picture or page",
-  ai: "An AI-made character, labeled as AI",
-  photo: "Photos with words on them"
+  frame: "A frame inside the frame",
+  hybrid: "A hybrid that cuts between me and something else",
+  ai: "An AI-made character, labeled as AI"
 };
+/* Captions. fit names the looks a choice makes sense for. */
+const CAPS = [
+  { id: "big", n: "Big", d: "One to three words at a time", p: "big words, one to three at a time, only the words that matter" },
+  { id: "medium", n: "Medium", d: "One short line", p: "one short line per shot, the point of it and not every word" },
+  { id: "small", n: "Small", d: "Every word, like subtitles", p: "small subtitles with every spoken word" },
+  { id: "tag", n: "Name the place", d: "Where you are, like in a movie", fit: ["life", "faceless"], p: "a small tag that names the real place, and the time if it matters, whenever the place changes. Use [place] if I didn't say" },
+  { id: "none", n: "No captions", d: "Only the picture", p: "none" }
+];
+/* Follow-up choices. Each one shows up only when something already picked makes it matter, and only the ones that show up reach the prompt. of is the part it belongs to. "auto" is first where the answer should come from the person's own story. */
+const AUTO = { id: "auto", n: "Take it from my story" }, HAS = (...l) => j => l.includes(j.style);
+const MORE = [
+  { k: "inside", of: "source", when: j => !!INSIDE[j.source], ask: j => INSIDE[j.source][0], list: j => INSIDE[j.source][1] },
+  { k: "spot", of: "caps", when: j => j.caps !== "none", ask: () => "Where should they sit?", list: () => [{ id: "top", n: "Top", p: "near the top" }, { id: "middle", n: "Middle", p: "in the middle" }, { id: "low", n: "Low", p: "low, but above the app's own buttons and text" }, { id: "near", n: "Next to the thing", p: "right next to the thing they're about" }] },
+  { k: "joint", of: "style", when: HAS("chain"), ask: () => "Right after the first answer?", list: () => [{ id: "but", n: "But then...", p: "right after the first answer, a \"but then\" that changes it" }, { id: "only", n: "Only if...", p: "right after the first answer, an \"only if\": it's true, but only on one condition" }] },
+  { k: "stakes", of: "style", when: HAS("chain", "clock", "danger", "mess", "spark", "until"), ask: () => "What's at stake?", list: () => [AUTO, { id: "money", n: "Money", p: "money" }, { id: "time", n: "Time", p: "time they won't get back" }, { id: "pride", n: "Pride", p: "looking foolish in front of people" }, { id: "love", n: "Someone they love", p: "someone they love" }, { id: "safe", n: "Safety", p: "safety" }] },
+  { k: "friction", of: "style", when: HAS("chain", "clock", "spark", "until"), ask: () => "What gets in the way?", list: () => [AUTO, { id: "time", n: "No time", p: "not enough time" }, { id: "cash", n: "No money", p: "not enough money" }, { id: "no", n: "People say no", p: "people who say no" }, { id: "broke", n: "It keeps breaking", p: "it keeps breaking" }, { id: "doubt", n: "Self-doubt", p: "self-doubt" }] },
+  { k: "lead", of: "end", when: j => j.end === "next", ask: () => "How do you lead into the next one?", list: () => [{ id: "ask", n: "A new question", p: "one new question that the next video answers" }, { id: "peek", n: "A peek at it", p: "a one-second peek at the next video" }, { id: "step", n: "The next step", p: "the next thing I'm about to try" }] }
+];
+const INSIDE = {
+  faceless: ["What do they see instead of you?", [{ id: "hands", n: "Hands at work", p: "close-ups of my hands" }, { id: "screen", n: "Your screen", p: "my screen, with my voice" }, { id: "photo", n: "Photos", p: "photos with words on them" }, { id: "place", n: "Places", p: "real clips of places and things" }]],
+  pip: ["What fills the screen?", [{ id: "screen", n: "Your screen", p: "my screen" }, { id: "place", n: "A clip you filmed", p: "a clip I filmed" }, { id: "photo", n: "Photos", p: "photos" }]],
+  split: ["What goes in each half?", [{ id: "two", n: "Two things", p: "two things side by side" }, { id: "ba", n: "Before and after", p: "before on one side, after on the other" }, { id: "me", n: "You and your screen", p: "my screen on top, me below" }]],
+  frame: ["What's the frame?", [{ id: "phone", n: "A phone in your hand", p: "the video plays on a phone I'm holding" }, { id: "behind", n: "A picture behind you", p: "a picture or page fills the space behind me" }, { id: "door", n: "A window or doorway", p: "a real window, doorway or mirror frames the subject" }]],
+  hybrid: ["You, and what else?", [{ id: "screen", n: "Your screen", p: "my screen" }, { id: "hands", n: "Close-ups", p: "close-ups of my hands" }, { id: "place", n: "Places", p: "clips of places and things" }]]
+};
+const follow = job => MORE.filter(m => m.when(job)).map(m => { const list = m.list(job); return { k: m.k, of: m.of, ask: m.ask(job), list, pick: list.find(x => x.id === job[m.k]) || list[0] }; });
+const capsFor = job => CAPS.filter(c => !c.fit || c.fit.includes(job.source));
+/* The chain's own beats change with the picks: what follows the first answer, and whether there's a next video to lead into. */
+const beatsOf = job => { const s = STYLES.find(x => x.id === job.style) || STYLES[0]; return s.id !== "chain" ? s.beats : s.beats.map((b, i) => i === 2 ? job.joint === "only" ? "Only if..." : "But then..." : b).slice(0, job.end === "next" ? 9 : 8); };
+/* Looks were named differently before. A tab that's still open keeps its pick. */
+const OLD = { screen: ["faceless", "screen"], hands: ["faceless", "hands"], photo: ["faceless", "photo"], mix: ["hybrid", "screen"], green: ["frame", "behind"] };
+const upgrade = job => { const o = OLD[job.source]; if (o) [job.source, job.inside] = o; if (!SOURCES[job.source]) job.source = "me"; if (!capsFor(job).some(c => c.id === job.caps)) job.caps = "medium"; return job; };
 /* Starting points for someone with a blank page. Brackets are theirs to fill, so a starter can't be sent as it is. */
 const IDEAS = [
   { n: "2027 video challenge", type: "series", story: "I'm posting [number] videos in [number] days in 2027 and showing the real numbers every day. Today is day [number]. The hard part is [what might stop you]." },
@@ -155,16 +188,20 @@ function prompt(job, how) {
   L.push("You are a short-form video writer. Plan ONE new, original vertical video for the person below.");
   if (how === "style") L.push("", "MODEL STYLE: " + st.n + ". " + st.d + ".", "Its order: " + st.beats.join(" > ") + ".");
   else if (how === "mix") {
-    const { open, twist, dream, keep, sound, end } = job.parts;
+    const { open, twist, dream, keep, sound, end } = job.parts, F = Object.fromEntries(follow(job).map(f => [f.k, f.pick])), cap = capsFor(job).find(c => c.id === job.caps);
     L.push("", "THE PARTS I PICKED. I know these work on me, so use every one of them:",
       "- Opening: " + open.t + ". Keep that shape, fill it with my topic, and don't reuse anyone's example. If I describe my own opening below, use mine.",
       "- Second line, leave it open: " + twist.p + ".",
       "- Third line, what they get: " + dream.p + ".",
-      "- Story: " + st.n + ". " + st.beats.join(" > ") + "." + (st.note ? " " + st.note : ""),
+      "- Story: " + st.n + ". " + beatsOf(job).join(" > ").replace(/\.\.\./g, "") + "." + (st.note ? " " + st.note : ""),
+      ...(F.joint ? ["- The link: " + F.joint.p + "."] : []),
+      ...(F.stakes ? ["- What's at stake: " + (F.stakes.p || "take it from my story") + ". If my story doesn't show it, put it in [square brackets] for me to fill in."] : []),
+      ...(F.friction ? ["- What gets in the way: " + (F.friction.p || "take it from my story") + ". Same rule: only what really happened."] : []),
       "- In the middle, keep them there: " + keep.p + ".",
-      "- Look: " + SOURCES[job.source] + ".",
+      "- Look: " + SOURCES[job.source] + (F.inside ? ". What that means here: " + F.inside.p : "") + ".",
+      ...(!cap ? [] : cap.id === "none" ? ["- Captions: none. Leave text empty, except for a label that keeps the video honest."] : ["- Captions: " + cap.p + ". Put them " + F.spot.p + ". The text field is what's on screen."]),
       "- Sound: " + sound.p + ". Say where it happens in the show fields. I'll find a sound I'm allowed to use.",
-      "- Ending: " + end.n + ".");
+      "- Ending: " + end.n + "." + (F.lead ? " Lead in with " + F.lead.p + ". If I didn't say what's next, write [what's next]." : ""));
     if (job.source === "ai") L.push("The character is made up. Describe it once in the first show field so it can look the same every time. Put \"AI\" on screen in the first shot. It never claims to be a real person, to have used a product, or to have got a result.");
   }
   else if (how === "idea") {
@@ -319,4 +356,4 @@ function freeModels(data, needsImage) {
   return (data || []).filter(m => /:free$/.test(m.id) && !/decider|guard|safety|toolcall|embed/i.test(m.id) && (m.architecture?.output_modalities || ["text"]).includes("text") && (!needsImage || (m.architecture?.input_modalities || []).includes("image")) && (m.context_length || 0) >= 16000)
     .sort((x, y) => rank(x) - rank(y) || (y.context_length || 0) - (x.context_length || 0)).map(m => m.id).slice(0, 3);
 }
-if (typeof module !== "undefined") module.exports = { HOOK_RULE, KEEPS, TWISTS, DREAMS, STUCK, narrow, vague, gap, OPENS, SOUNDS, ENDINGS, MIXES, niche, EXAMPLE, videoLink, BOOK, bookLines, spoken, reopen, review, fixPrompt, IDEAS, STYLES, SOURCES, findCuts, pacing, prompt, parse, copied, freeModels };
+if (typeof module !== "undefined") module.exports = { CAPS, MORE, INSIDE, follow, capsFor, beatsOf, upgrade, HOOK_RULE, KEEPS, TWISTS, DREAMS, STUCK, narrow, vague, gap, OPENS, SOUNDS, ENDINGS, MIXES, niche, EXAMPLE, videoLink, BOOK, bookLines, spoken, reopen, review, fixPrompt, IDEAS, STYLES, SOURCES, findCuts, pacing, prompt, parse, copied, freeModels };

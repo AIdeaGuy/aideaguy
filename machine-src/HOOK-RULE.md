@@ -6,7 +6,7 @@ For every agent that writes or checks a video. The Viral Video Machine sends the
 2. Right after that, leave ONE specific thing unanswered. Hint at it, don't name it.
 3. Each time you answer a question, open a new one in the same line or the next. Something is always unanswered until the last answer.
 4. In the middle, say one line that renews it: a piece is missing, something bigger is coming, or here's how it really works. Use fresh words about this topic, never a stock phrase.
-5. Answer the last question near the end, just before the ask. Never leave a promise unanswered.
+5. Answer the last question near the end, just before the ask. Never leave a promise unanswered. Only a lead-in to a real next video may stay open.
 6. Every surprise has to be one the person can back up. No made-up stakes, and no promise of views or money.
 
 ## Writing

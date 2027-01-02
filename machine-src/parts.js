@@ -3,7 +3,7 @@ const SCENES = (() => {
   const man = (x, y, s, c = "#ff8a52", k = "") => `<g transform="translate(${x} ${y}) scale(${s})"><g class="${k || "bob"}"><path d="M-26 62c0-30 12-40 26-40s26 10 26 40z" fill="${c}"/><circle r="17" fill="#f0c19a"/><path d="M-17-3c0-22 34-22 34 0-8-7-24-8-34 0z" fill="#3a2418"/><circle cx="-6" cy="1" r="1.8" fill="#222"/><circle cx="6" cy="1" r="1.8" fill="#222"/><ellipse class="talk" cy="8.5" rx="4.5" ry="2.6" fill="#8d2f22"/></g></g>`;
   const bg = c => `<rect width="90" height="160" fill="${c}"/>`;
   const lines = (x, y, w, c = "#8fa3b8") => [0, 1, 2, 3].map(i => `<rect x="${x}" y="${y + i * 7}" width="${w * [1, .7, .9, .5][i]}" height="3" rx="1.5" fill="${c}"/>`).join("");
-  return {
+  const S = {
     me: bg("#3d5a73") + `<rect x="8" y="22" width="26" height="34" rx="2" fill="#587a96"/><rect x="62" y="40" width="20" height="50" rx="2" fill="#2e4558"/>` + man(45, 92, 1.5, "#ff8a52", "zoom"),
     life: bg("#8ecae6") + `<g class="slide"><path d="M0 110V70h18v40zM26 110V52h20v58zM54 110V76h22v34zM90 110V70h18v40zM116 110V52h20v58zM144 110V76h22v34z" fill="#45708a"/></g><rect y="108" width="90" height="52" fill="#5c6b57"/>` + man(45, 92, 1.1, "#e63946", "walk"),
     screen: bg("#1c2733") + `<rect x="7" y="18" width="76" height="92" rx="4" fill="#eef2f6"/><rect x="7" y="18" width="76" height="9" rx="4" fill="#c7d0da"/>` + lines(14, 36, 60) + `<rect class="pulse" x="14" y="72" width="36" height="12" rx="3" fill="#ff4f00"/><path class="cursor" d="M0 0l0 12 3-3 2.400 5 2-1-2.400-5 4.500-.300z" fill="#101113"/>`,
@@ -15,6 +15,16 @@ const SCENES = (() => {
     ai: bg("#2b2350") + `<circle class="pulse" cx="45" cy="78" r="38" fill="#4b3d8f"/><g class="bob"><path d="M14 160c0-34 14-46 31-46s31 12 31 46z" fill="#00b4a0"/><rect x="25" y="58" width="40" height="44" rx="17" fill="#cfd8ff"/><path d="M22 74c-3-34 49-34 46 0 0 9-4 16-6 20 2-22-6-26-16-26s-18 2-18 26c-3-4-6-11-6-20z" fill="#e85d9e"/><circle cx="37" cy="80" r="2.600" fill="#1b1440"/><circle cx="53" cy="80" r="2.600" fill="#1b1440"/><ellipse class="talk" cx="45" cy="92" rx="5" ry="2.600" fill="#8d2f5c"/></g><rect x="6" y="8" width="24" height="13" rx="3" fill="#fff"/><text x="18" y="18" font-size="9" font-weight="600" text-anchor="middle" fill="#101113">AI</text>`,
     photo: bg("#264653") + `<g class="flip1"><rect x="10" y="26" width="70" height="90" rx="3" fill="#fff"/><rect x="15" y="31" width="60" height="66" fill="#e9c46a"/><circle cx="58" cy="48" r="8" fill="#fff6d6"/><path d="M15 97l20-26 14 14 10-10 16 22z" fill="#2a9d8f"/></g><g class="flip2"><rect x="10" y="26" width="70" height="90" rx="3" fill="#fff"/><rect x="15" y="31" width="60" height="66" fill="#e76f51"/><path d="M28 97V58l17-14 17 14v39z" fill="#fff1e6"/><rect x="40" y="76" width="11" height="21" fill="#264653"/></g>`
   };
+  /* Looks made of other looks: a corner circle, a phone, a doorway, and cuts between two scenes. */
+  const corner = `<circle cx="66" cy="124" r="19" fill="#587a96"/><g clip-path="url(#vvm-c)">${man(66, 121, .62, "#ff8a52")}</g><circle cx="66" cy="124" r="19" fill="none" stroke="#fff" stroke-width="2"/><clipPath id="vvm-c"><circle cx="66" cy="124" r="19"/></clipPath>`;
+  S.place = S.life.slice(0, S.life.indexOf('<g transform=')) + `<path d="M30 160l10-52h10l10 52z" fill="#8b9785"/><circle cx="72" cy="30" r="9" fill="#fff6d6"/>`;
+  const cut = (a, b) => `<g>${a}</g><g class="flip2">${b}</g>`, inside = (x, y, w, h, s) => `<svg x="${x}" y="${y}" width="${w}" height="${h}" viewBox="0 0 90 160" preserveAspectRatio="xMidYMid slice" class="in">${s}</svg>`;
+  return { ...S, faceless: S.hands, "faceless-hands": S.hands, "faceless-screen": S.screen, "faceless-photo": S.photo, "faceless-place": S.place,
+    "pip-screen": S.screen + corner, "pip-place": S.place + corner, "pip-photo": S.photo + corner,
+    "split-two": S.split, "split-ba": S.seat, "split-me": S.mix,
+    "frame-phone": bg("#c9d3dc") + `<path d="M18 160V96q0-10 9-10h8v74z" fill="#f0c19a"/><rect x="24" y="24" width="48" height="96" rx="7" fill="#101113"/>${inside(27, 28, 42, 88, S.life)}<path d="M62 160v-46q0-7 7-7t7 7v46z" fill="#f0c19a"/>`,
+    "frame-behind": S.green, "frame-door": bg("#3a2f2a") + inside(17, 26, 56, 134, S.life) + `<path d="M14 160V23h62v137h-4V27H18v133z" fill="#c9a57c"/>`,
+    "hybrid-screen": cut(S.me, S.screen), "hybrid-hands": cut(S.me, S.hands), "hybrid-place": cut(S.me, S.place) };
 })();
 /* Each sound is a few seconds, made in the browser when tapped. They show the idea. They aren't tracks to post. */
 const playSound = (() => {
